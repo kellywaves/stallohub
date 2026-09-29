@@ -125,4 +125,19 @@ return [
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Super Admin
+    |--------------------------------------------------------------------------
+    |
+    | Credentials for the super admin account created by the user seeder.
+    |
+    */
+
+    'super_admin' => [
+        'email' => env('SUPER_ADMIN_EMAIL', 'superadmin@zestcourier.com'),
+        'name' => env('SUPER_ADMIN_NAME', 'Super Admin'),
+        'password' => env('SUPER_ADMIN_PASSWORD', 'password'),
+    ],
+
 ];
