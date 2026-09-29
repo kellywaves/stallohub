@@ -1,0 +1,2 @@
+# stallohub
+StalloHub: WhatsApp commerce for Ghanaian SMEs. Mini stores, AI-powered WhatsApp ordering, MoMo/Paystack payments, delivery zones, stock and order management, built with Laravel.  If you want something shorter, here are two alternatives:  WhatsApp-first commerce SaaS for African SMEs: AI ordering, MoMo payments, delivery, and order management. Built with Laravel. Turn WhatsApp chats into paid orders. Store, MoMo checkout, delivery, and stock management for Ghanaian businesses.
