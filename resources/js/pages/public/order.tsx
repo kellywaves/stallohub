@@ -1,5 +1,5 @@
 import { Form, Head } from '@inertiajs/react';
-import { CheckCircle2, Clock, MapPin, ShoppingBag } from 'lucide-react';
+import { Check, CheckCircle2, Clock, MapPin, ShoppingBag } from 'lucide-react';
 import { useState } from 'react';
 import AddressPicker, { addressFromRecord } from '@/components/address-picker';
 import CouponField from '@/components/coupons/coupon-field';
@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import { formatMoney } from '@/lib/money';
+import { cn } from '@/lib/utils';
 import {
     destroy as destroyCoupon,
     store as storeCoupon,
@@ -58,7 +59,11 @@ type PublicOrder = {
 
 interface Props {
     order: PublicOrder;
-    business: { name: string; logo_url: string | null };
+    business: {
+        name: string;
+        logo_url: string | null;
+        store_url: string | null;
+    };
 }
 
 const progressLabels: Record<string, string> = {
@@ -71,6 +76,52 @@ const progressLabels: Record<string, string> = {
     delivered: 'Delivered',
 };
 
+/**
+ * What the customer follows from order to doorstep. "Picked up" is shown as part of
+ * "Rider assigned": to the customer both mean a rider has their order.
+ */
+const trackingSteps = [
+    { label: 'Order placed', reached: () => true },
+    {
+        label: 'Confirmed',
+        reached: (order: PublicOrder) =>
+            order.status === 'confirmed' || order.status === 'completed',
+    },
+    { label: 'Preparing', fulfillment: 'preparing' },
+    { label: 'Ready', fulfillment: 'ready' },
+    { label: 'Rider assigned', fulfillment: 'assigned' },
+    { label: 'Out for delivery', fulfillment: 'out_for_delivery' },
+    { label: 'Delivered', fulfillment: 'delivered' },
+    {
+        label: 'Completed',
+        reached: (order: PublicOrder) => order.status === 'completed',
+    },
+] as const;
+
+const fulfillmentOrder = [
+    'unfulfilled',
+    'preparing',
+    'ready',
+    'assigned',
+    'picked_up',
+    'out_for_delivery',
+    'delivered',
+];
+
+function hasReached(
+    step: (typeof trackingSteps)[number],
+    order: PublicOrder,
+): boolean {
+    if ('reached' in step) {
+        return step.reached(order);
+    }
+
+    return (
+        fulfillmentOrder.indexOf(order.fulfillment_status) >=
+        fulfillmentOrder.indexOf(step.fulfillment)
+    );
+}
+
 export default function PublicOrderPage({ order, business }: Props) {
     const money = (amount: string) => formatMoney(amount, order.currency);
     const [location, setLocation] = useState(() =>
@@ -78,6 +129,7 @@ export default function PublicOrderPage({ order, business }: Props) {
     );
     const isPaid = order.payment_status === 'paid';
     const isClosed = ['cancelled', 'expired'].includes(order.status);
+    const paysOnDelivery = order.payment_method === 'Cash';
 
     return (
         <>
@@ -109,7 +161,10 @@ export default function PublicOrderPage({ order, business }: Props) {
                         order={order}
                         isPaid={isPaid}
                         isClosed={isClosed}
+                        paysOnDelivery={paysOnDelivery}
                     />
+
+                    {!isClosed && <OrderTimeline order={order} />}
 
                     <section className="rounded-xl border bg-background p-4">
                         <h2 className="mb-3 font-medium">Your order</h2>
@@ -272,12 +327,21 @@ export default function PublicOrderPage({ order, business }: Props) {
                                 </Form>
                             ) : (
                                 <p className="text-center text-sm text-muted-foreground">
-                                    Pay {business.name} as agreed in your chat.
-                                    This page updates once they confirm your
-                                    payment.
+                                    {paysOnDelivery
+                                        ? `Pay ${money(order.total)} when the rider brings your order.`
+                                        : `Pay ${business.name} as agreed in your chat. This page updates once they confirm your payment.`}
                                 </p>
                             )}
                         </section>
+                    )}
+
+                    {business.store_url && (
+                        <a
+                            href={business.store_url}
+                            className="text-center text-sm font-medium text-primary underline-offset-4 hover:underline"
+                        >
+                            Continue shopping at {business.name}
+                        </a>
                     )}
                 </div>
             </div>
@@ -289,10 +353,12 @@ function StatusPanel({
     order,
     isPaid,
     isClosed,
+    paysOnDelivery,
 }: {
     order: PublicOrder;
     isPaid: boolean;
     isClosed: boolean;
+    paysOnDelivery: boolean;
 }) {
     if (isClosed) {
         return (
@@ -302,6 +368,32 @@ function StatusPanel({
                     ? 'not paid in time and has expired'
                     : 'cancelled'}
                 . Message the shop if you still want these items.
+            </div>
+        );
+    }
+
+    if (!isPaid && paysOnDelivery) {
+        const isConfirmed = order.status === 'confirmed';
+
+        return (
+            <div className="flex gap-3 rounded-xl border bg-background p-4 text-sm">
+                {isConfirmed ? (
+                    <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-emerald-600" />
+                ) : (
+                    <Clock className="mt-0.5 size-4 shrink-0 text-amber-600" />
+                )}
+                <div>
+                    <p className="font-medium">
+                        {isConfirmed
+                            ? 'Order confirmed — pay on delivery'
+                            : 'Waiting for the shop to confirm'}
+                    </p>
+                    <p className="text-muted-foreground">
+                        {isConfirmed
+                            ? progressLabels[order.fulfillment_status]
+                            : 'You will pay when your order arrives.'}
+                    </p>
+                </div>
             </div>
         );
     }
@@ -338,6 +430,59 @@ function StatusPanel({
                 </p>
             </div>
         </div>
+    );
+}
+
+function OrderTimeline({ order }: { order: PublicOrder }) {
+    const currentIndex = trackingSteps.reduce(
+        (last, step, index) => (hasReached(step, order) ? index : last),
+        0,
+    );
+
+    return (
+        <section className="rounded-xl border bg-background p-4">
+            <h2 className="mb-3 font-medium">Order progress</h2>
+            <ol className="grid gap-3">
+                {trackingSteps.map((step, index) => {
+                    const isDone = index < currentIndex;
+                    const isCurrent = index === currentIndex;
+
+                    return (
+                        <li
+                            key={step.label}
+                            className="flex items-center gap-3 text-sm"
+                            aria-current={isCurrent ? 'step' : undefined}
+                        >
+                            <span
+                                className={cn(
+                                    'flex size-6 shrink-0 items-center justify-center rounded-full border',
+                                    isDone &&
+                                        'border-emerald-600 bg-emerald-600 text-white',
+                                    isCurrent &&
+                                        'border-primary bg-primary text-primary-foreground',
+                                )}
+                            >
+                                {isDone ? (
+                                    <Check className="size-3.5" />
+                                ) : (
+                                    <span className="text-xs">{index + 1}</span>
+                                )}
+                            </span>
+                            <span
+                                className={cn(
+                                    !isDone &&
+                                        !isCurrent &&
+                                        'text-muted-foreground',
+                                    isCurrent && 'font-medium',
+                                )}
+                            >
+                                {step.label}
+                            </span>
+                        </li>
+                    );
+                })}
+            </ol>
+        </section>
     );
 }
 

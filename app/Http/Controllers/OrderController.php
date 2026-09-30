@@ -138,6 +138,7 @@ final class OrderController extends Controller
                 'payment_status' => $order->payment_status->value,
                 'fulfillment_status' => $order->fulfillment_status->value,
                 'payment_method' => $order->payment_method->label(),
+                'source' => $order->source->label(),
                 'created_by' => $order->creator?->name,
                 'coupon' => $order->coupon === null ? null : [
                     'code' => $order->coupon->code,
@@ -177,6 +178,7 @@ final class OrderController extends Controller
                 ]),
             'actions' => [
                 'can_update' => $canUpdate,
+                'can_confirm' => $canUpdate && $order->status === OrderStatus::Pending,
                 'can_mark_paid' => $canUpdate && $isOpenAndUnpaid,
                 'can_mark_failed' => $canUpdate && $isOpenAndUnpaid && $order->payment_status !== PaymentStatus::Failed,
                 'can_cancel' => $canUpdate && $order->canBeCancelled(),

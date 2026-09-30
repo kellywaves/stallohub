@@ -1,5 +1,5 @@
 import { Head, Link, router, setLayoutProps } from '@inertiajs/react';
-import { Ban, CircleCheck, CircleX, Pencil } from 'lucide-react';
+import { Ban, CircleCheck, CircleX, Pencil, ThumbsUp } from 'lucide-react';
 import CouponField from '@/components/coupons/coupon-field';
 import Heading from '@/components/heading';
 import EditDeliveryDialog from '@/components/orders/edit-delivery-dialog';
@@ -22,6 +22,7 @@ import { cn } from '@/lib/utils';
 import { show as customersShow } from '@/routes/customers';
 import { index as ordersIndex, show as ordersShow } from '@/routes/orders';
 import { store as cancelOrder } from '@/routes/orders/cancellation';
+import { store as confirmOrder } from '@/routes/orders/confirmation';
 import {
     destroy as destroyOrderCoupon,
     store as storeOrderCoupon,
@@ -57,6 +58,7 @@ type OrderDetails = {
     fulfillment_status: string;
     payment_method: string;
     created_by: string | null;
+    source: string;
     customer: {
         id: string;
         name: string;
@@ -88,6 +90,7 @@ interface Props {
     share: { url: string; whatsapp_url: string | null };
     actions: {
         can_update: boolean;
+        can_confirm: boolean;
         can_mark_paid: boolean;
         can_mark_failed: boolean;
         can_cancel: boolean;
@@ -131,6 +134,9 @@ export default function ShowOrder({
             { preserveScroll: true },
         );
 
+    const confirmPending = () =>
+        router.post(confirmOrder.url(order.id), {}, { preserveScroll: true });
+
     const cancel = () => {
         if (
             confirm(
@@ -154,7 +160,7 @@ export default function ShowOrder({
                     <div className="grid gap-2">
                         <Heading
                             title={`Order #${order.order_number}`}
-                            description={`Placed ${new Date(order.created_at).toLocaleString()}${order.created_by ? ` by ${order.created_by}` : ''}`}
+                            description={`Placed ${new Date(order.created_at).toLocaleString()}${order.created_by ? ` by ${order.created_by}` : ` via ${order.source.toLowerCase()}`}`}
                         />
                         <OrderBadges
                             status={order.status}
@@ -176,8 +182,19 @@ export default function ShowOrder({
                                 </Link>
                             </Button>
                         )}
+                        {actions.can_confirm && (
+                            <Button onClick={confirmPending}>
+                                <ThumbsUp className="mr-2 size-4" />
+                                Confirm order
+                            </Button>
+                        )}
                         {actions.can_mark_paid && (
-                            <Button onClick={() => recordPayment('paid')}>
+                            <Button
+                                variant={
+                                    actions.can_confirm ? 'outline' : 'default'
+                                }
+                                onClick={() => recordPayment('paid')}
+                            >
                                 <CircleCheck className="mr-2 size-4" />
                                 Mark as paid
                             </Button>
@@ -202,7 +219,8 @@ export default function ShowOrder({
 
                 {order.status === 'pending' && order.expires_at && (
                     <p className="rounded-md border bg-muted/40 p-3 text-sm">
-                        Waiting for payment. If it is not paid by{' '}
+                        Waiting for payment or your confirmation. If it is not
+                        paid or confirmed by{' '}
                         {new Date(order.expires_at).toLocaleString()}, this
                         order is cancelled automatically and its stock released.
                     </p>
@@ -214,7 +232,9 @@ export default function ShowOrder({
                         <CardDescription>
                             {order.payment_status === 'paid'
                                 ? 'Paid. Move it along one step at a time; it completes when delivered.'
-                                : 'Fulfillment starts once the order is paid.'}
+                                : order.status === 'confirmed'
+                                  ? 'Confirmed, to be paid on delivery. It completes once delivered and marked as paid.'
+                                  : 'Fulfillment starts once the order is paid or you confirm it.'}
                         </CardDescription>
                     </CardHeader>
                     <CardContent className="grid gap-4">
@@ -223,9 +243,11 @@ export default function ShowOrder({
                         />
                         {awaitingPayment && (
                             <p className="text-sm text-muted-foreground">
-                                {actions.can_mark_paid
-                                    ? 'Use "Mark as paid" above when the customer pays, then you can start preparing it.'
-                                    : 'This order has not been paid yet.'}
+                                {actions.can_confirm
+                                    ? 'Confirm the order to start preparing it now (for pay on delivery), or mark it as paid once the customer pays.'
+                                    : actions.can_mark_paid
+                                      ? 'Use "Mark as paid" above when the customer pays.'
+                                      : 'This order has not been paid yet.'}
                             </p>
                         )}
                         {actions.next_fulfillment_step && (

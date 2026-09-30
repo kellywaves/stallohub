@@ -191,11 +191,12 @@ final class Order extends Model
     }
 
     /**
-     * Goods are only prepared and sent once the order is paid, one step at a time.
+     * Goods are only prepared and sent once the order is paid or the merchant has confirmed it
+     * (pay on delivery), one step at a time.
      */
     public function nextFulfillmentStep(): ?FulfillmentStatus
     {
-        if ($this->status->isFinal() || ! $this->isPaid()) {
+        if ($this->status->isFinal() || ($this->status !== OrderStatus::Confirmed && ! $this->isPaid())) {
             return null;
         }
 

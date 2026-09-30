@@ -185,7 +185,7 @@ test('an unpaid order cannot be moved along in fulfillment', function (): void {
         ->assertRedirect(route('orders.show', $order));
 
     expect($order->refresh()->fulfillment_status)->toBe(FulfillmentStatus::Unfulfilled)
-        ->and(session('inertia.flash_data.toast'))->toBe(['type' => 'error', 'message' => 'Mark this order as paid before preparing it.']);
+        ->and(session('inertia.flash_data.toast'))->toBe(['type' => 'error', 'message' => 'Confirm this order or mark it as paid before preparing it.']);
 });
 
 test('a refused transition comes back as an error toast, not a server error', function (): void {
@@ -221,6 +221,7 @@ test('the order page lists items, stock movements and only the allowed actions',
             ->where('order.items.0.quantity', 3)
             ->where('order.items.0.unit_price', '50.00')
             ->where('stockMovements.0.quantity', -3)
+            ->where('actions.can_confirm', true)
             ->where('actions.can_mark_paid', true)
             ->where('actions.can_cancel', true)
             ->where('actions.next_fulfillment_step', null)
@@ -233,8 +234,25 @@ test('a paid order offers the next fulfillment step', function (): void {
 
     $this->actingAs($this->owner)->get(route('orders.show', $order))
         ->assertInertia(fn (Assert $page): Assert => $page
+            ->where('actions.can_confirm', false)
             ->where('actions.can_mark_paid', false)
             ->where('actions.can_cancel', false)
+            ->where('actions.next_fulfillment_step', ['value' => 'preparing', 'label' => 'Preparing']));
+});
+
+test('confirming a pay on delivery order through the screen lets it be prepared before payment', function (): void {
+    $this->actingAs($this->owner)->post(route('orders.store'), orderPayload($this->variation->id, ['payment_method' => 'cash']));
+    $order = Order::query()->sole();
+
+    $this->actingAs($this->owner)->post(route('orders.confirmation.store', $order))->assertRedirect();
+
+    expect($order->refresh()->status)->toBe(OrderStatus::Confirmed)
+        ->and($order->expires_at)->toBeNull();
+
+    $this->actingAs($this->owner)->get(route('orders.show', $order))
+        ->assertInertia(fn (Assert $page): Assert => $page
+            ->where('actions.can_confirm', false)
+            ->where('actions.can_mark_paid', true)
             ->where('actions.next_fulfillment_step', ['value' => 'preparing', 'label' => 'Preparing']));
 });
 
@@ -307,6 +325,7 @@ test('staff can take orders and move them along but not see other businesses', f
     $this->actingAs($staff)->get(route('orders.show', $foreignOrder))->assertNotFound();
     $this->actingAs($staff)->put(route('orders.payment.update', $foreignOrder), ['payment_status' => 'paid'])->assertNotFound();
     $this->actingAs($staff)->post(route('orders.cancellation.store', $foreignOrder))->assertNotFound();
+    $this->actingAs($staff)->post(route('orders.confirmation.store', $foreignOrder))->assertNotFound();
     $this->actingAs($staff)->put(route('orders.fulfillment.update', $foreignOrder), ['fulfillment_status' => 'ready'])->assertNotFound();
 
     expect($foreignOrder->refresh()->payment_status)->toBe(PaymentStatus::Pending);

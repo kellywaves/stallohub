@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Actions;
 
 use App\Enums\FulfillmentStatus;
+use App\Enums\OrderStatus;
 use App\Exceptions\InvalidOrderTransition;
 use App\Models\Order;
 use App\Models\User;
@@ -20,7 +21,7 @@ final readonly class AdvanceFulfillment
     }
 
     /**
-     * Fulfillment waits for payment and then moves one step at a time. The order completes
+     * Fulfillment waits for payment or the merchant's confirmation and then moves one step at a time. The order completes
      * when it is delivered.
      *
      * @throws InvalidOrderTransition
@@ -35,7 +36,7 @@ final readonly class AdvanceFulfillment
             if ($next === null) {
                 throw new InvalidOrderTransition(match (true) {
                     $order->status->isFinal() => __('This order is already :status.', ['status' => mb_strtolower($order->status->label())]),
-                    ! $order->isPaid() => __('Mark this order as paid before preparing it.'),
+                    $order->status === OrderStatus::Pending => __('Confirm this order or mark it as paid before preparing it.'),
                     default => __('This order has already been delivered.'),
                 });
             }

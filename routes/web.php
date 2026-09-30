@@ -18,6 +18,7 @@ use App\Http\Controllers\InventoryTransactionController;
 use App\Http\Controllers\InvitationAcceptanceController;
 use App\Http\Controllers\InvitationRegistrationController;
 use App\Http\Controllers\OrderCancellationController;
+use App\Http\Controllers\OrderConfirmationController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\OrderCouponController;
 use App\Http\Controllers\OrderFulfillmentController;
@@ -35,6 +36,8 @@ use App\Http\Controllers\Storefront\PublicOrderController;
 use App\Http\Controllers\Storefront\PublicOrderCouponController;
 use App\Http\Controllers\Storefront\PublicOrderDeliveryController;
 use App\Http\Controllers\Storefront\PublicOrderPaymentController;
+use App\Http\Controllers\Storefront\StorefrontController;
+use App\Http\Controllers\Storefront\StorefrontOrderController;
 use App\Http\Controllers\TeamInvitationController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\Webhooks\PaystackWebhookController;
@@ -71,6 +74,7 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
     Route::put('orders/{order}/payment', [OrderPaymentController::class, 'update'])->name('orders.payment.update');
     Route::put('orders/{order}/fulfillment', [OrderFulfillmentController::class, 'update'])->name('orders.fulfillment.update');
     Route::post('orders/{order}/cancellation', [OrderCancellationController::class, 'store'])->name('orders.cancellation.store');
+    Route::post('orders/{order}/confirmation', [OrderConfirmationController::class, 'store'])->name('orders.confirmation.store');
 
     Route::resource('coupons', CouponController::class)->except(['create', 'edit']);
 
@@ -105,6 +109,11 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
         Route::put('businesses/{business}/owner', [BusinessOwnerController::class, 'update'])
             ->name('businesses.owner.update');
     });
+});
+
+Route::middleware('throttle:60,1')->prefix('s/{business:slug}')->name('storefront.')->group(function (): void {
+    Route::get('/', [StorefrontController::class, 'show'])->name('show');
+    Route::post('orders', [StorefrontOrderController::class, 'store'])->middleware('throttle:10,1')->name('orders.store');
 });
 
 Route::middleware('throttle:60,1')->prefix('o/{order:public_token}')->name('public-orders.')->group(function (): void {

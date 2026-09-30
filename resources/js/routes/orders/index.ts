@@ -4,6 +4,7 @@ import coupon from './coupon'
 import payment from './payment'
 import fulfillment from './fulfillment'
 import cancellation from './cancellation'
+import confirmation from './confirmation'
 /**
 * @see \App\Http\Controllers\OrderController::index
 * @see app/Http/Controllers/OrderController.php:36
@@ -329,7 +330,7 @@ show.form = showForm
 
 /**
 * @see \App\Http\Controllers\OrderController::update
-* @see app/Http/Controllers/OrderController.php:192
+* @see app/Http/Controllers/OrderController.php:194
 * @route '/orders/{order}'
 */
 export const update = (args: { order: string | { id: string } } | [order: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -344,7 +345,7 @@ update.definition = {
 
 /**
 * @see \App\Http\Controllers\OrderController::update
-* @see app/Http/Controllers/OrderController.php:192
+* @see app/Http/Controllers/OrderController.php:194
 * @route '/orders/{order}'
 */
 update.url = (args: { order: string | { id: string } } | [order: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions) => {
@@ -377,7 +378,7 @@ update.url = (args: { order: string | { id: string } } | [order: string | { id: 
 
 /**
 * @see \App\Http\Controllers\OrderController::update
-* @see app/Http/Controllers/OrderController.php:192
+* @see app/Http/Controllers/OrderController.php:194
 * @route '/orders/{order}'
 */
 update.put = (args: { order: string | { id: string } } | [order: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -387,7 +388,7 @@ update.put = (args: { order: string | { id: string } } | [order: string | { id: 
 
 /**
 * @see \App\Http\Controllers\OrderController::update
-* @see app/Http/Controllers/OrderController.php:192
+* @see app/Http/Controllers/OrderController.php:194
 * @route '/orders/{order}'
 */
 update.patch = (args: { order: string | { id: string } } | [order: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
@@ -397,7 +398,7 @@ update.patch = (args: { order: string | { id: string } } | [order: string | { id
 
 /**
 * @see \App\Http\Controllers\OrderController::update
-* @see app/Http/Controllers/OrderController.php:192
+* @see app/Http/Controllers/OrderController.php:194
 * @route '/orders/{order}'
 */
 const updateForm = (args: { order: string | { id: string } } | [order: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -412,7 +413,7 @@ const updateForm = (args: { order: string | { id: string } } | [order: string | 
 
 /**
 * @see \App\Http\Controllers\OrderController::update
-* @see app/Http/Controllers/OrderController.php:192
+* @see app/Http/Controllers/OrderController.php:194
 * @route '/orders/{order}'
 */
 updateForm.put = (args: { order: string | { id: string } } | [order: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -427,7 +428,7 @@ updateForm.put = (args: { order: string | { id: string } } | [order: string | { 
 
 /**
 * @see \App\Http\Controllers\OrderController::update
-* @see app/Http/Controllers/OrderController.php:192
+* @see app/Http/Controllers/OrderController.php:194
 * @route '/orders/{order}'
 */
 updateForm.patch = (args: { order: string | { id: string } } | [order: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -510,6 +511,7 @@ const orders = {
     payment: Object.assign(payment, payment),
     fulfillment: Object.assign(fulfillment, fulfillment),
     cancellation: Object.assign(cancellation, cancellation),
+    confirmation: Object.assign(confirmation, confirmation),
 }
 
 export default orders
