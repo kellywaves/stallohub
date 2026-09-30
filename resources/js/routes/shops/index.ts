@@ -1,94 +1,87 @@
-import {
-    queryParams,
-    type RouteQueryOptions,
-    type RouteDefinition,
-    type RouteFormDefinition,
-} from './../../wayfinder';
+import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../wayfinder'
 /**
- * @see \App\Http\Controllers\Storefront\ShopDirectoryController::index
- * @see app/Http/Controllers/Storefront/ShopDirectoryController.php:18
- * @route '/shops'
- */
+* @see \App\Http\Controllers\Storefront\ShopDirectoryController::index
+* @see app/Http/Controllers/Storefront/ShopDirectoryController.php:18
+* @route '/shops'
+*/
 export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
     url: index.url(options),
     method: 'get',
-});
+})
 
 index.definition = {
-    methods: ['get', 'head'],
+    methods: ["get","head"],
     url: '/shops',
-} satisfies RouteDefinition<['get', 'head']>;
+} satisfies RouteDefinition<["get","head"]>
 
 /**
- * @see \App\Http\Controllers\Storefront\ShopDirectoryController::index
- * @see app/Http/Controllers/Storefront/ShopDirectoryController.php:18
- * @route '/shops'
- */
+* @see \App\Http\Controllers\Storefront\ShopDirectoryController::index
+* @see app/Http/Controllers/Storefront/ShopDirectoryController.php:18
+* @route '/shops'
+*/
 index.url = (options?: RouteQueryOptions) => {
-    return index.definition.url + queryParams(options);
-};
+    return index.definition.url + queryParams(options)
+}
 
 /**
- * @see \App\Http\Controllers\Storefront\ShopDirectoryController::index
- * @see app/Http/Controllers/Storefront/ShopDirectoryController.php:18
- * @route '/shops'
- */
+* @see \App\Http\Controllers\Storefront\ShopDirectoryController::index
+* @see app/Http/Controllers/Storefront/ShopDirectoryController.php:18
+* @route '/shops'
+*/
 index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
     url: index.url(options),
     method: 'get',
-});
+})
 
 /**
- * @see \App\Http\Controllers\Storefront\ShopDirectoryController::index
- * @see app/Http/Controllers/Storefront/ShopDirectoryController.php:18
- * @route '/shops'
- */
+* @see \App\Http\Controllers\Storefront\ShopDirectoryController::index
+* @see app/Http/Controllers/Storefront/ShopDirectoryController.php:18
+* @route '/shops'
+*/
 index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     url: index.url(options),
     method: 'head',
-});
+})
 
 /**
- * @see \App\Http\Controllers\Storefront\ShopDirectoryController::index
- * @see app/Http/Controllers/Storefront/ShopDirectoryController.php:18
- * @route '/shops'
- */
-const indexForm = (
-    options?: RouteQueryOptions,
-): RouteFormDefinition<'get'> => ({
+* @see \App\Http\Controllers\Storefront\ShopDirectoryController::index
+* @see app/Http/Controllers/Storefront/ShopDirectoryController.php:18
+* @route '/shops'
+*/
+const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
     action: index.url(options),
     method: 'get',
-});
+})
 
 /**
- * @see \App\Http\Controllers\Storefront\ShopDirectoryController::index
- * @see app/Http/Controllers/Storefront/ShopDirectoryController.php:18
- * @route '/shops'
- */
+* @see \App\Http\Controllers\Storefront\ShopDirectoryController::index
+* @see app/Http/Controllers/Storefront/ShopDirectoryController.php:18
+* @route '/shops'
+*/
 indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
     action: index.url(options),
     method: 'get',
-});
+})
 
 /**
- * @see \App\Http\Controllers\Storefront\ShopDirectoryController::index
- * @see app/Http/Controllers/Storefront/ShopDirectoryController.php:18
- * @route '/shops'
- */
+* @see \App\Http\Controllers\Storefront\ShopDirectoryController::index
+* @see app/Http/Controllers/Storefront/ShopDirectoryController.php:18
+* @route '/shops'
+*/
 indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
     action: index.url({
         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
             _method: 'HEAD',
             ...(options?.query ?? options?.mergeQuery ?? {}),
-        },
+        }
     }),
     method: 'get',
-});
+})
 
-index.form = indexForm;
+index.form = indexForm
 
 const shops = {
     index: Object.assign(index, index),
-};
+}
 
-export default shops;
+export default shops
