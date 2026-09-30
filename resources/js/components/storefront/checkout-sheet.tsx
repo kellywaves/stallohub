@@ -3,7 +3,14 @@ import { useState } from 'react';
 import type { FormEvent, ReactElement } from 'react';
 import AddressPicker, { emptyAddress } from '@/components/address-picker';
 import type { AddressValue } from '@/components/address-picker';
+import {
+    couponDiscountMinor,
+    meetsCouponMinimum,
+} from '@/components/coupons/coupon-discount';
+import type { CouponRules } from '@/components/coupons/coupon-discount';
+import OrderCouponInput from '@/components/coupons/order-coupon-input';
 import InputError from '@/components/input-error';
+import { toMinor } from '@/components/orders/order-items-editor';
 import CartLines from '@/components/storefront/cart-lines';
 import type {
     Business,
@@ -24,6 +31,7 @@ import {
 import { Spinner } from '@/components/ui/spinner';
 import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/utils';
+import { couponCheck } from '@/routes/storefront';
 import { store as placeOrder } from '@/routes/storefront/orders';
 
 type CheckoutForm = {
@@ -32,7 +40,6 @@ type CheckoutForm = {
     email: string;
     delivery_landmark: string;
     notes: string;
-    coupon_code: string;
     payment_option: 'online' | 'on_delivery';
 };
 
@@ -60,18 +67,31 @@ export default function CheckoutSheet({
         email: '',
         delivery_landmark: '',
         notes: '',
-        coupon_code: '',
         payment_option: business.accepts_online_payments
             ? 'online'
             : 'on_delivery',
     });
     const errors = form.errors as Partial<Record<string, string>>;
+    const [coupon, setCoupon] = useState<CouponRules | null>(null);
+
+    // Summed in pesewas, like the server, so the preview matches the placed order.
+    const subtotalMinor = entries.reduce(
+        (sum, line) => sum + toMinor(line.variation.price) * line.quantity,
+        0,
+    );
+    const couponApplies =
+        coupon !== null && meetsCouponMinimum(coupon, subtotalMinor);
+    const couponDiscount = couponApplies
+        ? couponDiscountMinor(coupon, subtotalMinor, 0)
+        : 0;
+    const total = (subtotalMinor - couponDiscount) / 100;
 
     const submit = (event: FormEvent) => {
         event.preventDefault();
 
         form.transform((data) => ({
             ...data,
+            coupon_code: couponApplies ? coupon.code : '',
             items: entries.map((line) => ({
                 product_variation_id: line.variationId,
                 quantity: line.quantity,
@@ -246,36 +266,36 @@ export default function CheckoutSheet({
                             <InputError message={errors.payment_option} />
                         </fieldset>
 
-                        <section className="grid gap-2 rounded-lg border p-3">
+                        <section className="grid gap-2 border p-3">
                             <h3 className="text-sm font-medium">Summary</h3>
                             <CartLines
                                 entries={entries}
                                 money={money}
                                 errors={errors}
                             />
-                            <Field
-                                label="Coupon code (optional)"
-                                error={errors.coupon_code}
-                            >
-                                <Input
-                                    id="coupon_code"
-                                    autoCapitalize="characters"
-                                    value={form.data.coupon_code}
-                                    onChange={(event) =>
-                                        form.setData(
-                                            'coupon_code',
-                                            event.target.value,
-                                        )
-                                    }
-                                />
-                            </Field>
-                            <div className="flex justify-between border-t pt-2 font-semibold">
+                            <div className="flex justify-between border-t pt-2 text-sm">
                                 <span>Subtotal</span>
                                 <span>{money(subtotal)}</span>
                             </div>
+                            <OrderCouponInput
+                                checkUrl={couponCheck.url(business.slug)}
+                                applied={coupon}
+                                onChange={setCoupon}
+                                customer={{ id: null, phone: form.data.phone }}
+                                discount={money(couponDiscount / 100)}
+                                warning={
+                                    coupon && !couponApplies
+                                        ? `Needs an order of at least ${money(coupon.minimum_order_amount ?? 0)}. Add items or remove the coupon.`
+                                        : null
+                                }
+                                error={errors.coupon_code}
+                            />
+                            <div className="flex justify-between border-t pt-2 font-semibold">
+                                <span>Total</span>
+                                <span>{money(total)}</span>
+                            </div>
                             <p className="text-xs text-muted-foreground">
-                                Coupon discounts are taken off when the order is
-                                placed. Delivery is paid to the rider.
+                                Delivery is paid to the rider.
                             </p>
                             <InputError message={errors.items} />
                         </section>
@@ -289,7 +309,7 @@ export default function CheckoutSheet({
                         >
                             {form.processing && <Spinner />}
                             {payOnline
-                                ? `Place order & pay ${money(subtotal)}`
+                                ? `Place order & pay ${money(total)}`
                                 : 'Place order'}
                         </Button>
                     </SheetFooter>
@@ -331,7 +351,7 @@ function PaymentChoice({
     return (
         <label
             className={cn(
-                'flex cursor-pointer items-start gap-3 rounded-lg border p-3 text-sm',
+                'flex cursor-pointer items-start gap-3 border p-3 text-sm',
                 checked && 'border-primary bg-primary/5',
             )}
         >

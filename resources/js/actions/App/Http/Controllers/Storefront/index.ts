@@ -1,6 +1,7 @@
 import ShopDirectoryController from './ShopDirectoryController'
 import StorefrontController from './StorefrontController'
 import StorefrontOrderController from './StorefrontOrderController'
+import StorefrontCouponCheckController from './StorefrontCouponCheckController'
 import PublicOrderController from './PublicOrderController'
 import PublicOrderDeliveryController from './PublicOrderDeliveryController'
 import PublicOrderCouponController from './PublicOrderCouponController'
@@ -11,6 +12,7 @@ const Storefront = {
     ShopDirectoryController: Object.assign(ShopDirectoryController, ShopDirectoryController),
     StorefrontController: Object.assign(StorefrontController, StorefrontController),
     StorefrontOrderController: Object.assign(StorefrontOrderController, StorefrontOrderController),
+    StorefrontCouponCheckController: Object.assign(StorefrontCouponCheckController, StorefrontCouponCheckController),
     PublicOrderController: Object.assign(PublicOrderController, PublicOrderController),
     PublicOrderDeliveryController: Object.assign(PublicOrderDeliveryController, PublicOrderDeliveryController),
     PublicOrderCouponController: Object.assign(PublicOrderCouponController, PublicOrderCouponController),

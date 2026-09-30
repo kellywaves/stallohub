@@ -18,12 +18,12 @@ export default function ProductCard({
     const hasRange = new Set(prices).size > 1;
 
     return (
-        <li className="flex flex-col overflow-hidden rounded-xl border bg-background">
+        <li className="flex flex-col overflow-hidden border bg-background">
             <div className="flex aspect-square items-center justify-center bg-muted">
                 {product.cover_url ? (
                     <img
                         src={product.cover_url}
-                        alt=""
+                        alt={product.name}
                         loading="lazy"
                         className="size-full object-cover"
                     />

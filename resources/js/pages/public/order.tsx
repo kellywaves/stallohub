@@ -1,4 +1,4 @@
-import { Head } from '@inertiajs/react';
+import { Head, Link } from '@inertiajs/react';
 import DeliveryDetails from '@/components/public-order/delivery-details';
 import OrderHeader from '@/components/public-order/order-header';
 import OrderPayment from '@/components/public-order/order-payment';
@@ -56,12 +56,12 @@ export default function PublicOrderPage({ order, business }: Props) {
                     )}
 
                     {business.store_url && (
-                        <a
+                        <Link
                             href={business.store_url}
                             className="text-center text-sm font-medium text-primary underline-offset-4 hover:underline"
                         >
                             Continue shopping at {business.name}
-                        </a>
+                        </Link>
                     )}
                 </div>
             </div>

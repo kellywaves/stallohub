@@ -6,10 +6,13 @@ import ShopsHeader from '@/components/shops/shops-header';
 import ShopsList from '@/components/shops/shops-list';
 import { isWithinBounds } from '@/components/shops/types';
 import type { MapBounds, Shop, ShopTypeOption } from '@/components/shops/types';
+import { useIsClient } from '@/hooks/use-is-client';
 import { cn } from '@/lib/utils';
 
-// Mapbox is large, so it is only downloaded once this page renders.
+// Mapbox is large and browser-only, so it is downloaded once the page runs in the browser.
 const ShopsMap = lazy(() => import('@/components/shops/shops-map'));
+
+const mapPlaceholder = <div className="size-full animate-pulse bg-muted" />;
 
 interface Props {
     shops: Shop[];
@@ -17,6 +20,7 @@ interface Props {
 }
 
 export default function Shops({ shops, types }: Props) {
+    const isClient = useIsClient();
     const [query, setQuery] = useState('');
     const [type, setType] = useState<string | null>(null);
     const [bounds, setBounds] = useState<MapBounds | null>(null);
@@ -62,18 +66,18 @@ export default function Shops({ shops, types }: Props) {
                                 : 'hidden',
                         )}
                     >
-                        <Suspense
-                            fallback={
-                                <div className="size-full animate-pulse bg-muted" />
-                            }
-                        >
-                            <ShopsMap
-                                shops={matching}
-                                highlightedSlug={highlighted}
-                                onBoundsChange={setBounds}
-                                visible={mobileView === 'map'}
-                                className="size-full"
-                            />
+                        <Suspense fallback={mapPlaceholder}>
+                            {isClient ? (
+                                <ShopsMap
+                                    shops={matching}
+                                    highlightedSlug={highlighted}
+                                    onBoundsChange={setBounds}
+                                    visible={mobileView === 'map'}
+                                    className="size-full"
+                                />
+                            ) : (
+                                mapPlaceholder
+                            )}
                         </Suspense>
                     </div>
 

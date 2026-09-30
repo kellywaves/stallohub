@@ -13,7 +13,7 @@ export default function MapListToggle({
 }) {
     return (
         <Button
-            className="absolute bottom-6 left-1/2 z-10 -translate-x-1/2 rounded-full shadow-lg lg:hidden"
+            className="absolute bottom-6 left-1/2 z-10 -translate-x-1/2 shadow-lg lg:hidden"
             onClick={onToggle}
         >
             {view === 'list' ? (

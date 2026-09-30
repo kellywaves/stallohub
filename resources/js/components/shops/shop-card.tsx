@@ -1,5 +1,6 @@
 import { MapPin, Store } from 'lucide-react';
 import type { Shop } from '@/components/shops/types';
+import {Link} from '@inertiajs/react';
 
 export default function ShopCard({
     shop,
@@ -10,11 +11,11 @@ export default function ShopCard({
 }) {
     return (
         <li
-            className="group overflow-hidden rounded-xl border bg-card shadow-xs transition hover:shadow-md"
+            className="group overflow-hidden border bg-card shadow-xs transition hover:shadow-md"
             onMouseEnter={() => onHover(shop.slug)}
             onMouseLeave={() => onHover(null)}
         >
-            <a href={shop.store_url} className="flex h-full flex-col">
+            <Link href={shop.store_url} className="flex h-full flex-col">
                 <div className="relative">
                     <div className="aspect-[3/1] bg-muted">
                         {shop.cover_url && (
@@ -62,7 +63,7 @@ export default function ShopCard({
                         Visit store →
                     </span>
                 </div>
-            </a>
+            </Link>
         </li>
     );
 }

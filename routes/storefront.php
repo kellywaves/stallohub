@@ -17,6 +17,7 @@ use App\Http\Controllers\Storefront\PublicOrderDeliveryController;
 use App\Http\Controllers\Storefront\PublicOrderPaymentController;
 use App\Http\Controllers\Storefront\ShopDirectoryController;
 use App\Http\Controllers\Storefront\StorefrontController;
+use App\Http\Controllers\Storefront\StorefrontCouponCheckController;
 use App\Http\Controllers\Storefront\StorefrontOrderController;
 use App\Http\Controllers\Webhooks\PaystackWebhookController;
 use Illuminate\Support\Facades\Route;
@@ -26,6 +27,8 @@ Route::get('shops', [ShopDirectoryController::class, 'index'])->middleware('thro
 Route::middleware('throttle:60,1')->prefix('s/{business:slug}')->name('storefront.')->group(function (): void {
     Route::get('/', [StorefrontController::class, 'show'])->name('show');
     Route::post('orders', [StorefrontOrderController::class, 'store'])->middleware('throttle:10,1')->name('orders.store');
+    // Tight limit: codes are short and guessable, so trying many must be slow.
+    Route::post('coupon-check', StorefrontCouponCheckController::class)->middleware('throttle:5,1')->name('coupon-check');
 });
 
 Route::middleware('throttle:60,1')->prefix('o/{order:public_token}')->name('public-orders.')->group(function (): void {

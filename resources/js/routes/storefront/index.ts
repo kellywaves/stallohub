@@ -105,9 +105,90 @@ showForm.head = (args: { business: string | { slug: string } } | [business: stri
 
 show.form = showForm
 
+/**
+* @see \App\Http\Controllers\Storefront\StorefrontCouponCheckController::__invoke
+* @see app/Http/Controllers/Storefront/StorefrontCouponCheckController.php:20
+* @route '/s/{business}/coupon-check'
+*/
+export const couponCheck = (args: { business: string | { slug: string } } | [business: string | { slug: string } ] | string | { slug: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: couponCheck.url(args, options),
+    method: 'post',
+})
+
+couponCheck.definition = {
+    methods: ["post"],
+    url: '/s/{business}/coupon-check',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \App\Http\Controllers\Storefront\StorefrontCouponCheckController::__invoke
+* @see app/Http/Controllers/Storefront/StorefrontCouponCheckController.php:20
+* @route '/s/{business}/coupon-check'
+*/
+couponCheck.url = (args: { business: string | { slug: string } } | [business: string | { slug: string } ] | string | { slug: string }, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { business: args }
+    }
+
+    if (typeof args === 'object' && !Array.isArray(args) && 'slug' in args) {
+        args = { business: args.slug }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            business: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        business: typeof args.business === 'object'
+        ? args.business.slug
+        : args.business,
+    }
+
+    return couponCheck.definition.url
+            .replace('{business}', parsedArgs.business.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\Storefront\StorefrontCouponCheckController::__invoke
+* @see app/Http/Controllers/Storefront/StorefrontCouponCheckController.php:20
+* @route '/s/{business}/coupon-check'
+*/
+couponCheck.post = (args: { business: string | { slug: string } } | [business: string | { slug: string } ] | string | { slug: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: couponCheck.url(args, options),
+    method: 'post',
+})
+
+/**
+* @see \App\Http\Controllers\Storefront\StorefrontCouponCheckController::__invoke
+* @see app/Http/Controllers/Storefront/StorefrontCouponCheckController.php:20
+* @route '/s/{business}/coupon-check'
+*/
+const couponCheckForm = (args: { business: string | { slug: string } } | [business: string | { slug: string } ] | string | { slug: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: couponCheck.url(args, options),
+    method: 'post',
+})
+
+/**
+* @see \App\Http\Controllers\Storefront\StorefrontCouponCheckController::__invoke
+* @see app/Http/Controllers/Storefront/StorefrontCouponCheckController.php:20
+* @route '/s/{business}/coupon-check'
+*/
+couponCheckForm.post = (args: { business: string | { slug: string } } | [business: string | { slug: string } ] | string | { slug: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: couponCheck.url(args, options),
+    method: 'post',
+})
+
+couponCheck.form = couponCheckForm
+
 const storefront = {
     show: Object.assign(show, show),
     orders: Object.assign(orders, orders),
+    couponCheck: Object.assign(couponCheck, couponCheck),
 }
 
 export default storefront

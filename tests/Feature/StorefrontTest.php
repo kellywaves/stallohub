@@ -8,6 +8,7 @@ use App\Enums\OrderSource;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentMethod;
 use App\Models\Business;
+use App\Models\Coupon;
 use App\Models\Customer;
 use App\Models\Order;
 use App\Models\Product;
@@ -174,4 +175,41 @@ test('the order page links back to the store', function (): void {
         ->assertInertia(fn (Assert $page): Assert => $page
             ->where('business.store_url', route('storefront.show', $this->business))
             ->where('order.payment_method', 'Cash'));
+});
+
+test('a shopper checks a coupon at checkout and gets its rules without reserving a use', function (): void {
+    $coupon = Coupon::factory()->for($this->business)->create(['code' => 'TEN', 'value' => '10.00', 'minimum_order_amount' => '100.00']);
+
+    $this->postJson(route('storefront.coupon-check', $this->business), ['coupon_code' => ' ten '])
+        ->assertOk()
+        ->assertJson([
+            'code' => 'TEN',
+            'type' => 'percentage',
+            'value' => '10.00',
+            'minimum_order_amount' => '100.00',
+        ]);
+
+    expect($coupon->redemptions()->count())->toBe(0);
+});
+
+test('checking a coupon at checkout explains why it cannot be used and ignores other stores codes', function (): void {
+    Coupon::factory()->for($this->business)->create(['code' => 'OLD', 'expires_at' => now()->subDay()]);
+    Coupon::factory()->create(['code' => 'ELSEWHERE']);
+
+    $this->postJson(route('storefront.coupon-check', $this->business), ['coupon_code' => 'OLD'])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['coupon_code' => 'This coupon has expired.']);
+
+    $this->postJson(route('storefront.coupon-check', $this->business), ['coupon_code' => 'ELSEWHERE'])
+        ->assertJsonValidationErrors(['coupon_code' => 'That coupon code is not valid.']);
+});
+
+test('a storefront order placed with a coupon gets its discount', function (): void {
+    Coupon::factory()->for($this->business)->create(['code' => 'TEN', 'value' => '10.00']);
+
+    $this->post(route('storefront.orders.store', $this->business), checkoutPayload($this->variation->id, ['coupon_code' => 'TEN']));
+
+    expect(Order::query()->sole())
+        ->coupon_discount->toBe('30.00')
+        ->total->toBe('270.00');
 });

@@ -46,7 +46,7 @@ export default function VariationSheet({
                                         type="button"
                                         disabled={!variation.in_stock}
                                         onClick={() => onChoose(variation)}
-                                        className="flex w-full items-center justify-between rounded-lg border p-3 text-left text-sm hover:bg-muted disabled:opacity-50"
+                                        className="flex w-full items-center justify-between border p-3 text-left text-sm hover:bg-muted disabled:opacity-50"
                                     >
                                         <span className="font-medium">
                                             {variation.name}

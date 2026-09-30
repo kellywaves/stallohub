@@ -1,0 +1,26 @@
+- generic [ref=e2]:
+  - generic [ref=e3]:
+    - banner [ref=e4]:
+      - generic [ref=e5]:
+        - heading "Shops near you" [level=1] [ref=e6]
+        - textbox "Search shops or cities" [ref=e13]
+    - region "Shops" [ref=e17]:
+      - paragraph [ref=e19]: 2 shops
+      - list [ref=e20]:
+        - listitem [ref=e21]:
+          - link "Boahene Kwame Fashion · Accra Choose your store link, tell customers about your shop, and add at least one product. Visit store →" [ref=e22] [cursor=pointer]:
+            - /url: https://stallohub.test/s/boahene-kwame
+            - generic [ref=e26]:
+              - paragraph [ref=e27]: Boahene Kwame
+              - paragraph [ref=e28]: Fashion · Accra
+              - paragraph [ref=e32]: Choose your store link, tell customers about your shop, and add at least one product.
+              - generic [ref=e33]: Visit store →
+        - listitem [ref=e34]:
+          - link "Qwamtech GH Fashion · Accra Changes apply immediately. The business link stays the same. Visit store →" [ref=e35] [cursor=pointer]:
+            - /url: https://stallohub.test/s/qwamtech-gh
+            - generic [ref=e39]:
+              - paragraph [ref=e40]: Qwamtech GH
+              - paragraph [ref=e41]: Fashion · Accra
+              - paragraph [ref=e45]: Changes apply immediately. The business link stays the same.
+              - generic [ref=e46]: Visit store →
+  - region "Notifications alt+T"

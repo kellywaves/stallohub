@@ -1,4 +1,4 @@
-import { Head } from '@inertiajs/react';
+import { Head, Link } from '@inertiajs/react';
 import { useState } from 'react';
 import CartBar from '@/components/storefront/cart-bar';
 import CartSheet from '@/components/storefront/cart-sheet';
@@ -65,7 +65,7 @@ export default function Storefront({ business, categories, products }: Props) {
                     />
 
                     {visible.length === 0 ? (
-                        <p className="rounded-xl border bg-background p-8 text-center text-sm text-muted-foreground">
+                        <p className="border bg-background p-8 text-center text-sm text-muted-foreground">
                             {products.length === 0
                                 ? 'This shop has no products yet. Check back soon.'
                                 : 'No products match your search.'}
@@ -83,12 +83,12 @@ export default function Storefront({ business, categories, products }: Props) {
                         </ul>
                     )}
 
-                    <a
+                    <Link
                         href={shopsIndex.url()}
                         className="text-center text-sm font-medium text-primary underline-offset-4 hover:underline"
                     >
                         Discover more shops near you
-                    </a>
+                    </Link>
                 </div>
             </div>
 

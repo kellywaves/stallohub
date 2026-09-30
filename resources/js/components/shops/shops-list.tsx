@@ -62,7 +62,7 @@ export default function ShopsList({
             </div>
 
             {listed.length === 0 ? (
-                <p className="rounded-xl border p-8 text-center text-sm text-muted-foreground">
+                <p className="border p-8 text-center text-sm text-muted-foreground">
                     {hasShops
                         ? 'No shops match. Try another search or zoom out on the map.'
                         : 'No shops are listed yet. Check back soon.'}

@@ -67,7 +67,7 @@ function CategoryChip({
             onClick={onClick}
             aria-pressed={active}
             className={cn(
-                'shrink-0 rounded-full border px-3 py-1.5 text-sm whitespace-nowrap',
+                'shrink-0 border px-3 py-1.5 text-sm whitespace-nowrap',
                 active
                     ? 'border-primary bg-primary text-primary-foreground'
                     : 'bg-background text-muted-foreground',
