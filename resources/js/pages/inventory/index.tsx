@@ -1,30 +1,22 @@
-import { Head, Link, router } from "@inertiajs/react";
-import DataTableWithSearch from "@/components/data-table-with-search";
-import Heading from "@/components/heading";
-import { Badge } from "@/components/ui/badge";
+import { Head, Link, router } from '@inertiajs/react';
+import DataTableWithSearch from '@/components/data-table-with-search';
+import Heading from '@/components/heading';
+import StockMovementCard, {
+    QuantityChange,
+} from '@/components/inventory/stock-movement-card';
+import type { StockMovement } from '@/components/inventory/stock-movement-card';
+import { Badge } from '@/components/ui/badge';
 import {
     NativeSelect,
     NativeSelectOption,
-} from "@/components/ui/native-select";
-import { cn } from "@/lib/utils";
-import { index as inventoryIndex } from "@/routes/inventory";
-import { show as ordersShow } from "@/routes/orders";
-import { edit as productsEdit } from "@/routes/products";
+} from '@/components/ui/native-select';
+import { index as inventoryIndex } from '@/routes/inventory';
+import { show as ordersShow } from '@/routes/orders';
+import { edit as productsEdit } from '@/routes/products';
 
 type Option = { value: string; label: string };
 
-type Transaction = {
-    id: string;
-    type: string;
-    type_label: string;
-    quantity: number;
-    product: { id: string; name: string; deleted: boolean };
-    variation: string | null;
-    reference: { type: "order"; id: string; label: string } | null;
-    notes: string | null;
-    by: string | null;
-    created_at: string;
-};
+type Transaction = StockMovement;
 
 interface PaginatedData<T> {
     data: T[];
@@ -62,7 +54,7 @@ export default function InventoryIndex({
 
     const columns = [
         {
-            header: "Product",
+            header: 'Product',
             render: (transaction: Transaction) => (
                 <div className="min-w-0">
                     {transaction.product.deleted ? (
@@ -87,34 +79,23 @@ export default function InventoryIndex({
             showOnMobile: true,
         },
         {
-            header: "Type",
+            header: 'Type',
             render: (transaction: Transaction) => (
                 <Badge variant="outline">{transaction.type_label}</Badge>
             ),
             showOnMobile: true,
-            className: "w-32",
+            className: 'w-32',
         },
         {
-            header: "Qty",
+            header: 'Qty',
             render: (transaction: Transaction) => (
-                <span
-                    className={cn(
-                        "font-medium tabular-nums",
-                        transaction.quantity > 0
-                            ? "text-emerald-600 dark:text-emerald-400"
-                            : "text-destructive",
-                    )}
-                >
-                    {transaction.quantity > 0
-                        ? `+${transaction.quantity}`
-                        : transaction.quantity}
-                </span>
+                <QuantityChange quantity={transaction.quantity} />
             ),
             showOnMobile: true,
-            className: "w-20",
+            className: 'w-20',
         },
         {
-            header: "Reason",
+            header: 'Reason',
             render: (transaction: Transaction) => (
                 <div className="min-w-0 text-sm">
                     {transaction.reference ? (
@@ -137,13 +118,13 @@ export default function InventoryIndex({
             ),
         },
         {
-            header: "By",
+            header: 'By',
             render: (transaction: Transaction) => (
                 <span className="text-sm text-muted-foreground">
-                    {transaction.by ?? "System"}
+                    {transaction.by ?? 'System'}
                 </span>
             ),
-            className: "w-36",
+            className: 'w-36',
         },
     ];
 
@@ -151,18 +132,22 @@ export default function InventoryIndex({
         <>
             <Head title="Inventory" />
 
-            <div className="flex h-full flex-1 flex-col gap-6 overflow-x-auto rounded-xl p-4">
-                <Heading
-                    title="Inventory"
-                    description="Every stock movement: deliveries, adjustments, and stock held or sold by orders."
-                />
+            <div className="flex h-full flex-1 flex-col gap-4 overflow-x-auto rounded-xl p-4 md:gap-6">
+                {/* On phones the top bar carries the title. */}
+                <div className="hidden md:block">
+                    <Heading
+                        title="Inventory"
+                        description="Every stock movement: deliveries, adjustments, and stock held or sold by orders."
+                    />
+                </div>
 
-                <div className="flex flex-wrap gap-2">
+                <div className="grid grid-cols-2 gap-2 md:flex md:flex-wrap">
                     <NativeSelect
                         aria-label="Filter by type"
-                        value={filters.type ?? ""}
+                        className="w-full md:w-fit"
+                        value={filters.type ?? ''}
                         onChange={(event) =>
-                            applyFilter("type", event.target.value)
+                            applyFilter('type', event.target.value)
                         }
                     >
                         <NativeSelectOption value="">
@@ -179,9 +164,10 @@ export default function InventoryIndex({
                     </NativeSelect>
                     <NativeSelect
                         aria-label="Filter by product"
-                        value={filters.product ?? ""}
+                        className="w-full md:w-fit"
+                        value={filters.product ?? ''}
                         onChange={(event) =>
-                            applyFilter("product", event.target.value)
+                            applyFilter('product', event.target.value)
                         }
                     >
                         <NativeSelectOption value="">
@@ -205,6 +191,9 @@ export default function InventoryIndex({
                     searchUrl={inventoryIndex.url()}
                     itemLabel="stock movements"
                     emptyMessage="No stock movements yet."
+                    renderMobileItem={(transaction: Transaction) => (
+                        <StockMovementCard movement={transaction} />
+                    )}
                 />
             </div>
         </>
@@ -212,5 +201,5 @@ export default function InventoryIndex({
 }
 
 InventoryIndex.layout = {
-    breadcrumbs: [{ title: "Inventory", href: inventoryIndex() }],
+    breadcrumbs: [{ title: 'Inventory', href: inventoryIndex() }],
 };

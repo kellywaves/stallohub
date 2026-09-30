@@ -8,6 +8,7 @@ import OrderItemsEditor, {
 } from '@/components/orders/order-items-editor';
 import type { ItemRow } from '@/components/orders/order-items-editor';
 import type { OrderableProduct } from '@/components/orders/types';
+import { MobileActionBar } from '@/components/mobile/mobile-action-bar';
 import { Button } from '@/components/ui/button';
 import {
     Card,
@@ -117,7 +118,11 @@ export default function EditOrderItems({ order, products }: Props) {
                                 : undefined
                         }
                     />
-                    <Button type="submit" disabled={form.processing}>
+                    <Button
+                        type="submit"
+                        disabled={form.processing}
+                        className="hidden md:inline-flex"
+                    >
                         {form.processing && <Spinner />}
                         Save changes
                     </Button>
@@ -229,6 +234,21 @@ export default function EditOrderItems({ order, products }: Props) {
                         </CardContent>
                     </Card>
                 </div>
+
+                <MobileActionBar className="justify-between">
+                    <div className="grid">
+                        <span className="text-xs text-muted-foreground">
+                            {order.coupon ? 'Total before coupon' : 'Total'}
+                        </span>
+                        <span className="font-semibold tabular-nums">
+                            {money(total / 100)}
+                        </span>
+                    </div>
+                    <Button type="submit" size="lg" disabled={form.processing}>
+                        {form.processing && <Spinner />}
+                        Save changes
+                    </Button>
+                </MobileActionBar>
             </form>
         </>
     );

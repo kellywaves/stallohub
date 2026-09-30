@@ -1,6 +1,6 @@
 import { router } from '@inertiajs/react';
 import { Filter, Search, SlidersHorizontal, X } from 'lucide-react';
-import { useCallback, useEffect, useState } from 'react';
+import { Fragment, useCallback, useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import EmptyTable from '@/components/empty-table';
 import PaginatedPagination from '@/components/paginated-pagination';
@@ -71,6 +71,8 @@ interface DataTableWithSearchProps<T> {
     emptyMessage?: string;
     searchUrl: string;
     renderActions?: (item: T) => ReactNode;
+    /** Replaces the generic phone card with the page's own, e.g. one tappable row per item. */
+    renderMobileItem?: (item: T) => ReactNode;
     itemLabel: string;
     filters?: FilterConfig[];
 }
@@ -95,6 +97,7 @@ export default function DataTableWithSearch<T extends { id: number | string }>({
     emptyMessage = 'No data found',
     searchUrl,
     renderActions,
+    renderMobileItem,
     itemLabel,
     filters = [],
 }: DataTableWithSearchProps<T>) {
@@ -417,63 +420,70 @@ export default function DataTableWithSearch<T extends { id: number | string }>({
             </div>
 
             {data.data.length === 0 ? (
-                <div className=" border border-sidebar-border/70 bg-card p-8 dark:border-sidebar-border">
+                <div className="border border-sidebar-border/70 bg-card p-8 dark:border-sidebar-border">
                     <EmptyTable description={emptyMessage} />
                 </div>
             ) : (
                 <>
                     <div className="flex flex-col gap-3 md:hidden">
-                        {data.data.map((item) => (
-                            <Card
-                                key={item.id}
-                                className="overflow-hidden shadow-none"
-                            >
-                                <CardContent className="p-4">
-                                    <div className="mb-3 flex items-start justify-between gap-2">
-                                        <div className="font-medium">
-                                            {renderColumnValue(
-                                                item,
-                                                primaryColumn,
+                        {data.data.map((item) =>
+                            renderMobileItem ? (
+                                <Fragment key={item.id}>
+                                    {renderMobileItem(item)}
+                                </Fragment>
+                            ) : (
+                                <Card
+                                    key={item.id}
+                                    className="overflow-hidden shadow-none"
+                                >
+                                    <CardContent className="p-4">
+                                        <div className="mb-3 flex items-start justify-between gap-2">
+                                            <div className="font-medium">
+                                                {renderColumnValue(
+                                                    item,
+                                                    primaryColumn,
+                                                )}
+                                            </div>
+                                            {renderActions && (
+                                                <div className="flex shrink-0 items-center gap-1">
+                                                    {renderActions(item)}
+                                                </div>
                                             )}
                                         </div>
-                                        {renderActions && (
-                                            <div className="flex shrink-0 items-center gap-1">
-                                                {renderActions(item)}
-                                            </div>
-                                        )}
-                                    </div>
 
-                                    <div className="space-y-2 text-sm">
-                                        {mobileColumns
-                                            .filter(
-                                                (col) => col !== primaryColumn,
-                                            )
-                                            .map((column, index) => (
-                                                <div
-                                                    key={index}
-                                                    className="flex items-center justify-between gap-2"
-                                                >
-                                                    <span className="text-muted-foreground">
-                                                        {typeof column.header ===
-                                                        'string'
-                                                            ? column.header
-                                                            : ''}
-                                                    </span>
-                                                    <span className="text-right">
-                                                        {renderColumnValue(
-                                                            item,
-                                                            column,
-                                                        )}
-                                                    </span>
-                                                </div>
-                                            ))}
-                                    </div>
-                                </CardContent>
-                            </Card>
-                        ))}
+                                        <div className="space-y-2 text-sm">
+                                            {mobileColumns
+                                                .filter(
+                                                    (col) =>
+                                                        col !== primaryColumn,
+                                                )
+                                                .map((column, index) => (
+                                                    <div
+                                                        key={index}
+                                                        className="flex items-center justify-between gap-2"
+                                                    >
+                                                        <span className="text-muted-foreground">
+                                                            {typeof column.header ===
+                                                            'string'
+                                                                ? column.header
+                                                                : ''}
+                                                        </span>
+                                                        <span className="text-right">
+                                                            {renderColumnValue(
+                                                                item,
+                                                                column,
+                                                            )}
+                                                        </span>
+                                                    </div>
+                                                ))}
+                                        </div>
+                                    </CardContent>
+                                </Card>
+                            ),
+                        )}
                     </div>
 
-                    <div className="hidden  border border-sidebar-border/70 bg-card md:block dark:border-sidebar-border">
+                    <div className="hidden border border-sidebar-border/70 bg-card md:block dark:border-sidebar-border">
                         <Table>
                             <TableHeader>
                                 <TableRow>

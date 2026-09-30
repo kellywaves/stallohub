@@ -1,4 +1,4 @@
-import { Head } from '@inertiajs/react';
+import { Head, setLayoutProps } from '@inertiajs/react';
 import Heading from '@/components/heading';
 import { PaymentBadges } from '@/components/payments/payment-badges';
 import PaymentDetail from '@/components/payments/payment-detail';
@@ -6,10 +6,25 @@ import type { PaymentDetail as Payment } from '@/components/payments/types';
 import { useCan } from '@/lib/can';
 import { formatMoney } from '@/lib/money';
 import { show as ordersShow } from '@/routes/orders';
-import { index as paymentsIndex } from '@/routes/payments';
+import {
+    index as paymentsIndex,
+    show as paymentsShow,
+} from '@/routes/payments';
 
 export default function ShowPayment({ payment }: { payment: Payment }) {
     const can = useCan();
+
+    setLayoutProps({
+        breadcrumbs: [
+            { title: 'Payments', href: paymentsIndex() },
+            {
+                title: payment.order
+                    ? `Order #${payment.order.order_number}`
+                    : payment.reference,
+                href: paymentsShow(payment.id),
+            },
+        ],
+    });
 
     return (
         <>
@@ -40,7 +55,3 @@ export default function ShowPayment({ payment }: { payment: Payment }) {
         </>
     );
 }
-
-ShowPayment.layout = {
-    breadcrumbs: [{ title: 'Payments', href: paymentsIndex() }],
-};

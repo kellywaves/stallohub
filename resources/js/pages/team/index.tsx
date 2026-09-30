@@ -1,31 +1,32 @@
-import { Head, Link, router } from "@inertiajs/react";
-import { Mail, RotateCw, UserPlus, UserMinus, X } from "lucide-react";
-import Heading from "@/components/heading";
-import InviteMemberDialog from "@/components/team/invite-member-dialog";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Head, Link, router } from '@inertiajs/react';
+import { Mail, RotateCw, UserPlus, UserMinus, X } from 'lucide-react';
+import Heading from '@/components/heading';
+import { MobileFab } from '@/components/mobile/mobile-fab';
+import InviteMemberDialog from '@/components/team/invite-member-dialog';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import {
     Card,
     CardContent,
     CardDescription,
     CardHeader,
     CardTitle,
-} from "@/components/ui/card";
+} from '@/components/ui/card';
 import {
     NativeSelect,
     NativeSelectOption,
-} from "@/components/ui/native-select";
-import { useCan } from "@/lib/can";
-import { roleLabel } from "@/lib/roles";
+} from '@/components/ui/native-select';
+import { useCan } from '@/lib/can';
+import { roleLabel } from '@/lib/roles';
 import {
     destroy as revokeInvitation,
     resend as resendInvitation,
-} from "@/routes/team/invitations";
+} from '@/routes/team/invitations';
 import {
     destroy as removeMember,
     index as membersIndex,
     update as updateMember,
-} from "@/routes/team/members";
+} from '@/routes/team/members';
 
 type Member = {
     id: string;
@@ -74,14 +75,15 @@ export default function TeamIndex({
         <>
             <Head title="Team" />
 
-            <div className="flex h-full flex-1 flex-col gap-6 rounded-xl p-4">
-                <div className="flex flex-wrap items-start justify-between gap-4">
+            <div className="flex h-full flex-1 flex-col gap-4 rounded-xl p-4 md:gap-6">
+                {/* On phones the top bar carries the title and the floating button the action. */}
+                <div className="hidden flex-wrap items-start justify-between gap-4 md:flex">
                     <Heading
                         title="Team"
                         description={`People who can work in ${business.name}.`}
                     />
 
-                    {can("members:invite") && (
+                    {can('members:invite') && (
                         <InviteMemberDialog assignableRoles={assignableRoles}>
                             <Button>
                                 <UserPlus className="mr-2 size-4" />
@@ -91,26 +93,26 @@ export default function TeamIndex({
                     )}
                 </div>
 
-                <Card>
+                <Card className="max-sm:[--card-spacing:--spacing(4)]">
                     <CardHeader>
                         <CardTitle>Members</CardTitle>
                         <CardDescription>
-                            {members.length}{" "}
-                            {members.length === 1 ? "member" : "members"}
+                            {members.length}{' '}
+                            {members.length === 1 ? 'member' : 'members'}
                         </CardDescription>
                     </CardHeader>
                     <CardContent className="grid gap-3">
                         {members.map((member) => (
                             <div
                                 key={member.id}
-                                className="flex flex-wrap items-center justify-between gap-3 rounded-lg border p-3"
+                                className="grid grid-cols-[1fr_auto] items-center gap-3 rounded-lg border p-3 sm:flex sm:flex-wrap sm:justify-between"
                             >
                                 <div className="min-w-0 text-sm">
                                     <p className="truncate font-medium">
                                         {member.name}
                                         {member.is_you && (
                                             <span className="font-normal text-muted-foreground">
-                                                {" "}
+                                                {' '}
                                                 (you)
                                             </span>
                                         )}
@@ -120,12 +122,14 @@ export default function TeamIndex({
                                     </p>
                                 </div>
 
-                                <div className="flex items-center gap-2">
+                                {/* Phones: Remove sits top-right, the role gets its own full-width line. */}
+                                <div className="contents sm:flex sm:items-center sm:gap-2">
                                     {member.can_update ? (
                                         <NativeSelect
                                             size="sm"
+                                            className="order-last col-span-2 w-full sm:order-none sm:w-fit"
                                             aria-label={`Role for ${member.name}`}
-                                            value={member.roles[0] ?? ""}
+                                            value={member.roles[0] ?? ''}
                                             onChange={(event) =>
                                                 changeRole(
                                                     member,
@@ -143,14 +147,16 @@ export default function TeamIndex({
                                             ))}
                                         </NativeSelect>
                                     ) : (
-                                        member.roles.map((role) => (
-                                            <Badge
-                                                key={role}
-                                                variant="secondary"
-                                            >
-                                                {roleLabel(role)}
-                                            </Badge>
-                                        ))
+                                        <span className="order-last col-span-2 flex flex-wrap gap-1 sm:order-none">
+                                            {member.roles.map((role) => (
+                                                <Badge
+                                                    key={role}
+                                                    variant="secondary"
+                                                >
+                                                    {roleLabel(role)}
+                                                </Badge>
+                                            ))}
+                                        </span>
                                     )}
 
                                     {member.can_remove && (
@@ -158,6 +164,8 @@ export default function TeamIndex({
                                             variant="ghost"
                                             size="icon-xs"
                                             title="Remove"
+                                            aria-label={`Remove ${member.name}`}
+                                            className="max-sm:size-9"
                                             asChild
                                         >
                                             <Link
@@ -181,7 +189,7 @@ export default function TeamIndex({
                 </Card>
 
                 {invitations.length > 0 && (
-                    <Card>
+                    <Card className="max-sm:[--card-spacing:--spacing(4)]">
                         <CardHeader>
                             <CardTitle>Pending invitations</CardTitle>
                         </CardHeader>
@@ -199,7 +207,7 @@ export default function TeamIndex({
                                                     invitation.email}
                                             </p>
                                             <p className="truncate text-muted-foreground">
-                                                {invitation.email} ·{" "}
+                                                {invitation.email} ·{' '}
                                                 {roleLabel(invitation.role)}
                                             </p>
                                         </div>
@@ -210,8 +218,8 @@ export default function TeamIndex({
                                         )}
                                     </div>
 
-                                    {can("members:invite") && (
-                                        <div className="flex gap-2">
+                                    {can('members:invite') && (
+                                        <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto">
                                             <Button
                                                 variant="outline"
                                                 size="sm"
@@ -241,7 +249,7 @@ export default function TeamIndex({
                                                     preserveScroll
                                                     onBefore={() =>
                                                         confirm(
-                                                            "Revoke this invitation? The link will stop working.",
+                                                            'Revoke this invitation? The link will stop working.',
                                                         )
                                                     }
                                                 >
@@ -256,11 +264,17 @@ export default function TeamIndex({
                         </CardContent>
                     </Card>
                 )}
+
+                {can('members:invite') && (
+                    <InviteMemberDialog assignableRoles={assignableRoles}>
+                        <MobileFab icon={UserPlus} label="Invite" />
+                    </InviteMemberDialog>
+                )}
             </div>
         </>
     );
 }
 
 TeamIndex.layout = {
-    breadcrumbs: [{ title: "Team", href: membersIndex() }],
+    breadcrumbs: [{ title: 'Team', href: membersIndex() }],
 };

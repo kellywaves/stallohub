@@ -1,21 +1,25 @@
-import { Head, Link, router } from "@inertiajs/react";
-import { ImageIcon, Pencil, Plus } from "lucide-react";
-import DataTableWithSearch from "@/components/data-table-with-search";
-import Heading from "@/components/heading";
-import type { Option, ProductListItem } from "@/components/products/types";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Head, Link, router } from '@inertiajs/react';
+import { ImageIcon, Pencil, Plus } from 'lucide-react';
+import DataTableWithSearch from '@/components/data-table-with-search';
+import Heading from '@/components/heading';
+import { FilterChips } from '@/components/mobile/filter-chips';
+import { MobileFab } from '@/components/mobile/mobile-fab';
+import ProductListCard from '@/components/products/product-list-card';
+import ProductStockBadge from '@/components/products/product-stock-badge';
+import type { Option, ProductListItem } from '@/components/products/types';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import {
     NativeSelect,
     NativeSelectOption,
-} from "@/components/ui/native-select";
-import { useCan } from "@/lib/can";
-import { useMoney } from "@/lib/money";
+} from '@/components/ui/native-select';
+import { useCan } from '@/lib/can';
+import { useMoney } from '@/lib/money';
 import {
     create as productsCreate,
     edit as productsEdit,
     index as productsIndex,
-} from "@/routes/products";
+} from '@/routes/products';
 
 interface PaginatedData<T> {
     data: T[];
@@ -54,7 +58,7 @@ export default function ProductsIndex({
 
     const columns = [
         {
-            header: "Product",
+            header: 'Product',
             render: (product: ProductListItem) => (
                 <div className="flex min-w-0 items-center gap-3">
                     <div className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md border bg-muted">
@@ -82,7 +86,7 @@ export default function ProductsIndex({
             showOnMobile: true,
         },
         {
-            header: "Price",
+            header: 'Price',
             render: (product: ProductListItem) => (
                 <div className="text-sm">
                     <span className="font-medium">{money(product.price)}</span>
@@ -94,39 +98,24 @@ export default function ProductsIndex({
                 </div>
             ),
             showOnMobile: true,
-            className: "w-40",
+            className: 'w-40',
         },
         {
-            header: "Stock",
-            render: (product: ProductListItem) =>
-                product.track_stock ? (
-                    <Badge
-                        variant={
-                            product.stock_total > 0
-                                ? "secondary"
-                                : "destructive"
-                        }
-                    >
-                        {product.stock_total > 0
-                            ? `${product.stock_total} in stock`
-                            : "Out of stock"}
-                    </Badge>
-                ) : (
-                    <span className="text-xs text-muted-foreground">
-                        Not tracked
-                    </span>
-                ),
-            className: "w-32",
+            header: 'Stock',
+            render: (product: ProductListItem) => (
+                <ProductStockBadge product={product} />
+            ),
+            className: 'w-32',
         },
         {
-            header: "Status",
+            header: 'Status',
             render: (product: ProductListItem) =>
                 product.status ? (
                     <Badge variant="secondary">Active</Badge>
                 ) : (
                     <Badge variant="outline">Hidden</Badge>
                 ),
-            className: "w-24",
+            className: 'w-24',
         },
     ];
 
@@ -134,8 +123,9 @@ export default function ProductsIndex({
         <>
             <Head title="Products" />
 
-            <div className="flex h-full flex-1 flex-col gap-6 overflow-x-auto rounded-xl p-4">
-                <div className="flex flex-wrap items-start justify-between gap-4">
+            <div className="flex h-full flex-1 flex-col gap-4 overflow-x-auto rounded-xl p-4 md:gap-6">
+                {/* On phones the top bar carries the title and the floating button the action. */}
+                <div className="hidden flex-wrap items-start justify-between gap-4 md:flex">
                     <Heading
                         title="Products"
                         description="What you sell, with prices, options and stock."
@@ -144,7 +134,7 @@ export default function ProductsIndex({
                     <div className="flex gap-2">
                         <NativeSelect
                             aria-label="Filter by category"
-                            value={filters.category ?? ""}
+                            value={filters.category ?? ''}
                             onChange={(event) =>
                                 filterByCategory(event.target.value)
                             }
@@ -162,7 +152,7 @@ export default function ProductsIndex({
                             ))}
                         </NativeSelect>
 
-                        {can("products:create") && (
+                        {can('products:create') && (
                             <Button asChild>
                                 <Link href={productsCreate()}>
                                     <Plus className="mr-2 size-4" />
@@ -173,19 +163,35 @@ export default function ProductsIndex({
                     </div>
                 </div>
 
+                <FilterChips
+                    label="Filter by category"
+                    allLabel="All categories"
+                    options={categories}
+                    value={filters.category ?? ''}
+                    onChange={filterByCategory}
+                    className="md:hidden"
+                />
+
                 <DataTableWithSearch
                     data={products}
                     columns={columns}
                     searchPlaceholder="Search products..."
                     searchUrl={productsIndex.url()}
                     itemLabel="products"
+                    renderMobileItem={(product: ProductListItem) => (
+                        <ProductListCard
+                            product={product}
+                            money={money}
+                            canEdit={can('products:update')}
+                        />
+                    )}
                     emptyMessage={
                         categories.length === 0
-                            ? "Create a category first, then add products to it."
+                            ? 'Create a category first, then add products to it.'
                             : undefined
                     }
                     renderActions={
-                        can("products:update")
+                        can('products:update')
                             ? (product: ProductListItem) => (
                                   <Button
                                       variant="ghost"
@@ -201,11 +207,19 @@ export default function ProductsIndex({
                             : undefined
                     }
                 />
+
+                {can('products:create') && (
+                    <MobileFab
+                        href={productsCreate()}
+                        icon={Plus}
+                        label="New product"
+                    />
+                )}
             </div>
         </>
     );
 }
 
 ProductsIndex.layout = {
-    breadcrumbs: [{ title: "Products", href: productsIndex() }],
+    breadcrumbs: [{ title: 'Products', href: productsIndex() }],
 };

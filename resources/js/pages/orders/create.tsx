@@ -10,6 +10,7 @@ import type { CouponRules } from '@/components/coupons/coupon-discount';
 import OrderCouponInput from '@/components/coupons/order-coupon-input';
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
+import { MobileActionBar } from '@/components/mobile/mobile-action-bar';
 import OrderItemsEditor, {
     emptyItemRow,
     toMinor,
@@ -192,7 +193,11 @@ export default function CreateOrder({
                         title="New order"
                         description="Take an order for a customer."
                     />
-                    <Button type="submit" disabled={form.processing}>
+                    <Button
+                        type="submit"
+                        disabled={form.processing}
+                        className="hidden md:inline-flex"
+                    >
                         {form.processing && <Spinner />}
                         {collection === 'online'
                             ? 'Create order & get payment link'
@@ -598,6 +603,23 @@ export default function CreateOrder({
                         </Card>
                     </div>
                 </div>
+
+                <MobileActionBar className="justify-between">
+                    <div className="grid">
+                        <span className="text-xs text-muted-foreground">
+                            Total
+                        </span>
+                        <span className="font-semibold tabular-nums">
+                            {money(total / 100)}
+                        </span>
+                    </div>
+                    <Button type="submit" size="lg" disabled={form.processing}>
+                        {form.processing && <Spinner />}
+                        {collection === 'online'
+                            ? 'Create & get link'
+                            : 'Create order'}
+                    </Button>
+                </MobileActionBar>
             </form>
         </>
     );

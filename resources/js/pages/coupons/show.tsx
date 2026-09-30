@@ -1,4 +1,4 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, setLayoutProps } from '@inertiajs/react';
 import { Pencil, Trash2 } from 'lucide-react';
 import { CouponAvailabilityBadge } from '@/components/coupons/coupon-availability-badge';
 import CouponFormDialog from '@/components/coupons/coupon-form-dialog';
@@ -6,6 +6,7 @@ import DeleteCouponDialog from '@/components/coupons/delete-coupon-dialog';
 import type { Coupon, Option } from '@/components/coupons/types';
 import { validity } from '@/components/coupons/validity';
 import Heading from '@/components/heading';
+import { MobileActionBar } from '@/components/mobile/mobile-action-bar';
 import {
     OrderStatusBadge,
     PaymentStatusBadge,
@@ -22,7 +23,7 @@ import {
 } from '@/components/ui/card';
 import { useCan } from '@/lib/can';
 import { useMoney } from '@/lib/money';
-import { index as couponsIndex } from '@/routes/coupons';
+import { index as couponsIndex, show as couponsShow } from '@/routes/coupons';
 import { show as ordersShow } from '@/routes/orders';
 
 type Redemption = {
@@ -62,6 +63,13 @@ export default function ShowCoupon({
     const can = useCan();
     const money = useMoney();
 
+    setLayoutProps({
+        breadcrumbs: [
+            { title: 'Coupons', href: couponsIndex() },
+            { title: coupon.code, href: couponsShow(coupon.id) },
+        ],
+    });
+
     return (
         <>
             <Head title={`Coupon ${coupon.code}`} />
@@ -78,7 +86,8 @@ export default function ShowCoupon({
                         />
                     </div>
 
-                    <div className="flex gap-2">
+                    {/* On phones these live in the sticky action bar below. */}
+                    <div className="hidden gap-2 md:flex">
                         {can('coupons:update') && (
                             <CouponFormDialog
                                 coupon={coupon}
@@ -101,7 +110,7 @@ export default function ShowCoupon({
                     </div>
                 </div>
 
-                <div className="grid gap-4 sm:grid-cols-3">
+                <div className="grid grid-cols-3 gap-2 sm:gap-4">
                     <Stat
                         label="Uses"
                         value={`${stats.active_uses}${coupon.usage_limit !== null ? ` / ${coupon.usage_limit}` : ''}`}
@@ -158,7 +167,7 @@ export default function ShowCoupon({
                                 {redemptions.data.map((redemption) => (
                                     <li
                                         key={redemption.id}
-                                        className="flex flex-wrap items-center justify-between gap-3 py-3"
+                                        className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-2 py-3 sm:flex sm:flex-wrap sm:justify-between"
                                     >
                                         <div className="min-w-0">
                                             <p className="font-medium">
@@ -189,32 +198,37 @@ export default function ShowCoupon({
                                                 ).toLocaleString()}
                                             </p>
                                         </div>
-                                        <div className="flex flex-wrap items-center gap-2">
-                                            <span className="font-medium">
+                                        {/* Phones: order and amount on one line, badges below. */}
+                                        <div className="contents sm:flex sm:flex-wrap sm:items-center sm:gap-2">
+                                            <span className="justify-self-end font-medium">
                                                 −{money(redemption.amount)}
                                             </span>
-                                            {redemption.released_at ? (
-                                                <Badge variant="outline">
-                                                    Released
-                                                </Badge>
-                                            ) : (
-                                                redemption.order && (
-                                                    <>
-                                                        <OrderStatusBadge
-                                                            status={
-                                                                redemption.order
-                                                                    .status
-                                                            }
-                                                        />
-                                                        <PaymentStatusBadge
-                                                            status={
-                                                                redemption.order
-                                                                    .payment_status
-                                                            }
-                                                        />
-                                                    </>
-                                                )
-                                            )}
+                                            <span className="col-span-2 flex flex-wrap gap-1 sm:contents">
+                                                {redemption.released_at ? (
+                                                    <Badge variant="outline">
+                                                        Released
+                                                    </Badge>
+                                                ) : (
+                                                    redemption.order && (
+                                                        <>
+                                                            <OrderStatusBadge
+                                                                status={
+                                                                    redemption
+                                                                        .order
+                                                                        .status
+                                                                }
+                                                            />
+                                                            <PaymentStatusBadge
+                                                                status={
+                                                                    redemption
+                                                                        .order
+                                                                        .payment_status
+                                                                }
+                                                            />
+                                                        </>
+                                                    )
+                                                )}
+                                            </span>
                                         </div>
                                     </li>
                                 ))}
@@ -228,6 +242,33 @@ export default function ShowCoupon({
                     </CardContent>
                 </Card>
             </div>
+
+            {(can('coupons:update') || can('coupons:delete')) && (
+                <MobileActionBar>
+                    {can('coupons:delete') && (
+                        <DeleteCouponDialog coupon={coupon}>
+                            <Button
+                                variant="outline"
+                                size="icon-lg"
+                                aria-label="Delete coupon"
+                            >
+                                <Trash2 className="size-5 text-destructive" />
+                            </Button>
+                        </DeleteCouponDialog>
+                    )}
+                    {can('coupons:update') && (
+                        <CouponFormDialog
+                            coupon={coupon}
+                            typeOptions={typeOptions}
+                        >
+                            <Button size="lg" className="flex-1">
+                                <Pencil className="size-4" />
+                                Edit coupon
+                            </Button>
+                        </CouponFormDialog>
+                    )}
+                </MobileActionBar>
+            )}
         </>
     );
 }
@@ -242,11 +283,18 @@ function Stat({
     hint: string;
 }) {
     return (
-        <Card>
+        <Card className="max-sm:[--card-spacing:--spacing(3)]">
             <CardContent className="grid gap-1">
-                <p className="text-sm text-muted-foreground">{label}</p>
-                <p className="text-2xl font-semibold">{value}</p>
-                <p className="text-xs text-muted-foreground">{hint}</p>
+                <p className="text-xs text-muted-foreground sm:text-sm">
+                    {label}
+                </p>
+                <p className="text-lg font-semibold tabular-nums sm:text-2xl">
+                    {value}
+                </p>
+                {/* Too long for a third of a phone screen. */}
+                <p className="hidden text-xs text-muted-foreground sm:block">
+                    {hint}
+                </p>
             </CardContent>
         </Card>
     );
@@ -260,7 +308,3 @@ function Row({ label, children }: { label: string; children: string }) {
         </div>
     );
 }
-
-ShowCoupon.layout = {
-    breadcrumbs: [{ title: 'Coupons', href: couponsIndex() }],
-};
