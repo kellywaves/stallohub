@@ -4,10 +4,11 @@ import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Spinner } from '@/components/ui/spinner';
-import { couponCheck } from '@/routes/orders';
 import type { CouponRules } from './coupon-discount';
 
 interface Props {
+    /** The endpoint that checks the code and answers with the coupon's rules. */
+    checkUrl: string;
     applied: CouponRules | null;
     onChange: (rules: CouponRules | null) => void;
     /** Who the order is for, so once-per-customer coupons are checked against them. */
@@ -25,6 +26,7 @@ interface Props {
  * and the discount shows in the summary, without saving anything.
  */
 export default function OrderCouponInput({
+    checkUrl,
     applied,
     onChange,
     customer,
@@ -44,7 +46,7 @@ export default function OrderCouponInput({
             customer_phone: customer.phone ?? '',
         }));
 
-        http.post(couponCheck.url(), {
+        http.post(checkUrl, {
             onSuccess: (rules) => {
                 onChange(rules);
                 http.reset();

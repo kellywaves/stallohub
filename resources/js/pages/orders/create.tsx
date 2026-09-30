@@ -41,6 +41,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { useMoney } from '@/lib/money';
 import { cn } from '@/lib/utils';
 import {
+    couponCheck,
     create as ordersCreate,
     index as ordersIndex,
     store as ordersStore,
@@ -570,6 +571,7 @@ export default function CreateOrder({
                                     </div>
                                 ))}
                                 <OrderCouponInput
+                                    checkUrl={couponCheck.url()}
                                     applied={coupon}
                                     onChange={setCoupon}
                                     customer={{

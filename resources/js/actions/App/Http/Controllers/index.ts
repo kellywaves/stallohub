@@ -1,6 +1,4 @@
-import Onboarding from './Onboarding'
-import RoleController from './RoleController'
-import UserController from './UserController'
+import PendingInvitationAcceptanceController from './PendingInvitationAcceptanceController'
 import CategoryController from './CategoryController'
 import ProductController from './ProductController'
 import ProductStockController from './ProductStockController'
@@ -20,8 +18,10 @@ import PaymentRefundController from './PaymentRefundController'
 import BusinessUserController from './BusinessUserController'
 import TeamInvitationController from './TeamInvitationController'
 import ResendTeamInvitationController from './ResendTeamInvitationController'
-import PendingInvitationAcceptanceController from './PendingInvitationAcceptanceController'
+import RoleController from './RoleController'
+import UserController from './UserController'
 import Admin from './Admin'
+import Onboarding from './Onboarding'
 import Storefront from './Storefront'
 import Webhooks from './Webhooks'
 import BusinessInvitationController from './BusinessInvitationController'
@@ -30,9 +30,7 @@ import InvitationRegistrationController from './InvitationRegistrationController
 import Settings from './Settings'
 
 const Controllers = {
-    Onboarding: Object.assign(Onboarding, Onboarding),
-    RoleController: Object.assign(RoleController, RoleController),
-    UserController: Object.assign(UserController, UserController),
+    PendingInvitationAcceptanceController: Object.assign(PendingInvitationAcceptanceController, PendingInvitationAcceptanceController),
     CategoryController: Object.assign(CategoryController, CategoryController),
     ProductController: Object.assign(ProductController, ProductController),
     ProductStockController: Object.assign(ProductStockController, ProductStockController),
@@ -52,8 +50,10 @@ const Controllers = {
     BusinessUserController: Object.assign(BusinessUserController, BusinessUserController),
     TeamInvitationController: Object.assign(TeamInvitationController, TeamInvitationController),
     ResendTeamInvitationController: Object.assign(ResendTeamInvitationController, ResendTeamInvitationController),
-    PendingInvitationAcceptanceController: Object.assign(PendingInvitationAcceptanceController, PendingInvitationAcceptanceController),
+    RoleController: Object.assign(RoleController, RoleController),
+    UserController: Object.assign(UserController, UserController),
     Admin: Object.assign(Admin, Admin),
+    Onboarding: Object.assign(Onboarding, Onboarding),
     Storefront: Object.assign(Storefront, Storefront),
     Webhooks: Object.assign(Webhooks, Webhooks),
     BusinessInvitationController: Object.assign(BusinessInvitationController, BusinessInvitationController),

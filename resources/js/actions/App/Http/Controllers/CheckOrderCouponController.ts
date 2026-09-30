@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\CheckOrderCouponController::__invoke
-* @see app/Http/Controllers/CheckOrderCouponController.php:24
+* @see app/Http/Controllers/CheckOrderCouponController.php:22
 * @route '/orders/coupon-check'
 */
 const CheckOrderCouponController = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ CheckOrderCouponController.definition = {
 
 /**
 * @see \App\Http\Controllers\CheckOrderCouponController::__invoke
-* @see app/Http/Controllers/CheckOrderCouponController.php:24
+* @see app/Http/Controllers/CheckOrderCouponController.php:22
 * @route '/orders/coupon-check'
 */
 CheckOrderCouponController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ CheckOrderCouponController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\CheckOrderCouponController::__invoke
-* @see app/Http/Controllers/CheckOrderCouponController.php:24
+* @see app/Http/Controllers/CheckOrderCouponController.php:22
 * @route '/orders/coupon-check'
 */
 CheckOrderCouponController.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ CheckOrderCouponController.post = (options?: RouteQueryOptions): RouteDefinition
 
 /**
 * @see \App\Http\Controllers\CheckOrderCouponController::__invoke
-* @see app/Http/Controllers/CheckOrderCouponController.php:24
+* @see app/Http/Controllers/CheckOrderCouponController.php:22
 * @route '/orders/coupon-check'
 */
 const CheckOrderCouponControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ const CheckOrderCouponControllerForm = (options?: RouteQueryOptions): RouteFormD
 
 /**
 * @see \App\Http\Controllers\CheckOrderCouponController::__invoke
-* @see app/Http/Controllers/CheckOrderCouponController.php:24
+* @see app/Http/Controllers/CheckOrderCouponController.php:22
 * @route '/orders/coupon-check'
 */
 CheckOrderCouponControllerForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

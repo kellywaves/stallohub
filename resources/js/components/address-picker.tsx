@@ -1,4 +1,5 @@
 import { lazy, Suspense } from 'react';
+import { useIsClient } from '@/hooks/use-is-client';
 import { cn } from '@/lib/utils';
 
 const MapboxAddressPicker = lazy(() => import('./mapbox-address-picker'));
@@ -100,6 +101,15 @@ export interface AddressPickerProps {
  */
 export default function AddressPicker(props: AddressPickerProps) {
     const { value, prefix = '', withHiddenInputs = false, className } = props;
+    const isClient = useIsClient();
+    const placeholder = (
+        <div
+            className={cn(
+                'h-[26rem] animate-pulse rounded-lg bg-muted',
+                className,
+            )}
+        />
+    );
 
     return (
         <>
@@ -112,17 +122,9 @@ export default function AddressPicker(props: AddressPickerProps) {
                         value={value[field] ?? ''}
                     />
                 ))}
-            <Suspense
-                fallback={
-                    <div
-                        className={cn(
-                            'h-[26rem] animate-pulse rounded-lg bg-muted',
-                            className,
-                        )}
-                    />
-                }
-            >
-                <MapboxAddressPicker {...props} />
+            {/* Mapbox only runs in the browser; SSR renders the placeholder. */}
+            <Suspense fallback={placeholder}>
+                {isClient ? <MapboxAddressPicker {...props} /> : placeholder}
             </Suspense>
         </>
     );

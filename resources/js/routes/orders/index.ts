@@ -445,7 +445,7 @@ update.form = updateForm
 
 /**
 * @see \App\Http\Controllers\CheckOrderCouponController::__invoke
-* @see app/Http/Controllers/CheckOrderCouponController.php:24
+* @see app/Http/Controllers/CheckOrderCouponController.php:22
 * @route '/orders/coupon-check'
 */
 export const couponCheck = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -460,7 +460,7 @@ couponCheck.definition = {
 
 /**
 * @see \App\Http\Controllers\CheckOrderCouponController::__invoke
-* @see app/Http/Controllers/CheckOrderCouponController.php:24
+* @see app/Http/Controllers/CheckOrderCouponController.php:22
 * @route '/orders/coupon-check'
 */
 couponCheck.url = (options?: RouteQueryOptions) => {
@@ -469,7 +469,7 @@ couponCheck.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\CheckOrderCouponController::__invoke
-* @see app/Http/Controllers/CheckOrderCouponController.php:24
+* @see app/Http/Controllers/CheckOrderCouponController.php:22
 * @route '/orders/coupon-check'
 */
 couponCheck.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -479,7 +479,7 @@ couponCheck.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \App\Http\Controllers\CheckOrderCouponController::__invoke
-* @see app/Http/Controllers/CheckOrderCouponController.php:24
+* @see app/Http/Controllers/CheckOrderCouponController.php:22
 * @route '/orders/coupon-check'
 */
 const couponCheckForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -489,7 +489,7 @@ const couponCheckForm = (options?: RouteQueryOptions): RouteFormDefinition<'post
 
 /**
 * @see \App\Http\Controllers\CheckOrderCouponController::__invoke
-* @see app/Http/Controllers/CheckOrderCouponController.php:24
+* @see app/Http/Controllers/CheckOrderCouponController.php:22
 * @route '/orders/coupon-check'
 */
 couponCheckForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
