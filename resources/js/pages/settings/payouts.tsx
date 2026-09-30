@@ -8,6 +8,7 @@ import type {
 } from '@/components/payouts/payout-fields';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
+import { settingsMobileBack } from '@/layouts/settings/layout';
 import { edit, update } from '@/routes/payouts';
 
 interface Props {
@@ -90,6 +91,7 @@ export default function PayoutSettings({
                             <Button
                                 type="submit"
                                 disabled={processing || !paystackConfigured}
+                                className="w-full sm:w-auto"
                             >
                                 {processing && <Spinner />}
                                 Save payout details
@@ -103,5 +105,6 @@ export default function PayoutSettings({
 }
 
 PayoutSettings.layout = {
+    mobileBack: settingsMobileBack,
     breadcrumbs: [{ title: 'Payouts', href: edit() }],
 };

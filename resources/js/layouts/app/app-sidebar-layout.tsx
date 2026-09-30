@@ -8,22 +8,25 @@ import type { AppLayoutProps } from '@/types';
 
 /**
  * The business app. On desktop: sidebar and breadcrumb header. On phones: a top bar with the
- * page title, and a bottom tab bar on top-level pages; nested pages show a back arrow instead.
+ * page title, and a bottom tab bar on top-level pages; nested pages (deeper breadcrumbs, or a
+ * `mobileBack` target) show a back arrow instead.
  */
 export default function AppSidebarLayout({
     children,
     breadcrumbs = [],
+    mobileBack,
 }: AppLayoutProps) {
-    const isTopLevel = breadcrumbs.length <= 1;
+    const back =
+        mobileBack ?? (breadcrumbs.length > 1 ? breadcrumbs.at(-2) : undefined);
 
     return (
         <AppShell variant="sidebar">
             <AppSidebar />
             <AppContent variant="sidebar" className="min-w-0 overflow-x-clip">
                 <AppSidebarHeader breadcrumbs={breadcrumbs} />
-                <MobileTopBar breadcrumbs={breadcrumbs} />
+                <MobileTopBar title={breadcrumbs.at(-1)?.title} back={back} />
                 {children}
-                {isTopLevel && <MobileTabBar />}
+                {back === undefined && <MobileTabBar />}
             </AppContent>
         </AppShell>
     );

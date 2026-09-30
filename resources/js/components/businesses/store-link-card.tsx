@@ -41,7 +41,8 @@ export default function StoreLinkCard({
                     <p className="mt-2 truncate font-mono text-sm">{url}</p>
                 </div>
             </div>
-            <div className="flex flex-wrap gap-2">
+            {/* Phones: sharing on WhatsApp first and full width, Copy | Open beneath it. */}
+            <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
                 <Button variant="outline" size="sm" onClick={copy}>
                     {copied ? (
                         <Check className="mr-2 size-4" />
@@ -59,7 +60,7 @@ export default function StoreLinkCard({
                 <Button
                     size="sm"
                     asChild
-                    className="bg-[#25D366] text-white hover:bg-[#1ebe5a]"
+                    className="order-first col-span-2 bg-[#25D366] text-white hover:bg-[#1ebe5a] sm:order-none"
                 >
                     <a
                         href={whatsappUrl}

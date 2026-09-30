@@ -6,6 +6,7 @@ import AddressPicker, { addressFromRecord } from '@/components/address-picker';
 import type { AddressValue } from '@/components/address-picker';
 import type { Option } from '@/components/admin/businesses/types';
 import InputError from '@/components/input-error';
+import { MobileActionBar } from '@/components/mobile/mobile-action-bar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -204,12 +205,25 @@ export default function BusinessForm({
                         />
                     </Field>
 
-                    <div className="sm:col-span-2">
+                    {/* On phones Save is pinned to the bottom instead: the form is long. */}
+                    <div className="hidden sm:col-span-2 md:block">
                         <Button type="submit" disabled={processing}>
                             {processing && <Spinner />}
                             {submitLabel}
                         </Button>
                     </div>
+
+                    <MobileActionBar>
+                        <Button
+                            type="submit"
+                            size="lg"
+                            className="flex-1"
+                            disabled={processing}
+                        >
+                            {processing && <Spinner />}
+                            {submitLabel}
+                        </Button>
+                    </MobileActionBar>
                 </>
             )}
         </Form>

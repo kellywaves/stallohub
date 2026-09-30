@@ -4,6 +4,7 @@ import BusinessForm from '@/components/businesses/business-form';
 import StoreLinkCard from '@/components/businesses/store-link-card';
 import type { EditableBusiness } from '@/components/businesses/business-form';
 import Heading from '@/components/heading';
+import { settingsMobileBack } from '@/layouts/settings/layout';
 import { edit, update } from '@/routes/business';
 
 export default function BusinessSettings({
@@ -41,6 +42,7 @@ export default function BusinessSettings({
 }
 
 BusinessSettings.layout = {
+    mobileBack: settingsMobileBack,
     breadcrumbs: [
         {
             title: 'Business settings',
