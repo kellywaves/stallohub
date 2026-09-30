@@ -61,7 +61,9 @@ final class HandleInertiaRequests extends Middleware
     /**
      * The business SetCurrentBusiness scoped this request to; null when the user belongs to none.
      *
-     * @return array{id: string, name: string, currency: string|null}|null
+     * The status drives the review banner shown while a self-onboarded business awaits approval.
+     *
+     * @return array{id: string, name: string, currency: string|null, status: string, status_label: string, review_note: string|null}|null
      */
     private function currentBusiness(): ?array
     {
@@ -71,7 +73,17 @@ final class HandleInertiaRequests extends Middleware
             return null;
         }
 
-        return Business::query()->whereKey($businessId)->first(['id', 'name', 'currency'])?->only(['id', 'name', 'currency']);
+        $business = Business::query()->whereKey($businessId)->first(['id', 'name', 'currency', 'status', 'review_note']);
+
+        if ($business === null) {
+            return null;
+        }
+
+        return [
+            ...$business->only(['id', 'name', 'currency', 'review_note']),
+            'status' => $business->status->value,
+            'status_label' => $business->status->label(),
+        ];
     }
 
     /**

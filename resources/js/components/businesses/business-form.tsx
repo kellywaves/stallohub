@@ -220,7 +220,7 @@ export default function BusinessForm({
  * Picks a replacement image with a preview. The file input submits a new image; clearing an image
  * that was already saved sends remove_{name} so the server deletes it.
  */
-function ImageField({
+export function ImageField({
     name,
     label,
     hint,
