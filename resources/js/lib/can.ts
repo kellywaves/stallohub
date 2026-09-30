@@ -22,6 +22,9 @@ export type CurrentBusiness = {
     id: string;
     name: string;
     currency: string | null;
+    status: string;
+    status_label: string;
+    review_note: string | null;
 };
 
 export function useCurrentBusiness(): CurrentBusiness | null {

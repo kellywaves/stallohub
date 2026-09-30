@@ -49,7 +49,7 @@ test('a business member gets their current business and its permissions', functi
     $this->actingAs($owner)
         ->get(route('dashboard'))
         ->assertInertia(fn (Assert $page): Assert => $page
-            ->where('auth.current_business', ['id' => $business->id, 'name' => 'Qwamtech GH', 'currency' => 'GHS'])
+            ->where('auth.current_business', ['id' => $business->id, 'name' => 'Qwamtech GH', 'currency' => 'GHS', 'review_note' => null, 'status' => 'active', 'status_label' => 'Active'])
             ->where('auth.permissions', fn ($permissions): bool => collect($permissions)->contains('members:view')
                 && collect($permissions)->contains('categories:view')
                 && ! collect($permissions)->contains('users:view')));

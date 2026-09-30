@@ -1,11 +1,15 @@
-import { Badge } from "@/components/ui/badge";
-import type { BusinessStatus } from "./types";
+import { Badge } from '@/components/ui/badge';
+import type { BusinessStatus } from './types';
 
 const labels: Record<BusinessStatus, string> = {
-    pending: "Pending",
-    active: "Active",
-    suspended: "Suspended",
-    inactive: "Inactive",
+    pending: 'Pending',
+    active: 'Active',
+    suspended: 'Suspended',
+    inactive: 'Inactive',
+    draft: 'Draft',
+    under_review: 'Under review',
+    changes_requested: 'Changes requested',
+    rejected: 'Rejected',
 };
 
 export default function BusinessStatusBadge({
@@ -13,11 +17,15 @@ export default function BusinessStatusBadge({
 }: {
     status: BusinessStatus;
 }) {
-    if (status === "active") {
+    if (status === 'active') {
         return <Badge variant="secondary">{labels[status]}</Badge>;
     }
 
-    if (status === "suspended") {
+    if (status === 'under_review') {
+        return <Badge>{labels[status]}</Badge>;
+    }
+
+    if (status === 'suspended' || status === 'rejected') {
         return <Badge variant="destructive">{labels[status]}</Badge>;
     }
 

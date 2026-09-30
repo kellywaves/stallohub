@@ -1,4 +1,12 @@
-export type BusinessStatus = "pending" | "active" | "suspended" | "inactive";
+export type BusinessStatus =
+    | 'pending'
+    | 'active'
+    | 'suspended'
+    | 'inactive'
+    | 'draft'
+    | 'under_review'
+    | 'changes_requested'
+    | 'rejected';
 
 export type Option = {
     value: string;
@@ -9,7 +17,7 @@ export type BusinessListItem = {
     id: string;
     name: string;
     slug: string;
-    email: string;
+    email: string | null;
     city: string | null;
     status: BusinessStatus;
     members_count: number;
@@ -22,7 +30,7 @@ export type BusinessDetails = {
     name: string;
     slug: string;
     type: string | null;
-    email: string;
+    email: string | null;
     phone: string | null;
     address: string | null;
     city: string | null;
@@ -32,6 +40,10 @@ export type BusinessDetails = {
     status: BusinessStatus;
     status_label: string;
     is_pending: boolean;
+    logo_url: string | null;
+    cover_url: string | null;
+    description: string | null;
+    store_url: string;
     created_at: string;
     members: Array<{ id: string; name: string; email: string }>;
 };

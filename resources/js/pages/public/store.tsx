@@ -28,6 +28,7 @@ import { Spinner } from '@/components/ui/spinner';
 import { Textarea } from '@/components/ui/textarea';
 import { formatMoney } from '@/lib/money';
 import { cn } from '@/lib/utils';
+import { index as shopsIndex } from '@/routes/shops';
 import { store as placeOrder } from '@/routes/storefront/orders';
 
 type Variation = {
@@ -58,6 +59,7 @@ type Business = {
     phone: string | null;
     currency: string;
     logo_url: string | null;
+    cover_url: string | null;
     accepts_online_payments: boolean;
 };
 
@@ -188,8 +190,28 @@ export default function Storefront({ business, categories, products }: Props) {
 
             <div className="min-h-svh bg-muted/40 pb-28">
                 <div className="mx-auto flex max-w-3xl flex-col gap-5 px-4 py-6">
-                    <header className="flex items-center gap-3">
-                        <div className="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-xl border bg-background">
+                    {business.cover_url && (
+                        <img
+                            src={business.cover_url}
+                            alt=""
+                            className="-mb-12 aspect-[3/1] w-full rounded-xl border object-cover"
+                        />
+                    )}
+
+                    <header
+                        className={cn(
+                            'flex items-center gap-3',
+                            business.cover_url && 'items-end px-3',
+                        )}
+                    >
+                        <div
+                            className={cn(
+                                'flex shrink-0 items-center justify-center overflow-hidden rounded-xl border bg-background',
+                                business.cover_url
+                                    ? 'size-20 border-4 border-background shadow-sm'
+                                    : 'size-14',
+                            )}
+                        >
                             {business.logo_url ? (
                                 <img
                                     src={business.logo_url}
@@ -266,6 +288,13 @@ export default function Storefront({ business, categories, products }: Props) {
                             ))}
                         </ul>
                     )}
+
+                    <a
+                        href={shopsIndex.url()}
+                        className="text-center text-sm font-medium text-primary underline-offset-4 hover:underline"
+                    >
+                        Discover more shops near you
+                    </a>
                 </div>
             </div>
 

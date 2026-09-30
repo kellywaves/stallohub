@@ -48,6 +48,8 @@ final class UpdateBusinessRequest extends FormRequest
             'currency' => ['required', 'string', 'size:3'],
             'logo' => ['nullable', File::image()->types(['jpeg', 'png', 'webp'])->max('2mb')],
             'remove_logo' => ['boolean'],
+            'cover' => ['nullable', File::image()->types(['jpeg', 'png', 'webp'])->max('4mb')],
+            'remove_cover' => ['boolean'],
         ];
     }
 
@@ -56,7 +58,7 @@ final class UpdateBusinessRequest extends FormRequest
      */
     public function businessAttributes(): array
     {
-        return $this->safe()->except(['logo', 'remove_logo']);
+        return $this->safe()->except(['logo', 'remove_logo', 'cover', 'remove_cover']);
     }
 
     public function business(): Business

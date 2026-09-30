@@ -7,13 +7,16 @@ namespace App\Http\Controllers;
 use App\Actions\BuildOrderWhatsAppLink;
 use App\Actions\CreateOrder;
 use App\Actions\ListOrderableProducts;
+use App\Enums\BusinessStatus;
 use App\Enums\FulfillmentStatus;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
+use App\Exceptions\InvalidApplicationTransition;
 use App\Http\Controllers\Concerns\ResolvesCurrentBusiness;
 use App\Http\Requests\StoreOrderRequest;
 use App\Http\Requests\UpdateOrderRequest;
+use App\Models\Business;
 use App\Models\Customer;
 use App\Models\InventoryTransaction;
 use App\Models\Order;
@@ -76,6 +79,7 @@ final class OrderController extends Controller
         $this->authorize('create', Order::class);
 
         $business = $this->currentBusiness();
+        $this->ensureTakingOrders($business);
 
         return Inertia::render('orders/create', [
             'products' => $listProducts->handle($business),
@@ -95,6 +99,7 @@ final class OrderController extends Controller
     public function store(StoreOrderRequest $request, CreateOrder $createOrder): RedirectResponse
     {
         $business = $this->currentBusiness();
+        $this->ensureTakingOrders($business);
 
         $customer = $request->filled('customer_id')
             ? $business->customers()->findOrFail($request->string('customer_id')->toString())
@@ -259,5 +264,19 @@ final class OrderController extends Controller
             ->get(['id', 'name', 'phone', 'address', 'city', 'region', 'country', 'latitude', 'longitude', 'mapbox_id', 'landmark'])
             ->map(fn (Customer $customer): array => $customer->only(['id', 'name', 'phone', 'address', 'city', 'region', 'country', 'latitude', 'longitude', 'mapbox_id', 'landmark']))
             ->all();
+    }
+
+    /**
+     * A business still being reviewed can prepare its catalogue but cannot take orders yet.
+     *
+     * @throws InvalidApplicationTransition
+     */
+    private function ensureTakingOrders(Business $business): void
+    {
+        throw_unless(
+            $business->status === BusinessStatus::Active,
+            InvalidApplicationTransition::class,
+            __('Your business can take orders once it has been approved.'),
+        );
     }
 }

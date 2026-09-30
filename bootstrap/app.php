@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Exceptions\InvalidApplicationTransition;
 use App\Exceptions\InvalidOrderTransition;
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
@@ -46,9 +47,9 @@ return Application::configure(basePath: dirname(__DIR__))
             fn (Request $request): bool => $request->is('api/*') || $request->expectsJson(),
         );
 
-        // An order action that is not allowed right now (e.g. cancelling a paid order) is a user
-        // mistake, not a server error: send them back with the reason as a toast.
-        $exceptions->render(function (InvalidOrderTransition $exception, Request $request) {
+        // An order or application action that is not allowed right now (e.g. cancelling a paid order)
+        // is a user mistake, not a server error: send them back with the reason as a toast.
+        $exceptions->render(function (InvalidOrderTransition|InvalidApplicationTransition $exception, Request $request) {
             if ($request->expectsJson()) {
                 return response()->json(['message' => $exception->getMessage()], 409);
             }

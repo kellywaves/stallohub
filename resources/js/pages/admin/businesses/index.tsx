@@ -1,15 +1,15 @@
-import { Head, Link } from "@inertiajs/react";
-import { Eye, Plus } from "lucide-react";
-import BusinessStatusBadge from "@/components/admin/businesses/business-status-badge";
-import type { BusinessListItem } from "@/components/admin/businesses/types";
-import DataTableWithSearch from "@/components/data-table-with-search";
-import Heading from "@/components/heading";
-import { Button } from "@/components/ui/button";
+import { Head, Link } from '@inertiajs/react';
+import { Eye, Plus } from 'lucide-react';
+import BusinessStatusBadge from '@/components/admin/businesses/business-status-badge';
+import type { BusinessListItem } from '@/components/admin/businesses/types';
+import DataTableWithSearch from '@/components/data-table-with-search';
+import Heading from '@/components/heading';
+import { Button } from '@/components/ui/button';
 import {
     create as businessesCreate,
     index as businessesIndex,
     show as businessesShow,
-} from "@/routes/admin/businesses";
+} from '@/routes/admin/businesses';
 
 interface PaginatedData<T> {
     data: T[];
@@ -27,12 +27,17 @@ interface PaginatedData<T> {
 interface Props {
     businesses: PaginatedData<BusinessListItem>;
     filters: Record<string, string>;
+    awaitingReview: number;
 }
 
-export default function BusinessesIndex({ businesses }: Props) {
+export default function BusinessesIndex({
+    businesses,
+    filters,
+    awaitingReview,
+}: Props) {
     const columns = [
         {
-            header: "Business",
+            header: 'Business',
             render: (business: BusinessListItem) => (
                 <div className="min-w-0">
                     <p className="truncate font-medium">{business.name}</p>
@@ -45,15 +50,15 @@ export default function BusinessesIndex({ businesses }: Props) {
             showOnMobile: true,
         },
         {
-            header: "Status",
+            header: 'Status',
             render: (business: BusinessListItem) => (
                 <BusinessStatusBadge status={business.status} />
             ),
             showOnMobile: true,
-            className: "w-28",
+            className: 'w-28',
         },
         {
-            header: "Owner",
+            header: 'Owner',
             render: (business: BusinessListItem) => {
                 const invitation = business.invitations[0];
 
@@ -67,20 +72,20 @@ export default function BusinessesIndex({ businesses }: Props) {
 
                 return (
                     <span className="text-sm text-muted-foreground">
-                        {business.members_count}{" "}
-                        {business.members_count === 1 ? "member" : "members"}
+                        {business.members_count}{' '}
+                        {business.members_count === 1 ? 'member' : 'members'}
                     </span>
                 );
             },
         },
         {
-            header: "City",
+            header: 'City',
             render: (business: BusinessListItem) => (
                 <span className="text-sm text-muted-foreground">
-                    {business.city ?? "—"}
+                    {business.city ?? '—'}
                 </span>
             ),
-            className: "w-32",
+            className: 'w-32',
         },
     ];
 
@@ -103,7 +108,40 @@ export default function BusinessesIndex({ businesses }: Props) {
                     </Button>
                 </div>
 
+                {awaitingReview > 0 && filters.status !== 'under_review' && (
+                    <Link
+                        href={businessesIndex({
+                            query: { status: 'under_review' },
+                        })}
+                        className="flex items-center justify-between gap-3 rounded-lg border border-sky-500/40 bg-sky-500/5 p-4 text-sm hover:bg-sky-500/10"
+                    >
+                        <span>
+                            <strong>{awaitingReview}</strong>{' '}
+                            {awaitingReview === 1
+                                ? 'business is'
+                                : 'businesses are'}{' '}
+                            waiting for your review.
+                        </span>
+                        <span className="font-medium text-primary">
+                            Review now →
+                        </span>
+                    </Link>
+                )}
+
                 <DataTableWithSearch
+                    filters={[
+                        {
+                            key: 'status',
+                            label: 'Status',
+                            value: filters.status ?? null,
+                            options: [
+                                {
+                                    value: 'under_review',
+                                    label: 'Awaiting review',
+                                },
+                            ],
+                        },
+                    ]}
                     data={businesses}
                     columns={columns}
                     searchPlaceholder="Search businesses..."
@@ -130,7 +168,7 @@ export default function BusinessesIndex({ businesses }: Props) {
 BusinessesIndex.layout = {
     breadcrumbs: [
         {
-            title: "Businesses",
+            title: 'Businesses',
             href: businessesIndex(),
         },
     ],

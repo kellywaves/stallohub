@@ -94,6 +94,25 @@ test('a logo can be uploaded and removed', function (): void {
     expect($this->business->refresh()->logoUrl())->toBe('');
 });
 
+test('a cover image can be uploaded, replaced and removed', function (): void {
+    $this->actingAs($this->owner)
+        ->put(route('business.update'), businessDetailsPayload(['cover' => UploadedFile::fake()->image('first.jpg', 1500, 500)]))
+        ->assertSessionHasNoErrors();
+
+    $this->actingAs($this->owner)
+        ->put(route('business.update'), businessDetailsPayload(['cover' => UploadedFile::fake()->image('second.jpg', 1500, 500)]))
+        ->assertSessionHasNoErrors();
+
+    expect($this->business->refresh()->getMedia(Business::COVER_COLLECTION))->toHaveCount(1)
+        ->and($this->business->coverUrl())->toContain('second.jpg');
+
+    $this->actingAs($this->owner)
+        ->put(route('business.update'), businessDetailsPayload(['remove_cover' => true]))
+        ->assertSessionHasNoErrors();
+
+    expect($this->business->refresh()->coverUrl())->toBe('');
+});
+
 test('business details are validated', function (array $overrides, string $field): void {
     Business::factory()->create(['email' => 'taken@example.com']);
 
@@ -104,6 +123,7 @@ test('business details are validated', function (array $overrides, string $field
     'email taken by another business' => [['email' => 'taken@example.com'], 'email'],
     'address not picked from Mapbox' => [['mapbox_id' => null], 'mapbox_id'],
     'svg logo' => [['logo' => UploadedFile::fake()->create('logo.svg', 10, 'image/svg+xml')], 'logo'],
+    'cover over 4 MB' => [['cover' => UploadedFile::fake()->image('cover.jpg')->size(5000)], 'cover'],
 ]);
 
 test('the settings page shows the current business', function (): void {

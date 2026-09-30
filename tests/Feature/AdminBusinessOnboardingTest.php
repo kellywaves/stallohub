@@ -10,8 +10,10 @@ use App\Models\Role;
 use App\Models\User;
 use App\Notifications\BusinessInvitationNotification;
 use Database\Seeders\RoleSeeder;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Notifications\AnonymousNotifiable;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
 
 beforeEach(function (): void {
@@ -116,6 +118,43 @@ test('onboarding rejects an unknown business type and a taken business email', f
         ->post(route('admin.businesses.store'), onboardingPayload(['type' => 'casino']))
         ->assertSessionHasErrors(['type', 'email']);
 });
+
+test('the logo and cover image can be uploaded while onboarding', function (): void {
+    Storage::fake('public');
+
+    $this->actingAs(superAdmin())
+        ->post(route('admin.businesses.store'), onboardingPayload([
+            'logo' => UploadedFile::fake()->image('logo.png', 300, 300),
+            'cover' => UploadedFile::fake()->image('cover.jpg', 1500, 500),
+        ]))
+        ->assertSessionHasNoErrors();
+
+    $business = Business::query()->sole();
+
+    expect($business->getMedia(Business::LOGO_COLLECTION))->toHaveCount(1)
+        ->and($business->getMedia(Business::COVER_COLLECTION))->toHaveCount(1)
+        ->and($business->logoUrl('thumb'))->toContain('logo-thumb')
+        ->and($business->coverUrl('banner'))->toContain('cover-banner');
+
+    $this->actingAs(superAdmin())->get(route('admin.businesses.show', $business))
+        ->assertInertia(fn (Assert $page): Assert => $page
+            ->where('business.logo_url', $business->logoUrl('thumb'))
+            ->where('business.cover_url', $business->coverUrl('banner')));
+});
+
+test('onboarding rejects images that are not photos or are too large', function (array $overrides, string $field): void {
+    Storage::fake('public');
+
+    $this->actingAs(superAdmin())
+        ->post(route('admin.businesses.store'), onboardingPayload($overrides))
+        ->assertSessionHasErrors($field);
+
+    expect(Business::query()->exists())->toBeFalse();
+})->with([
+    'svg logo' => [['logo' => UploadedFile::fake()->create('logo.svg', 10, 'image/svg+xml')], 'logo'],
+    'pdf cover' => [['cover' => UploadedFile::fake()->create('cover.pdf', 100, 'application/pdf')], 'cover'],
+    'cover over 4 MB' => [['cover' => UploadedFile::fake()->image('cover.jpg')->size(5000)], 'cover'],
+]);
 
 test('onboarding rejects coordinates outside the valid range', function (): void {
     $this->actingAs(superAdmin())

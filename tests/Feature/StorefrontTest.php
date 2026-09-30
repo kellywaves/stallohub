@@ -55,6 +55,7 @@ test('every business has its own store link showing only what is on sale', funct
             ->where('business.name', 'Kofi Threads')
             ->where('business.slug', $this->business->slug)
             ->where('business.accepts_online_payments', false)
+            ->where('business.cover_url', null)
             ->has('products', 2)
             ->where('products.0.name', 'Black Tee')
             ->where('products.0.variations.0.price', '150.00')

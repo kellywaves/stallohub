@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Admin;
 
+use App\Actions\BusinessApplicationChecklist;
 use App\Actions\OnboardBusiness;
 use App\Actions\UpdateBusiness;
 use App\Enums\BusinessStatus;
@@ -33,13 +34,20 @@ final class BusinessOnboardingController extends Controller
             'columns' => ['name', 'email', 'city'],
         ]);
 
+        $awaitingReview = Business::query()->where('status', BusinessStatus::UnderReview)->count();
+
+        if ($request->input('status') === BusinessStatus::UnderReview->value) {
+            $query->where('status', BusinessStatus::UnderReview)->reorder()->oldest('submitted_at');
+        }
+
         $businesses = $query->latest()
             ->paginate((int) $request->input('per_page', 10))
             ->withQueryString();
 
         return Inertia::render('admin/businesses/index', [
             'businesses' => $businesses,
-            'filters' => $request->only(['search', 'per_page']),
+            'filters' => $request->only(['search', 'per_page', 'status']),
+            'awaitingReview' => $awaitingReview,
         ]);
     }
 
@@ -54,7 +62,13 @@ final class BusinessOnboardingController extends Controller
 
     public function store(OnboardBusinessRequest $request, OnboardBusiness $onboardBusiness): RedirectResponse
     {
-        $business = $onboardBusiness->handle($request->businessDetails(), $request->owner(), $request->user());
+        $business = $onboardBusiness->handle(
+            $request->businessDetails(),
+            $request->owner(),
+            $request->user(),
+            $request->file('logo'),
+            $request->file('cover'),
+        );
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Business created. The owner has been invited.')]);
 
@@ -81,6 +95,8 @@ final class BusinessOnboardingController extends Controller
             $request->businessAttributes(),
             $request->file('logo'),
             $request->boolean('remove_logo'),
+            $request->file('cover'),
+            $request->boolean('remove_cover'),
         );
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Business updated.')]);
@@ -88,11 +104,13 @@ final class BusinessOnboardingController extends Controller
         return to_route('admin.businesses.show', $business);
     }
 
-    public function show(Business $business): Response
+    public function show(Business $business, BusinessApplicationChecklist $checklist): Response
     {
         $this->authorize('view', $business);
 
         $business->load([
+            'creator:id,name,email,phone',
+            'reviewer:id,name',
             'members:id,name,email',
             'invitations' => fn (HasMany $query): HasMany => $query->with('inviter:id,name')->latest(),
         ]);
@@ -104,7 +122,25 @@ final class BusinessOnboardingController extends Controller
                 'status' => $business->status->value,
                 'status_label' => $business->status->label(),
                 'is_pending' => $business->status === BusinessStatus::Pending,
+                'logo_url' => $business->logoUrl('thumb') ?: null,
+                'cover_url' => $business->coverUrl('banner') ?: null,
                 'members' => $business->members,
+                'description' => $business->description,
+                'store_url' => route('storefront.show', $business),
+            ],
+            'application' => $business->creator === null ? null : [
+                'applicant' => $business->creator->only(['name', 'email', 'phone']),
+                'submitted_at' => $business->submitted_at?->toIso8601String(),
+                'reviewed_at' => $business->reviewed_at?->toIso8601String(),
+                'reviewer' => $business->reviewer?->name,
+                'review_note' => $business->review_note,
+                'can_review' => $business->status === BusinessStatus::UnderReview,
+                'checklist' => $checklist->handle($business),
+                'payout' => $business->payout_bank_name === null ? null : [
+                    'bank_name' => $business->payout_bank_name,
+                    'account_number' => $business->maskedPayoutAccount(),
+                    'account_name' => $business->payout_account_name,
+                ],
             ],
             'invitations' => $business->invitations->map(fn ($invitation): array => [
                 ...$invitation->only(['id', 'name', 'email', 'phone', 'role', 'expires_at', 'accepted_at', 'revoked_at', 'created_at']),

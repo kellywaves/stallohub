@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -31,7 +32,7 @@ use Spatie\Sluggable\SlugOptions;
  * @property string $slug
  * @property BusinessType|null $type
  * @property string|null $description
- * @property string $email
+ * @property string|null $email
  * @property string|null $phone
  * @property string|null $address
  * @property string|null $city
@@ -42,6 +43,13 @@ use Spatie\Sluggable\SlugOptions;
  * @property string|null $mapbox_id
  * @property string|null $currency
  * @property BusinessStatus $status
+ * @property string|null $created_by
+ * @property CarbonImmutable|null $submitted_at
+ * @property CarbonImmutable|null $reviewed_at
+ * @property string|null $reviewed_by
+ * @property string|null $review_note
+ * @property-read User|null $creator
+ * @property-read User|null $reviewer
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  * @property CarbonImmutable|null $deleted_at
@@ -63,7 +71,7 @@ use Spatie\Sluggable\SlugOptions;
  * @method static BusinessFactory factory($count = null, $state = [])
  */
 #[Hidden(['payout_account_number', 'paystack_subaccount_code'])]
-#[Fillable(['name', 'type', 'description', 'email', 'phone', 'address', 'city', 'region', 'country', 'latitude', 'longitude', 'mapbox_id', 'currency', 'status'])]
+#[Fillable(['name', 'type', 'description', 'email', 'phone', 'address', 'city', 'region', 'country', 'latitude', 'longitude', 'mapbox_id', 'currency', 'status', 'created_by', 'submitted_at', 'reviewed_at', 'reviewed_by', 'review_note'])]
 final class Business extends Model implements HasMedia
 {
     /** @use HasFactory<BusinessFactory> */
@@ -75,6 +83,8 @@ final class Business extends Model implements HasMedia
     use SoftDeletes;
 
     public const string LOGO_COLLECTION = 'logo';
+
+    public const string COVER_COLLECTION = 'cover';
 
     public function getSlugOptions(): SlugOptions
     {
@@ -97,6 +107,24 @@ final class Business extends Model implements HasMedia
         return $this->belongsToMany(User::class, 'business_users')
             ->using(BusinessUser::class)
             ->withTimestamps();
+    }
+
+    /**
+     * The merchant who applied through self-onboarding; null for businesses a super-admin onboarded.
+     *
+     * @return BelongsTo<User, $this>
+     */
+    public function creator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function reviewer(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'reviewed_by');
     }
 
     /**
@@ -180,6 +208,10 @@ final class Business extends Model implements HasMedia
         $this->addMediaCollection(self::LOGO_COLLECTION)
             ->singleFile()
             ->acceptsMimeTypes(['image/jpeg', 'image/png', 'image/webp', 'image/svg+xml']);
+
+        $this->addMediaCollection(self::COVER_COLLECTION)
+            ->singleFile()
+            ->acceptsMimeTypes(['image/jpeg', 'image/png', 'image/webp']);
     }
 
     public function registerMediaConversions(?Media $media = null): void
@@ -188,11 +220,24 @@ final class Business extends Model implements HasMedia
             ->performOnCollections(self::LOGO_COLLECTION)
             ->fit(Fit::Contain, 128, 128)
             ->nonQueued();
+
+        $this->addMediaConversion('banner')
+            ->performOnCollections(self::COVER_COLLECTION)
+            ->fit(Fit::Crop, 1500, 500)
+            ->nonQueued();
     }
 
     public function logoUrl(string $conversion = ''): string
     {
         return $this->getFirstMediaUrl(self::LOGO_COLLECTION, $conversion);
+    }
+
+    /**
+     * The wide banner shown across the top of the business's mini store.
+     */
+    public function coverUrl(string $conversion = ''): string
+    {
+        return $this->getFirstMediaUrl(self::COVER_COLLECTION, $conversion);
     }
 
     /**
@@ -209,6 +254,7 @@ final class Business extends Model implements HasMedia
             ]),
             'type' => $this->type?->value,
             'logo_url' => $this->logoUrl('thumb') ?: null,
+            'cover_url' => $this->coverUrl('banner') ?: null,
         ];
     }
 
@@ -224,6 +270,8 @@ final class Business extends Model implements HasMedia
             'longitude' => 'float',
             'payout_method' => PayoutMethod::class,
             'payout_account_number' => 'encrypted',
+            'submitted_at' => 'datetime',
+            'reviewed_at' => 'datetime',
         ];
     }
 }

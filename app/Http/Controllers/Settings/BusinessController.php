@@ -40,6 +40,8 @@ final class BusinessController extends Controller
             $request->businessAttributes(),
             $request->file('logo'),
             $request->boolean('remove_logo'),
+            $request->file('cover'),
+            $request->boolean('remove_cover'),
         );
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Business details saved.')]);

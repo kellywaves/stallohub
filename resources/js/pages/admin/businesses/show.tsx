@@ -1,5 +1,7 @@
 import { Head, Link } from '@inertiajs/react';
 import { Mail, Pencil, RotateCw, UserRoundPen, X } from 'lucide-react';
+import ApplicationReviewCard from '@/components/admin/businesses/application-review-card';
+import type { BusinessApplication } from '@/components/admin/businesses/application-review-card';
 import BusinessStatusBadge from '@/components/admin/businesses/business-status-badge';
 import ChangeOwnerDialog from '@/components/admin/businesses/change-owner-dialog';
 import type {
@@ -28,6 +30,7 @@ import {
 interface Props {
     business: BusinessDetails;
     invitations: BusinessInvitation[];
+    application: BusinessApplication | null;
 }
 
 function invitationState(invitation: BusinessInvitation): string {
@@ -42,7 +45,11 @@ function invitationState(invitation: BusinessInvitation): string {
     return invitation.is_pending ? 'Pending' : 'Expired';
 }
 
-export default function ShowBusiness({ business, invitations }: Props) {
+export default function ShowBusiness({
+    business,
+    invitations,
+    application,
+}: Props) {
     const openInvitations = invitations.filter(
         (invitation) => !invitation.accepted_at && !invitation.revoked_at,
     );
@@ -52,8 +59,23 @@ export default function ShowBusiness({ business, invitations }: Props) {
             <Head title={business.name} />
 
             <div className="flex h-full flex-1 flex-col gap-6 rounded-xl p-4">
+                {business.cover_url && (
+                    <img
+                        src={business.cover_url}
+                        alt=""
+                        className="aspect-[3/1] w-full max-w-4xl rounded-xl border object-cover"
+                    />
+                )}
+
                 <div className="flex flex-wrap items-start justify-between gap-4">
                     <div className="flex items-center gap-3">
+                        {business.logo_url && (
+                            <img
+                                src={business.logo_url}
+                                alt=""
+                                className="size-12 shrink-0 rounded-lg border object-contain"
+                            />
+                        )}
                         <Heading
                             title={business.name}
                             description={business.type ?? undefined}
@@ -79,6 +101,15 @@ export default function ShowBusiness({ business, invitations }: Props) {
                         )}
                     </div>
                 </div>
+
+                {application && (
+                    <ApplicationReviewCard
+                        businessSlug={business.slug}
+                        storeUrl={business.store_url}
+                        description={business.description}
+                        application={application}
+                    />
+                )}
 
                 <div className="grid gap-6 lg:grid-cols-2">
                     <Card>

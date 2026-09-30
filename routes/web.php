@@ -2,9 +2,12 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\Admin\BusinessApprovalController;
+use App\Http\Controllers\Admin\BusinessChangeRequestController;
 use App\Http\Controllers\Admin\BusinessInvitationController as AdminBusinessInvitationController;
 use App\Http\Controllers\Admin\BusinessOnboardingController;
 use App\Http\Controllers\Admin\BusinessOwnerController;
+use App\Http\Controllers\Admin\BusinessRejectionController;
 use App\Http\Controllers\Admin\PaymentController as AdminPaymentController;
 use App\Http\Controllers\Admin\PaymentEventController;
 use App\Http\Controllers\Admin\ResendBusinessInvitationController;
@@ -17,6 +20,12 @@ use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\InventoryTransactionController;
 use App\Http\Controllers\InvitationAcceptanceController;
 use App\Http\Controllers\InvitationRegistrationController;
+use App\Http\Controllers\Onboarding\ApplicationDetailsController;
+use App\Http\Controllers\Onboarding\ApplicationPaymentController;
+use App\Http\Controllers\Onboarding\ApplicationProductController;
+use App\Http\Controllers\Onboarding\ApplicationStoreController;
+use App\Http\Controllers\Onboarding\ApplicationSubmissionController;
+use App\Http\Controllers\Onboarding\BusinessApplicationController;
 use App\Http\Controllers\OrderCancellationController;
 use App\Http\Controllers\OrderConfirmationController;
 use App\Http\Controllers\OrderController;
@@ -36,17 +45,33 @@ use App\Http\Controllers\Storefront\PublicOrderController;
 use App\Http\Controllers\Storefront\PublicOrderCouponController;
 use App\Http\Controllers\Storefront\PublicOrderDeliveryController;
 use App\Http\Controllers\Storefront\PublicOrderPaymentController;
+use App\Http\Controllers\Storefront\ShopDirectoryController;
 use App\Http\Controllers\Storefront\StorefrontController;
 use App\Http\Controllers\Storefront\StorefrontOrderController;
 use App\Http\Controllers\TeamInvitationController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\Webhooks\PaystackWebhookController;
+use App\Http\Middleware\EnsureBusinessOnboarded;
 use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'welcome')->name('home');
 
 Route::middleware(['auth', 'verified'])->group(function (): void {
-    Route::inertia('dashboard', 'dashboard')->name('dashboard');
+    Route::inertia('dashboard', 'dashboard')->middleware(EnsureBusinessOnboarded::class)->name('dashboard');
+
+    Route::prefix('onboarding')->name('onboarding.')->group(function (): void {
+        Route::get('/', [BusinessApplicationController::class, 'show'])->name('show');
+        Route::post('/', [BusinessApplicationController::class, 'store'])->name('start');
+        Route::get('details', [ApplicationDetailsController::class, 'edit'])->name('details.edit');
+        Route::put('details', [ApplicationDetailsController::class, 'update'])->name('details.update');
+        Route::get('store', [ApplicationStoreController::class, 'edit'])->name('storefront.edit');
+        Route::put('store', [ApplicationStoreController::class, 'update'])->name('storefront.update');
+        Route::post('store/products', [ApplicationProductController::class, 'store'])->name('products.store');
+        Route::get('payment', [ApplicationPaymentController::class, 'edit'])->name('payment.edit');
+        Route::put('payment', [ApplicationPaymentController::class, 'update'])->middleware('throttle:10,1')->name('payment.update');
+        Route::get('review', [ApplicationSubmissionController::class, 'create'])->name('review');
+        Route::post('submit', [ApplicationSubmissionController::class, 'store'])->name('submit');
+    });
 
     Route::resource('roles', RoleController::class)->only(['index', 'store', 'update', 'destroy']);
     Route::resource('users', UserController::class)->only(['index', 'store', 'update', 'destroy']);
@@ -108,8 +133,16 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
 
         Route::put('businesses/{business}/owner', [BusinessOwnerController::class, 'update'])
             ->name('businesses.owner.update');
+        Route::post('businesses/{business}/approval', [BusinessApprovalController::class, 'store'])
+            ->name('businesses.approval.store');
+        Route::post('businesses/{business}/changes-request', [BusinessChangeRequestController::class, 'store'])
+            ->name('businesses.changes-request.store');
+        Route::post('businesses/{business}/rejection', [BusinessRejectionController::class, 'store'])
+            ->name('businesses.rejection.store');
     });
 });
+
+Route::get('shops', [ShopDirectoryController::class, 'index'])->middleware('throttle:60,1')->name('shops.index');
 
 Route::middleware('throttle:60,1')->prefix('s/{business:slug}')->name('storefront.')->group(function (): void {
     Route::get('/', [StorefrontController::class, 'show'])->name('show');

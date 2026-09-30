@@ -1,9 +1,12 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../wayfinder'
 import invitations from './invitations'
 import owner from './owner'
+import approval from './approval'
+import changesRequest from './changes-request'
+import rejection from './rejection'
 /**
 * @see \App\Http\Controllers\Admin\BusinessOnboardingController::index
-* @see app/Http/Controllers/Admin/BusinessOnboardingController.php:24
+* @see app/Http/Controllers/Admin/BusinessOnboardingController.php:25
 * @route '/admin/businesses'
 */
 export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -18,7 +21,7 @@ index.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\BusinessOnboardingController::index
-* @see app/Http/Controllers/Admin/BusinessOnboardingController.php:24
+* @see app/Http/Controllers/Admin/BusinessOnboardingController.php:25
 * @route '/admin/businesses'
 */
 index.url = (options?: RouteQueryOptions) => {
@@ -27,7 +30,7 @@ index.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Admin\BusinessOnboardingController::index
-* @see app/Http/Controllers/Admin/BusinessOnboardingController.php:24
+* @see app/Http/Controllers/Admin/BusinessOnboardingController.php:25
 * @route '/admin/businesses'
 */
 index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -37,7 +40,7 @@ index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\Admin\BusinessOnboardingController::index
-* @see app/Http/Controllers/Admin/BusinessOnboardingController.php:24
+* @see app/Http/Controllers/Admin/BusinessOnboardingController.php:25
 * @route '/admin/businesses'
 */
 index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -47,7 +50,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\Admin\BusinessOnboardingController::index
-* @see app/Http/Controllers/Admin/BusinessOnboardingController.php:24
+* @see app/Http/Controllers/Admin/BusinessOnboardingController.php:25
 * @route '/admin/businesses'
 */
 const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -57,7 +60,7 @@ const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => (
 
 /**
 * @see \App\Http\Controllers\Admin\BusinessOnboardingController::index
-* @see app/Http/Controllers/Admin/BusinessOnboardingController.php:24
+* @see app/Http/Controllers/Admin/BusinessOnboardingController.php:25
 * @route '/admin/businesses'
 */
 indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -67,7 +70,7 @@ indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\Admin\BusinessOnboardingController::index
-* @see app/Http/Controllers/Admin/BusinessOnboardingController.php:24
+* @see app/Http/Controllers/Admin/BusinessOnboardingController.php:25
 * @route '/admin/businesses'
 */
 indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -84,7 +87,7 @@ index.form = indexForm
 
 /**
 * @see \App\Http\Controllers\Admin\BusinessOnboardingController::create
-* @see app/Http/Controllers/Admin/BusinessOnboardingController.php:46
+* @see app/Http/Controllers/Admin/BusinessOnboardingController.php:54
 * @route '/admin/businesses/create'
 */
 export const create = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -99,7 +102,7 @@ create.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\BusinessOnboardingController::create
-* @see app/Http/Controllers/Admin/BusinessOnboardingController.php:46
+* @see app/Http/Controllers/Admin/BusinessOnboardingController.php:54
 * @route '/admin/businesses/create'
 */
 create.url = (options?: RouteQueryOptions) => {
@@ -108,7 +111,7 @@ create.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Admin\BusinessOnboardingController::create
-* @see app/Http/Controllers/Admin/BusinessOnboardingController.php:46
+* @see app/Http/Controllers/Admin/BusinessOnboardingController.php:54
 * @route '/admin/businesses/create'
 */
 create.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -118,7 +121,7 @@ create.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\Admin\BusinessOnboardingController::create
-* @see app/Http/Controllers/Admin/BusinessOnboardingController.php:46
+* @see app/Http/Controllers/Admin/BusinessOnboardingController.php:54
 * @route '/admin/businesses/create'
 */
 create.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -128,7 +131,7 @@ create.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\Admin\BusinessOnboardingController::create
-* @see app/Http/Controllers/Admin/BusinessOnboardingController.php:46
+* @see app/Http/Controllers/Admin/BusinessOnboardingController.php:54
 * @route '/admin/businesses/create'
 */
 const createForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -138,7 +141,7 @@ const createForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => 
 
 /**
 * @see \App\Http\Controllers\Admin\BusinessOnboardingController::create
-* @see app/Http/Controllers/Admin/BusinessOnboardingController.php:46
+* @see app/Http/Controllers/Admin/BusinessOnboardingController.php:54
 * @route '/admin/businesses/create'
 */
 createForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -148,7 +151,7 @@ createForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\Admin\BusinessOnboardingController::create
-* @see app/Http/Controllers/Admin/BusinessOnboardingController.php:46
+* @see app/Http/Controllers/Admin/BusinessOnboardingController.php:54
 * @route '/admin/businesses/create'
 */
 createForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -165,7 +168,7 @@ create.form = createForm
 
 /**
 * @see \App\Http\Controllers\Admin\BusinessOnboardingController::store
-* @see app/Http/Controllers/Admin/BusinessOnboardingController.php:55
+* @see app/Http/Controllers/Admin/BusinessOnboardingController.php:63
 * @route '/admin/businesses'
 */
 export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -180,7 +183,7 @@ store.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\BusinessOnboardingController::store
-* @see app/Http/Controllers/Admin/BusinessOnboardingController.php:55
+* @see app/Http/Controllers/Admin/BusinessOnboardingController.php:63
 * @route '/admin/businesses'
 */
 store.url = (options?: RouteQueryOptions) => {
@@ -189,7 +192,7 @@ store.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Admin\BusinessOnboardingController::store
-* @see app/Http/Controllers/Admin/BusinessOnboardingController.php:55
+* @see app/Http/Controllers/Admin/BusinessOnboardingController.php:63
 * @route '/admin/businesses'
 */
 store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -199,7 +202,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \App\Http\Controllers\Admin\BusinessOnboardingController::store
-* @see app/Http/Controllers/Admin/BusinessOnboardingController.php:55
+* @see app/Http/Controllers/Admin/BusinessOnboardingController.php:63
 * @route '/admin/businesses'
 */
 const storeForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -209,7 +212,7 @@ const storeForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => 
 
 /**
 * @see \App\Http\Controllers\Admin\BusinessOnboardingController::store
-* @see app/Http/Controllers/Admin/BusinessOnboardingController.php:55
+* @see app/Http/Controllers/Admin/BusinessOnboardingController.php:63
 * @route '/admin/businesses'
 */
 storeForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -221,7 +224,7 @@ store.form = storeForm
 
 /**
 * @see \App\Http\Controllers\Admin\BusinessOnboardingController::show
-* @see app/Http/Controllers/Admin/BusinessOnboardingController.php:91
+* @see app/Http/Controllers/Admin/BusinessOnboardingController.php:107
 * @route '/admin/businesses/{business}'
 */
 export const show = (args: { business: string | { slug: string } } | [business: string | { slug: string } ] | string | { slug: string }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -236,7 +239,7 @@ show.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\BusinessOnboardingController::show
-* @see app/Http/Controllers/Admin/BusinessOnboardingController.php:91
+* @see app/Http/Controllers/Admin/BusinessOnboardingController.php:107
 * @route '/admin/businesses/{business}'
 */
 show.url = (args: { business: string | { slug: string } } | [business: string | { slug: string } ] | string | { slug: string }, options?: RouteQueryOptions) => {
@@ -269,7 +272,7 @@ show.url = (args: { business: string | { slug: string } } | [business: string | 
 
 /**
 * @see \App\Http\Controllers\Admin\BusinessOnboardingController::show
-* @see app/Http/Controllers/Admin/BusinessOnboardingController.php:91
+* @see app/Http/Controllers/Admin/BusinessOnboardingController.php:107
 * @route '/admin/businesses/{business}'
 */
 show.get = (args: { business: string | { slug: string } } | [business: string | { slug: string } ] | string | { slug: string }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -279,7 +282,7 @@ show.get = (args: { business: string | { slug: string } } | [business: string | 
 
 /**
 * @see \App\Http\Controllers\Admin\BusinessOnboardingController::show
-* @see app/Http/Controllers/Admin/BusinessOnboardingController.php:91
+* @see app/Http/Controllers/Admin/BusinessOnboardingController.php:107
 * @route '/admin/businesses/{business}'
 */
 show.head = (args: { business: string | { slug: string } } | [business: string | { slug: string } ] | string | { slug: string }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -289,7 +292,7 @@ show.head = (args: { business: string | { slug: string } } | [business: string |
 
 /**
 * @see \App\Http\Controllers\Admin\BusinessOnboardingController::show
-* @see app/Http/Controllers/Admin/BusinessOnboardingController.php:91
+* @see app/Http/Controllers/Admin/BusinessOnboardingController.php:107
 * @route '/admin/businesses/{business}'
 */
 const showForm = (args: { business: string | { slug: string } } | [business: string | { slug: string } ] | string | { slug: string }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -299,7 +302,7 @@ const showForm = (args: { business: string | { slug: string } } | [business: str
 
 /**
 * @see \App\Http\Controllers\Admin\BusinessOnboardingController::show
-* @see app/Http/Controllers/Admin/BusinessOnboardingController.php:91
+* @see app/Http/Controllers/Admin/BusinessOnboardingController.php:107
 * @route '/admin/businesses/{business}'
 */
 showForm.get = (args: { business: string | { slug: string } } | [business: string | { slug: string } ] | string | { slug: string }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -309,7 +312,7 @@ showForm.get = (args: { business: string | { slug: string } } | [business: strin
 
 /**
 * @see \App\Http\Controllers\Admin\BusinessOnboardingController::show
-* @see app/Http/Controllers/Admin/BusinessOnboardingController.php:91
+* @see app/Http/Controllers/Admin/BusinessOnboardingController.php:107
 * @route '/admin/businesses/{business}'
 */
 showForm.head = (args: { business: string | { slug: string } } | [business: string | { slug: string } ] | string | { slug: string }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -326,7 +329,7 @@ show.form = showForm
 
 /**
 * @see \App\Http\Controllers\Admin\BusinessOnboardingController::edit
-* @see app/Http/Controllers/Admin/BusinessOnboardingController.php:64
+* @see app/Http/Controllers/Admin/BusinessOnboardingController.php:78
 * @route '/admin/businesses/{business}/edit'
 */
 export const edit = (args: { business: string | { slug: string } } | [business: string | { slug: string } ] | string | { slug: string }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -341,7 +344,7 @@ edit.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\BusinessOnboardingController::edit
-* @see app/Http/Controllers/Admin/BusinessOnboardingController.php:64
+* @see app/Http/Controllers/Admin/BusinessOnboardingController.php:78
 * @route '/admin/businesses/{business}/edit'
 */
 edit.url = (args: { business: string | { slug: string } } | [business: string | { slug: string } ] | string | { slug: string }, options?: RouteQueryOptions) => {
@@ -374,7 +377,7 @@ edit.url = (args: { business: string | { slug: string } } | [business: string | 
 
 /**
 * @see \App\Http\Controllers\Admin\BusinessOnboardingController::edit
-* @see app/Http/Controllers/Admin/BusinessOnboardingController.php:64
+* @see app/Http/Controllers/Admin/BusinessOnboardingController.php:78
 * @route '/admin/businesses/{business}/edit'
 */
 edit.get = (args: { business: string | { slug: string } } | [business: string | { slug: string } ] | string | { slug: string }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -384,7 +387,7 @@ edit.get = (args: { business: string | { slug: string } } | [business: string | 
 
 /**
 * @see \App\Http\Controllers\Admin\BusinessOnboardingController::edit
-* @see app/Http/Controllers/Admin/BusinessOnboardingController.php:64
+* @see app/Http/Controllers/Admin/BusinessOnboardingController.php:78
 * @route '/admin/businesses/{business}/edit'
 */
 edit.head = (args: { business: string | { slug: string } } | [business: string | { slug: string } ] | string | { slug: string }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -394,7 +397,7 @@ edit.head = (args: { business: string | { slug: string } } | [business: string |
 
 /**
 * @see \App\Http\Controllers\Admin\BusinessOnboardingController::edit
-* @see app/Http/Controllers/Admin/BusinessOnboardingController.php:64
+* @see app/Http/Controllers/Admin/BusinessOnboardingController.php:78
 * @route '/admin/businesses/{business}/edit'
 */
 const editForm = (args: { business: string | { slug: string } } | [business: string | { slug: string } ] | string | { slug: string }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -404,7 +407,7 @@ const editForm = (args: { business: string | { slug: string } } | [business: str
 
 /**
 * @see \App\Http\Controllers\Admin\BusinessOnboardingController::edit
-* @see app/Http/Controllers/Admin/BusinessOnboardingController.php:64
+* @see app/Http/Controllers/Admin/BusinessOnboardingController.php:78
 * @route '/admin/businesses/{business}/edit'
 */
 editForm.get = (args: { business: string | { slug: string } } | [business: string | { slug: string } ] | string | { slug: string }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -414,7 +417,7 @@ editForm.get = (args: { business: string | { slug: string } } | [business: strin
 
 /**
 * @see \App\Http\Controllers\Admin\BusinessOnboardingController::edit
-* @see app/Http/Controllers/Admin/BusinessOnboardingController.php:64
+* @see app/Http/Controllers/Admin/BusinessOnboardingController.php:78
 * @route '/admin/businesses/{business}/edit'
 */
 editForm.head = (args: { business: string | { slug: string } } | [business: string | { slug: string } ] | string | { slug: string }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -431,7 +434,7 @@ edit.form = editForm
 
 /**
 * @see \App\Http\Controllers\Admin\BusinessOnboardingController::update
-* @see app/Http/Controllers/Admin/BusinessOnboardingController.php:75
+* @see app/Http/Controllers/Admin/BusinessOnboardingController.php:89
 * @route '/admin/businesses/{business}'
 */
 export const update = (args: { business: string | { slug: string } } | [business: string | { slug: string } ] | string | { slug: string }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -446,7 +449,7 @@ update.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\BusinessOnboardingController::update
-* @see app/Http/Controllers/Admin/BusinessOnboardingController.php:75
+* @see app/Http/Controllers/Admin/BusinessOnboardingController.php:89
 * @route '/admin/businesses/{business}'
 */
 update.url = (args: { business: string | { slug: string } } | [business: string | { slug: string } ] | string | { slug: string }, options?: RouteQueryOptions) => {
@@ -479,7 +482,7 @@ update.url = (args: { business: string | { slug: string } } | [business: string 
 
 /**
 * @see \App\Http\Controllers\Admin\BusinessOnboardingController::update
-* @see app/Http/Controllers/Admin/BusinessOnboardingController.php:75
+* @see app/Http/Controllers/Admin/BusinessOnboardingController.php:89
 * @route '/admin/businesses/{business}'
 */
 update.put = (args: { business: string | { slug: string } } | [business: string | { slug: string } ] | string | { slug: string }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -489,7 +492,7 @@ update.put = (args: { business: string | { slug: string } } | [business: string 
 
 /**
 * @see \App\Http\Controllers\Admin\BusinessOnboardingController::update
-* @see app/Http/Controllers/Admin/BusinessOnboardingController.php:75
+* @see app/Http/Controllers/Admin/BusinessOnboardingController.php:89
 * @route '/admin/businesses/{business}'
 */
 update.patch = (args: { business: string | { slug: string } } | [business: string | { slug: string } ] | string | { slug: string }, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
@@ -499,7 +502,7 @@ update.patch = (args: { business: string | { slug: string } } | [business: strin
 
 /**
 * @see \App\Http\Controllers\Admin\BusinessOnboardingController::update
-* @see app/Http/Controllers/Admin/BusinessOnboardingController.php:75
+* @see app/Http/Controllers/Admin/BusinessOnboardingController.php:89
 * @route '/admin/businesses/{business}'
 */
 const updateForm = (args: { business: string | { slug: string } } | [business: string | { slug: string } ] | string | { slug: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -514,7 +517,7 @@ const updateForm = (args: { business: string | { slug: string } } | [business: s
 
 /**
 * @see \App\Http\Controllers\Admin\BusinessOnboardingController::update
-* @see app/Http/Controllers/Admin/BusinessOnboardingController.php:75
+* @see app/Http/Controllers/Admin/BusinessOnboardingController.php:89
 * @route '/admin/businesses/{business}'
 */
 updateForm.put = (args: { business: string | { slug: string } } | [business: string | { slug: string } ] | string | { slug: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -529,7 +532,7 @@ updateForm.put = (args: { business: string | { slug: string } } | [business: str
 
 /**
 * @see \App\Http\Controllers\Admin\BusinessOnboardingController::update
-* @see app/Http/Controllers/Admin/BusinessOnboardingController.php:75
+* @see app/Http/Controllers/Admin/BusinessOnboardingController.php:89
 * @route '/admin/businesses/{business}'
 */
 updateForm.patch = (args: { business: string | { slug: string } } | [business: string | { slug: string } ] | string | { slug: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -553,6 +556,9 @@ const businesses = {
     update: Object.assign(update, update),
     invitations: Object.assign(invitations, invitations),
     owner: Object.assign(owner, owner),
+    approval: Object.assign(approval, approval),
+    changesRequest: Object.assign(changesRequest, changesRequest),
+    rejection: Object.assign(rejection, rejection),
 }
 
 export default businesses

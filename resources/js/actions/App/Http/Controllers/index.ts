@@ -1,3 +1,4 @@
+import Onboarding from './Onboarding'
 import RoleController from './RoleController'
 import UserController from './UserController'
 import CategoryController from './CategoryController'
@@ -29,6 +30,7 @@ import InvitationRegistrationController from './InvitationRegistrationController
 import Settings from './Settings'
 
 const Controllers = {
+    Onboarding: Object.assign(Onboarding, Onboarding),
     RoleController: Object.assign(RoleController, RoleController),
     UserController: Object.assign(UserController, UserController),
     CategoryController: Object.assign(CategoryController, CategoryController),
