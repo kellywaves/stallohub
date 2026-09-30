@@ -1,0 +1,59 @@
+export type BusinessStatus = "pending" | "active" | "suspended" | "inactive";
+
+export type Option = {
+    value: string;
+    label: string;
+};
+
+export type BusinessListItem = {
+    id: string;
+    name: string;
+    slug: string;
+    email: string;
+    city: string | null;
+    status: BusinessStatus;
+    members_count: number;
+    created_at: string;
+    invitations: Array<{ id: string; email: string; expires_at: string }>;
+};
+
+export type BusinessDetails = {
+    id: string;
+    name: string;
+    slug: string;
+    type: string | null;
+    email: string;
+    phone: string | null;
+    address: string | null;
+    city: string | null;
+    region: string | null;
+    country: string | null;
+    currency: string | null;
+    status: BusinessStatus;
+    status_label: string;
+    is_pending: boolean;
+    created_at: string;
+    members: Array<{ id: string; name: string; email: string }>;
+};
+
+export type BusinessInvitation = {
+    id: string;
+    name: string | null;
+    email: string;
+    phone: string | null;
+    role: string;
+    expires_at: string;
+    accepted_at: string | null;
+    revoked_at: string | null;
+    created_at: string;
+    is_pending: boolean;
+    inviter: string | null;
+};
+
+export type InvitationSummary = {
+    business: string;
+    role: string;
+    email: string;
+    name: string | null;
+    expires_at: string;
+};

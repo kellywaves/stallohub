@@ -4,9 +4,16 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Http\Middleware\SetCurrentBusiness;
+use App\Models\User;
 use Carbon\CarbonImmutable;
+use Illuminate\Contracts\Http\Kernel;
+use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -26,6 +33,34 @@ final class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+        $this->configureAuthorization();
+        $this->configureHttpClients();
+    }
+
+    /**
+     * Http::paystack() is a client already pointed at the Paystack API with the secret key.
+     */
+    private function configureHttpClients(): void
+    {
+        Http::macro('paystack', fn (): PendingRequest => Http::baseUrl((string) config('services.paystack.base_url'))
+            ->withToken((string) config('services.paystack.secret_key'))
+            ->acceptJson()
+            ->asJson()
+            ->timeout(20)
+            ->retry(2, 250, throw: false));
+    }
+
+    /**
+     * Grant super-admins every ability and scope permissions to the current business.
+     */
+    private function configureAuthorization(): void
+    {
+        Gate::before(fn (User $user): ?bool => $user->isSuperAdmin() ? true : null);
+
+        /** @var \Illuminate\Foundation\Http\Kernel $kernel */
+        $kernel = $this->app->make(Kernel::class);
+
+        $kernel->addToMiddlewarePriorityBefore(SetCurrentBusiness::class, SubstituteBindings::class);
     }
 
     /**

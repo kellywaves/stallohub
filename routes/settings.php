@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\Settings\BusinessController;
+use App\Http\Controllers\Settings\PayoutController;
 use App\Http\Controllers\Settings\ProfileController;
 use App\Http\Controllers\Settings\SecurityController;
 use Illuminate\Auth\Middleware\RequirePassword;
@@ -24,6 +26,12 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
     Route::put('settings/password', [SecurityController::class, 'update'])
         ->middleware('throttle:6,1')
         ->name('user-password.update');
+
+    Route::get('settings/business', [BusinessController::class, 'edit'])->name('business.edit');
+    Route::put('settings/business', [BusinessController::class, 'update'])->name('business.update');
+
+    Route::get('settings/payouts', [PayoutController::class, 'edit'])->name('payouts.edit');
+    Route::put('settings/payouts', [PayoutController::class, 'update'])->name('payouts.update');
 
     Route::inertia('settings/appearance', 'settings/appearance')->name('appearance.edit');
 });

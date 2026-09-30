@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Middleware;
 
+use App\Models\Business;
+use App\Models\BusinessInvitation;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -41,9 +44,58 @@ final class HandleInertiaRequests extends Middleware
             ...parent::share($request),
             'name' => config('app.name'),
             'auth' => [
-                'user' => $request->user(),
+                'user' => fn (): ?array => $request->user() === null ? null : [
+                    ...$request->user()->toArray(),
+                    // 'avatar' => $request->user()->avatarUrl(),
+                ],
+                'permissions' => $request->user()?->getAllPermissions()->pluck('name')->toArray() ?? [],
+                'roles' => $request->user()?->getRoleNames()->toArray() ?? [],
+                'is_super_admin' => $request->user()?->isSuperAdmin() ?? false,
+                'current_business' => fn (): ?array => $this->currentBusiness(),
             ],
+            'pendingInvitations' => fn (): array => $this->pendingInvitations($request->user()),
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
+    }
+
+    /**
+     * The business SetCurrentBusiness scoped this request to; null when the user belongs to none.
+     *
+     * @return array{id: string, name: string, currency: string|null}|null
+     */
+    private function currentBusiness(): ?array
+    {
+        $businessId = getPermissionsTeamId();
+
+        if ($businessId === null) {
+            return null;
+        }
+
+        return Business::query()->whereKey($businessId)->first(['id', 'name', 'currency'])?->only(['id', 'name', 'currency']);
+    }
+
+    /**
+     * Invitations waiting for the signed-in user, shown as a banner so existing users can accept without the email.
+     *
+     * @return list<array{id: string, business: string, role: string}>
+     */
+    private function pendingInvitations(?User $user): array
+    {
+        if ($user === null) {
+            return [];
+        }
+
+        return BusinessInvitation::query()
+            ->pending()
+            ->forEmail($user->email)
+            ->with('business:id,name')
+            ->get()
+            ->map(fn (BusinessInvitation $invitation): array => [
+                'id' => $invitation->id,
+                'business' => $invitation->business->name,
+                'role' => str($invitation->role)->replace('-', ' ')->title()->toString(),
+            ])
+            ->values()
+            ->all();
     }
 }

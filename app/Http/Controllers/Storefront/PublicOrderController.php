@@ -1,0 +1,55 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers\Storefront;
+
+use App\Http\Controllers\Controller;
+use App\Models\Order;
+use App\Models\OrderItem;
+use Inertia\Inertia;
+use Inertia\Response;
+
+/**
+ * The page a customer opens from the WhatsApp link. The unguessable public token is the only
+ * credential, so it shows just what the customer needs: no internal notes, costs or staff names.
+ */
+final class PublicOrderController extends Controller
+{
+    public function show(Order $order): Response
+    {
+        $order->load(['business:id,name,currency,paystack_subaccount_code', 'business.media', 'items', 'customer:id,name', 'coupon:id,code']);
+
+        return Inertia::render('public/order', [
+            'order' => [
+                'token' => $order->public_token,
+                'order_number' => $order->order_number,
+                'status' => $order->status->value,
+                'payment_status' => $order->payment_status->value,
+                'fulfillment_status' => $order->fulfillment_status->value,
+                'subtotal' => $order->subtotal,
+                'discount' => $order->discount,
+                'coupon_discount' => $order->coupon_discount,
+                'coupon_code' => $order->coupon?->code,
+                'accepts_coupons' => ! $order->status->isFinal() && ! $order->isPaid(),
+                'tax' => $order->tax,
+                'total' => $order->total,
+                'currency' => $order->business->currency ?? 'GHS',
+                'payment_method' => $order->payment_method->label(),
+                'expires_at' => $order->expires_at?->toIso8601String(),
+                'created_at' => $order->created_at?->toIso8601String(),
+                'customer_name' => $order->customer?->name,
+                'delivery' => $order->only(['delivery_address', 'delivery_city', 'delivery_region', 'delivery_country', 'delivery_latitude', 'delivery_longitude', 'delivery_mapbox_id', 'delivery_landmark']),
+                'accepts_delivery_changes' => $order->acceptsDeliveryChanges(),
+                'can_pay_online' => ! $order->status->isFinal() && ! $order->isPaid() && $order->business->acceptsOnlinePayments(),
+                'items' => $order->items->map(fn (OrderItem $item): array => $item->only([
+                    'id', 'product_name', 'variation_name', 'quantity', 'unit_price', 'total',
+                ])),
+            ],
+            'business' => [
+                'name' => $order->business->name,
+                'logo_url' => $order->business->logoUrl('thumb') ?: null,
+            ],
+        ]);
+    }
+}

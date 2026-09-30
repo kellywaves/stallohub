@@ -5,12 +5,19 @@
         "cursor",
         "grok_build",
         "opencode",
-        "zed"
+        "zed",
+        "codex"
     ],
     "cloud": true,
     "guidelines": true,
     "mcp": true,
     "nightwatch": false,
+    "packages": [
+        "pestphp/pest-plugin-agent",
+        "spatie/laravel-permission",
+        "spatie/laravel-medialibrary",
+        "spatie/laravel-sluggable"
+    ],
     "sail": false,
     "skills": [
         "infer-conventions",
@@ -20,6 +27,10 @@
         "testing-best-practices",
         "wayfinder-development",
         "inertia-react-development",
-        "tailwindcss-development"
+        "tailwindcss-development",
+        "medialibrary-development",
+        "laravel-permission-development",
+        "sluggable-development",
+        "pest-plugin-agent"
     ]
 }

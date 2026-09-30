@@ -5,14 +5,18 @@ declare(strict_types=1);
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Enums\UserStatus;
 use Carbon\CarbonImmutable;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\DatabaseNotification;
 use Illuminate\Notifications\DatabaseNotificationCollection;
@@ -21,19 +25,25 @@ use Laravel\Fortify\Contracts\PasskeyUser;
 use Laravel\Fortify\PasskeyAuthenticatable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
 use Laravel\Passkeys\Passkey;
+use Spatie\Permission\Traits\HasRoles;
 
 /**
- * @property int $id
+ * @property string $id
  * @property string $name
  * @property string $email
+ * @property string|null $phone
+ * @property UserStatus $status
  * @property CarbonImmutable|null $email_verified_at
+ * @property CarbonImmutable|null $phone_verified_at
  * @property string $password
  * @property string|null $remember_token
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
+ * @property CarbonImmutable|null $deleted_at
  * @property string|null $two_factor_secret
  * @property string|null $two_factor_recovery_codes
  * @property CarbonImmutable|null $two_factor_confirmed_at
+ * @property-read Collection<int, Business> $businesses
  * @property-read DatabaseNotificationCollection<int, DatabaseNotification> $notifications
  * @property-read int|null $notifications_count
  * @property-read Collection<int, Passkey> $passkeys
@@ -57,26 +67,60 @@ use Laravel\Passkeys\Passkey;
  *
  * @mixin Model
  */
-#[Fillable(['name', 'email', 'password'])]
+#[Fillable(['name', 'email', 'phone', 'status', 'password', 'email_verified_at', 'phone_verified_at'])]
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
 final class User extends Authenticatable implements PasskeyUser
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory;
 
+    use HasRoles;
+    use HasUuids;
     use Notifiable;
     use PasskeyAuthenticatable;
+    use SoftDeletes;
     use TwoFactorAuthenticatable;
+
+    /**
+     * @return BelongsToMany<Business, $this, BusinessUser>
+     */
+    public function businesses(): BelongsToMany
+    {
+        return $this->belongsToMany(Business::class, 'business_users')
+            ->using(BusinessUser::class)
+            ->withTimestamps();
+    }
+
+    /**
+     * Super-admin is assigned outside any business, so it is checked with the team scope cleared.
+     */
+    public function isSuperAdmin(): bool
+    {
+        return once(function (): bool {
+            $businessId = getPermissionsTeamId();
+
+            setPermissionsTeamId(null);
+
+            try {
+                return $this->unsetRelation('roles')->hasRole(Role::SUPER_ADMIN);
+            } finally {
+                setPermissionsTeamId($businessId);
+                $this->unsetRelation('roles');
+            }
+        });
+    }
 
     /**
      * Get the attributes that should be cast.
      *
-     * @return array<string, string>
+     * @return array<string, string|class-string>
      */
     protected function casts(): array
     {
         return [
+            'status' => UserStatus::class,
             'email_verified_at' => 'datetime',
+            'phone_verified_at' => 'datetime',
             'password' => 'hashed',
             'two_factor_confirmed_at' => 'datetime',
         ];

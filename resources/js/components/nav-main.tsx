@@ -1,22 +1,43 @@
-import { Link } from '@inertiajs/react';
+import { Link } from "@inertiajs/react";
 import {
     SidebarGroup,
     SidebarGroupLabel,
     SidebarMenu,
     SidebarMenuButton,
     SidebarMenuItem,
-} from '@/components/ui/sidebar';
-import { useCurrentUrl } from '@/hooks/use-current-url';
-import type { NavItem } from '@/types';
+} from "@/components/ui/sidebar";
+import { useCurrentUrl } from "@/hooks/use-current-url";
+import { useCan, useCurrentBusiness, useIsSuperAdmin } from "@/lib/can";
+import type { NavItem } from "@/types";
 
-export function NavMain({ items = [] }: { items: NavItem[] }) {
+export function NavMain({
+    items = [],
+    label = "Platform",
+}: {
+    items: NavItem[];
+    label?: string;
+}) {
     const { isCurrentUrl } = useCurrentUrl();
+    const can = useCan();
+    const isSuperAdmin = useIsSuperAdmin();
+    const currentBusiness = useCurrentBusiness();
+
+    const visibleItems = items.filter(
+        (item) =>
+            (!item.permission || can(item.permission)) &&
+            (!item.superAdminOnly || isSuperAdmin) &&
+            (!item.requiresBusiness || currentBusiness !== null),
+    );
+
+    if (visibleItems.length === 0) {
+        return null;
+    }
 
     return (
         <SidebarGroup className="px-2 py-0">
-            <SidebarGroupLabel>Platform</SidebarGroupLabel>
+            <SidebarGroupLabel>{label}</SidebarGroupLabel>
             <SidebarMenu>
-                {items.map((item) => (
+                {visibleItems.map((item) => (
                     <SidebarMenuItem key={item.title}>
                         <SidebarMenuButton
                             asChild
