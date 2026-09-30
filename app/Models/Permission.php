@@ -30,23 +30,51 @@ final class Permission extends SpatiePermission
     use HasUuids;
 
     /**
+     * Every permission the application knows about, grouped for display.
+     *
      * @return array<string, list<string>>
      */
     public static function defaultPermissions(): array
     {
         return [
-            'users' => [
-                'users:view',
-                'users:create',
-                'users:update',
-                'users:delete',
-            ],
-            'roles' => [
-                'roles:view',
-                'roles:create',
-                'roles:update',
-                'roles:delete',
-            ],
+            ...self::platformPermissions(),
+            ...self::businessPermissions(),
         ];
+    }
+
+    /**
+     * Platform-wide administration. Only the super-admin holds these.
+     *
+     * @return array<string, list<string>>
+     */
+    public static function platformPermissions(): array
+    {
+        return [
+            'users' => self::crud('users'),
+            'roles' => self::crud('roles'),
+        ];
+    }
+
+    /**
+     * Permissions that apply inside a single business, granted through business roles.
+     *
+     * @return array<string, list<string>>
+     */
+    public static function businessPermissions(): array
+    {
+        return [
+            'members' => ['members:view', 'members:invite', 'members:update', 'members:remove'],
+            'categories' => self::crud('categories'),
+            'products' => self::crud('products'),
+            'orders' => self::crud('orders'),
+        ];
+    }
+
+    /**
+     * @return list<string>
+     */
+    private static function crud(string $resource): array
+    {
+        return ["{$resource}:view", "{$resource}:create", "{$resource}:update", "{$resource}:delete"];
     }
 }

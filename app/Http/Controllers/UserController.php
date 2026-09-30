@@ -9,10 +9,12 @@ use App\Http\Requests\StoreUserRequest;
 use App\Http\Requests\UpdateUserRequest;
 use App\Models\Role;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -48,6 +50,8 @@ final class UserController extends Controller implements HasMiddleware
         $users = $query->orderBy('name')
             ->paginate((int) $request->input('per_page', 10))
             ->withQueryString();
+
+        $this->attachBusinessRoles($users->getCollection());
 
         return Inertia::render('users/index', [
             'users' => $users,
@@ -111,5 +115,33 @@ final class UserController extends Controller implements HasMiddleware
         Inertia::flash('toast', ['type' => 'success', 'message' => __('User deleted.')]);
 
         return to_route('users.index');
+    }
+
+    /**
+     * The `roles` relation only returns roles for the viewer's current business, so roles held inside
+     * other businesses are loaded separately for display. They are kept apart from `roles` because the
+     * edit form syncs `roles` without a business scope.
+     *
+     * @param  Collection<int, User>  $users
+     */
+    private function attachBusinessRoles(Collection $users): void
+    {
+        /** @var Collection<string, Collection<int, object{model_uuid: string, role: string, business: string}>> $rolesByUser */
+        $rolesByUser = DB::table('model_has_roles')
+            ->join('roles', 'roles.id', '=', 'model_has_roles.role_id')
+            ->join('businesses', 'businesses.id', '=', 'model_has_roles.business_id')
+            ->where('model_has_roles.model_type', User::class)
+            ->whereIn('model_has_roles.model_uuid', $users->modelKeys())
+            ->whereNull('businesses.deleted_at')
+            ->orderBy('businesses.name')
+            ->get(['model_has_roles.model_uuid', 'roles.name as role', 'businesses.name as business'])
+            ->groupBy('model_uuid');
+
+        $users->each(fn (User $user): User => $user->setAttribute(
+            'business_roles',
+            $rolesByUser->get($user->id, collect())
+                ->map(fn (object $row): array => ['role' => $row->role, 'business' => $row->business])
+                ->values(),
+        ));
     }
 }

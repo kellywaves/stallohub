@@ -12,4 +12,7 @@ export type NavItem = {
     icon?: LucideIcon | null;
     isActive?: boolean;
     permission?: string;
+    superAdminOnly?: boolean;
+    /** Page works inside the current business; hidden when the user is not working in one. */
+    requiresBusiness?: boolean;
 };

@@ -12,6 +12,20 @@ export function useHasRole(): (role: string) => boolean {
     return (role) => auth.roles?.includes(role) ?? false;
 }
 
+export function useIsSuperAdmin(): boolean {
+    const { auth } = usePage<{ auth: { is_super_admin?: boolean } }>().props;
+
+    return auth.is_super_admin ?? false;
+}
+
+export function useCurrentBusiness(): { id: string; name: string } | null {
+    const { auth } = usePage<{
+        auth: { current_business?: { id: string; name: string } | null };
+    }>().props;
+
+    return auth.current_business ?? null;
+}
+
 export function useRiderIds(): string[] {
     const { auth } = usePage<{ auth: { rider_ids: string[] } }>().props;
 

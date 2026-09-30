@@ -1,0 +1,214 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Enums\BusinessStatus;
+use App\Enums\BusinessType;
+use App\Models\Business;
+use App\Models\BusinessInvitation;
+use App\Models\Role;
+use App\Models\User;
+use App\Notifications\BusinessInvitationNotification;
+use Database\Seeders\RoleSeeder;
+use Illuminate\Notifications\AnonymousNotifiable;
+use Illuminate\Support\Facades\Notification;
+use Inertia\Testing\AssertableInertia as Assert;
+
+beforeEach(function (): void {
+    $this->seed(RoleSeeder::class);
+    Notification::fake();
+});
+
+function superAdmin(): User
+{
+    $admin = User::factory()->create();
+    setPermissionsTeamId(null);
+    $admin->assignRole(Role::SUPER_ADMIN);
+
+    return $admin;
+}
+
+/**
+ * @return array<string, string>
+ */
+function onboardingPayload(array $overrides = []): array
+{
+    return [
+        'name' => 'Kofi Threads',
+        'type' => BusinessType::Fashion->value,
+        'email' => 'hello@kofithreads.com',
+        'phone' => '+233240000000',
+        'city' => 'Accra',
+        'country' => 'GH',
+        'currency' => 'GHS',
+        'owner_name' => 'Kofi Mensah',
+        'owner_email' => 'Kofi@Example.com',
+        'owner_phone' => '+233241111111',
+        ...$overrides,
+    ];
+}
+
+test('super-admin onboards a pending business and invites its owner', function (): void {
+    $admin = superAdmin();
+
+    $response = $this->actingAs($admin)->post(route('admin.businesses.store'), onboardingPayload());
+
+    $business = Business::query()->sole();
+    $invitation = BusinessInvitation::query()->sole();
+
+    $response->assertRedirect(route('admin.businesses.show', $business));
+
+    expect($business->status)->toBe(BusinessStatus::Pending)
+        ->and($business->type)->toBe(BusinessType::Fashion)
+        ->and($business->members)->toBeEmpty()
+        ->and($invitation->business_id)->toBe($business->id)
+        ->and($invitation->email)->toBe('kofi@example.com')
+        ->and($invitation->role)->toBe(Role::BUSINESS_OWNER)
+        ->and($invitation->invited_by)->toBe($admin->id)
+        ->and($invitation->isPending())->toBeTrue();
+
+    Notification::assertSentOnDemand(
+        BusinessInvitationNotification::class,
+        fn (BusinessInvitationNotification $notification, array $channels, AnonymousNotifiable $notifiable): bool => $notifiable->routes['mail'] === 'kofi@example.com'
+            && $notification->invitation->is($invitation)
+            && BusinessInvitation::hashToken($notification->plainToken) === $invitation->token,
+    );
+});
+
+test('users who are not super-admin cannot onboard businesses', function (): void {
+    $owner = User::factory()->create();
+    $business = Business::factory()->create();
+    $business->members()->attach($owner);
+    setPermissionsTeamId($business->id);
+    $owner->assignRole(Role::BUSINESS_OWNER);
+
+    $this->actingAs($owner)->get(route('admin.businesses.create'))->assertForbidden();
+    $this->actingAs($owner)->post(route('admin.businesses.store'), onboardingPayload())->assertForbidden();
+
+    expect(Business::query()->whereKeyNot($business->id)->exists())->toBeFalse();
+    Notification::assertNothingSent();
+});
+
+test('guests are sent to login', function (): void {
+    $this->get(route('admin.businesses.index'))->assertRedirect(route('login'));
+});
+
+test('onboarding requires business and owner details', function (): void {
+    $this->actingAs(superAdmin())
+        ->post(route('admin.businesses.store'), [])
+        ->assertSessionHasErrors(['name', 'type', 'email', 'city', 'country', 'currency', 'owner_name', 'owner_email']);
+
+    expect(Business::query()->exists())->toBeFalse();
+});
+
+test('onboarding rejects an unknown business type and a taken business email', function (): void {
+    Business::factory()->create(['email' => 'hello@kofithreads.com']);
+
+    $this->actingAs(superAdmin())
+        ->post(route('admin.businesses.store'), onboardingPayload(['type' => 'casino']))
+        ->assertSessionHasErrors(['type', 'email']);
+});
+
+test('the admin pages render', function (): void {
+    $admin = superAdmin();
+    $business = Business::factory()->pending()->create();
+    BusinessInvitation::factory()->for($business)->create();
+
+    $this->actingAs($admin)->get(route('admin.businesses.index'))
+        ->assertInertia(fn (Assert $page): Assert => $page->component('admin/businesses/index')->has('businesses.data', 1));
+
+    $this->actingAs($admin)->get(route('admin.businesses.create'))
+        ->assertInertia(fn (Assert $page): Assert => $page->component('admin/businesses/create')->has('businessTypes', count(BusinessType::cases())));
+
+    $this->actingAs($admin)->get(route('admin.businesses.show', $business))
+        ->assertInertia(fn (Assert $page): Assert => $page
+            ->component('admin/businesses/show')
+            ->where('business.status', 'pending')
+            ->has('invitations', 1)
+            ->missing('invitations.0.token'));
+});
+
+test('resending an invitation issues a new link and kills the old one', function (): void {
+    $invitation = BusinessInvitation::factory()->withPlainToken('old-token')->create();
+
+    $this->actingAs(superAdmin())
+        ->post(route('admin.businesses.invitations.resend', [$invitation->business, $invitation]))
+        ->assertRedirect();
+
+    expect(BusinessInvitation::findByPlainToken('old-token'))->toBeNull();
+    Notification::assertSentOnDemandTimes(BusinessInvitationNotification::class, 1);
+});
+
+test('an expired invitation can be resent and becomes pending again', function (): void {
+    $invitation = BusinessInvitation::factory()->expired()->create();
+
+    $this->actingAs(superAdmin())
+        ->post(route('admin.businesses.invitations.resend', [$invitation->business, $invitation]));
+
+    expect($invitation->refresh()->isPending())->toBeTrue();
+});
+
+test('accepted or revoked invitations cannot be resent', function (string $state): void {
+    $invitation = BusinessInvitation::factory()->{$state}()->create();
+
+    $this->actingAs(superAdmin())
+        ->post(route('admin.businesses.invitations.resend', [$invitation->business, $invitation]))
+        ->assertConflict();
+
+    Notification::assertNothingSent();
+})->with(['accepted', 'revoked']);
+
+test('revoking an invitation stops its link from working', function (): void {
+    $invitation = BusinessInvitation::factory()->withPlainToken('the-token')->create();
+
+    $this->actingAs(superAdmin())
+        ->delete(route('admin.businesses.invitations.revoke', [$invitation->business, $invitation]))
+        ->assertRedirect();
+
+    expect($invitation->refresh()->revoked_at)->not->toBeNull();
+
+    $this->get(route('invitations.show', 'the-token'))
+        ->assertInertia(fn (Assert $page): Assert => $page->component('invitations/invalid'));
+});
+
+test('an invitation cannot be managed through another business', function (): void {
+    $invitation = BusinessInvitation::factory()->create();
+    $otherBusiness = Business::factory()->create();
+
+    $this->actingAs(superAdmin())
+        ->delete(route('admin.businesses.invitations.revoke', [$otherBusiness, $invitation]))
+        ->assertNotFound();
+
+    expect($invitation->refresh()->revoked_at)->toBeNull();
+});
+
+test('changing the owner revokes the pending owner invitation and invites the new person', function (): void {
+    $oldInvitation = BusinessInvitation::factory()->create(['email' => 'typo@example.com']);
+
+    $this->actingAs(superAdmin())
+        ->put(route('admin.businesses.owner.update', $oldInvitation->business), [
+            'owner_name' => 'Kofi Mensah',
+            'owner_email' => 'kofi@example.com',
+        ])
+        ->assertRedirect();
+
+    $newInvitation = $oldInvitation->business->invitations()->pending()->sole();
+
+    expect($oldInvitation->refresh()->revoked_at)->not->toBeNull()
+        ->and($newInvitation->email)->toBe('kofi@example.com')
+        ->and($newInvitation->role)->toBe(Role::BUSINESS_OWNER);
+});
+
+test('the invitation email escapes the business name', function (): void {
+    $invitation = BusinessInvitation::factory()
+        ->for(Business::factory()->pending()->state(['name' => '<script>alert(1)</script>']))
+        ->create();
+
+    $html = (string) (new BusinessInvitationNotification($invitation, 'plain-token'))
+        ->toMail(new AnonymousNotifiable)
+        ->render();
+
+    expect($html)->toContain('&lt;script&gt;')
+        ->not->toContain('<script>alert(1)</script>')
+        ->toContain(route('invitations.show', 'plain-token'));
+});

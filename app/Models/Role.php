@@ -38,4 +38,33 @@ final class Role extends SpatieRole
     public const string BUSINESS_ADMIN = 'business-admin';
 
     public const string STAFF = 'staff';
+
+    /**
+     * Roles a business can hand out to its own staff. Ownership is only granted through admin onboarding.
+     *
+     * @return list<string>
+     */
+    public static function assignableInBusiness(): array
+    {
+        return [self::BUSINESS_ADMIN, self::STAFF];
+    }
+
+    /**
+     * The permissions each business role grants inside its business.
+     *
+     * @return array<string, list<string>>
+     */
+    public static function businessRolePermissions(): array
+    {
+        $all = collect(Permission::businessPermissions());
+
+        return [
+            self::BUSINESS_OWNER => $all->flatten()->values()->all(),
+            self::BUSINESS_ADMIN => $all->except('members')->flatten()
+                ->merge(['members:view', 'members:invite'])
+                ->values()
+                ->all(),
+            self::STAFF => ['categories:view', 'products:view', 'orders:view', 'orders:update'],
+        ];
+    }
 }

@@ -28,17 +28,13 @@ final class RoleSeeder extends Seeder
             Permission::findOrCreate($name, 'web');
         }
 
-        // Create all roles
-        foreach ([
-            Role::BUSINESS_OWNER,
-            Role::BUSINESS_ADMIN,
-            Role::STAFF,
-        ] as $role) {
-            Role::findOrCreate($role, 'web');
+        foreach (Role::businessRolePermissions() as $role => $permissions) {
+            Role::findOrCreate($role, 'web')->syncPermissions($permissions);
         }
 
-        // Super admin gets every permission
+        // Super-admin already passes every check through Gate::before. It only holds the platform
+        // permissions so shared permissions (and the sidebar) never advertise business pages to it.
         Role::findOrCreate(Role::SUPER_ADMIN, 'web')
-            ->syncPermissions($permissionNames);
+            ->syncPermissions(collect(Permission::platformPermissions())->flatten()->all());
     }
 }

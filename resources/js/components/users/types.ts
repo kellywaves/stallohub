@@ -6,6 +6,11 @@ export interface UserRole {
     updated_at: string;
 }
 
+export interface BusinessRole {
+    role: string;
+    business: string;
+}
+
 export interface User {
     id: string;
     name: string;
@@ -15,4 +20,5 @@ export interface User {
     created_at: string;
     updated_at: string;
     roles: UserRole[];
+    business_roles?: BusinessRole[];
 }

@@ -17,7 +17,10 @@
         "laravel/tinker": "^3.0",
         "laravel/wayfinder": "^0.1.14",
         "nunomaduro/essentials": "^1.2",
-        "spatie/laravel-permission": "^8.3"
+        "opcodesio/log-viewer": "^3.24",
+        "spatie/laravel-medialibrary": "^11.23",
+        "spatie/laravel-permission": "^8.3",
+        "spatie/laravel-sluggable": "^4.0"
     },
     "require-dev": {
         "barryvdh/laravel-ide-helper": "^3.7",

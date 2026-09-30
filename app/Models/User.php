@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\DatabaseNotification;
@@ -42,6 +43,7 @@ use Spatie\Permission\Traits\HasRoles;
  * @property string|null $two_factor_secret
  * @property string|null $two_factor_recovery_codes
  * @property CarbonImmutable|null $two_factor_confirmed_at
+ * @property-read Collection<int, Business> $businesses
  * @property-read DatabaseNotificationCollection<int, DatabaseNotification> $notifications
  * @property-read int|null $notifications_count
  * @property-read Collection<int, Passkey> $passkeys
@@ -78,6 +80,35 @@ final class User extends Authenticatable implements PasskeyUser
     use PasskeyAuthenticatable;
     use SoftDeletes;
     use TwoFactorAuthenticatable;
+
+    /**
+     * @return BelongsToMany<Business, $this, BusinessUser>
+     */
+    public function businesses(): BelongsToMany
+    {
+        return $this->belongsToMany(Business::class, 'business_users')
+            ->using(BusinessUser::class)
+            ->withTimestamps();
+    }
+
+    /**
+     * Super-admin is assigned outside any business, so it is checked with the team scope cleared.
+     */
+    public function isSuperAdmin(): bool
+    {
+        return once(function (): bool {
+            $businessId = getPermissionsTeamId();
+
+            setPermissionsTeamId(null);
+
+            try {
+                return $this->unsetRelation('roles')->hasRole(Role::SUPER_ADMIN);
+            } finally {
+                setPermissionsTeamId($businessId);
+                $this->unsetRelation('roles');
+            }
+        });
+    }
 
     /**
      * Get the attributes that should be cast.
