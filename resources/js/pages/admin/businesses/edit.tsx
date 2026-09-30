@@ -1,10 +1,11 @@
-import { Head } from '@inertiajs/react';
+import { Head, setLayoutProps } from '@inertiajs/react';
 import type { Option } from '@/components/admin/businesses/types';
 import BusinessForm from '@/components/businesses/business-form';
 import type { EditableBusiness } from '@/components/businesses/business-form';
 import Heading from '@/components/heading';
 import { Card, CardContent } from '@/components/ui/card';
 import {
+    edit as businessesEdit,
     index as businessesIndex,
     update as businessesUpdate,
 } from '@/routes/admin/businesses';
@@ -16,6 +17,14 @@ export default function EditBusiness({
     business: EditableBusiness;
     businessTypes: Option[];
 }) {
+    // Nested, so phones show a back arrow and no tab bar, leaving room for the form's sticky Save.
+    setLayoutProps({
+        breadcrumbs: [
+            { title: 'Businesses', href: businessesIndex() },
+            { title: business.name, href: businessesEdit(business.slug) },
+        ],
+    });
+
     return (
         <>
             <Head title={`Edit ${business.name}`} />
@@ -39,7 +48,3 @@ export default function EditBusiness({
         </>
     );
 }
-
-EditBusiness.layout = {
-    breadcrumbs: [{ title: 'Businesses', href: businessesIndex() }],
-};

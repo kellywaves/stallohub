@@ -1,6 +1,7 @@
 import { Head } from '@inertiajs/react';
 import AppearanceTabs from '@/components/appearance-tabs';
 import Heading from '@/components/heading';
+import { settingsMobileBack } from '@/layouts/settings/layout';
 import { edit as editAppearance } from '@/routes/appearance';
 
 export default function Appearance() {
@@ -23,6 +24,7 @@ export default function Appearance() {
 }
 
 Appearance.layout = {
+    mobileBack: settingsMobileBack,
     breadcrumbs: [
         {
             title: 'Appearance settings',

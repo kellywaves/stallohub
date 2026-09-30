@@ -7,6 +7,7 @@ import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { settingsMobileBack } from '@/layouts/settings/layout';
 import { edit } from '@/routes/profile';
 import { send } from '@/routes/verification';
 import type { Auth } from '@/types';
@@ -114,6 +115,7 @@ export default function Profile({
                                 <Button
                                     disabled={processing}
                                     data-test="update-profile-button"
+                                    className="w-full sm:w-auto"
                                 >
                                     Save
                                 </Button>
@@ -129,6 +131,7 @@ export default function Profile({
 }
 
 Profile.layout = {
+    mobileBack: settingsMobileBack,
     breadcrumbs: [
         {
             title: 'Profile settings',

@@ -10,6 +10,7 @@ import ManageTwoFactor from '@/components/manage-two-factor';
 import PasswordInput from '@/components/password-input';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
+import { settingsMobileBack } from '@/layouts/settings/layout';
 import { edit } from '@/routes/security';
 
 type Props = {
@@ -114,6 +115,7 @@ export default function Security(props: Props) {
                                 <Button
                                     disabled={processing}
                                     data-test="update-password-button"
+                                    className="w-full sm:w-auto"
                                 >
                                     Save
                                 </Button>
@@ -138,6 +140,7 @@ export default function Security(props: Props) {
 }
 
 Security.layout = {
+    mobileBack: settingsMobileBack,
     breadcrumbs: [
         {
             title: 'Security settings',
