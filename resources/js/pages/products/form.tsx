@@ -1,45 +1,46 @@
-import { Head, setLayoutProps, useForm } from "@inertiajs/react";
-import { ImagePlus, Plus, Star, Trash2, X } from "lucide-react";
-import { useEffect, useMemo } from "react";
-import type { FormEvent, ReactNode } from "react";
-import Heading from "@/components/heading";
-import InputError from "@/components/input-error";
-import DeleteProductDialog from "@/components/products/delete-product-dialog";
-import StockAdjustmentDialog from "@/components/products/stock-adjustment-dialog";
-import StockHistory from "@/components/products/stock-history";
+import { Head, setLayoutProps, useForm } from '@inertiajs/react';
+import { ImagePlus, Plus, Star, Trash2, X } from 'lucide-react';
+import { useEffect, useMemo } from 'react';
+import type { FormEvent, ReactNode } from 'react';
+import Heading from '@/components/heading';
+import InputError from '@/components/input-error';
+import { MobileActionBar } from '@/components/mobile/mobile-action-bar';
+import DeleteProductDialog from '@/components/products/delete-product-dialog';
+import StockAdjustmentDialog from '@/components/products/stock-adjustment-dialog';
+import StockHistory from '@/components/products/stock-history';
 import type {
     Option,
     ProductDetails,
     StockHistoryEntry,
-} from "@/components/products/types";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+} from '@/components/products/types';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import {
     Card,
     CardContent,
     CardDescription,
     CardHeader,
     CardTitle,
-} from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+} from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import {
     NativeSelect,
     NativeSelectOption,
-} from "@/components/ui/native-select";
-import { Spinner } from "@/components/ui/spinner";
-import { Switch } from "@/components/ui/switch";
-import { Textarea } from "@/components/ui/textarea";
-import { useCan } from "@/lib/can";
-import { useMoney } from "@/lib/money";
-import { cn } from "@/lib/utils";
+} from '@/components/ui/native-select';
+import { Spinner } from '@/components/ui/spinner';
+import { Switch } from '@/components/ui/switch';
+import { Textarea } from '@/components/ui/textarea';
+import { useCan } from '@/lib/can';
+import { useMoney } from '@/lib/money';
+import { cn } from '@/lib/utils';
 import {
     create as productsCreate,
     edit as productsEdit,
     index as productsIndex,
     store as productsStore,
     update as productsUpdate,
-} from "@/routes/products";
+} from '@/routes/products';
 
 const MAX_IMAGES = 5;
 
@@ -78,14 +79,14 @@ interface Props {
     history?: StockHistoryEntry[];
 }
 
-const emptyVariation = (name = ""): VariationRow => ({
+const emptyVariation = (name = ''): VariationRow => ({
     id: null,
     name,
-    sku: "",
-    price: "",
-    cost_price: "",
+    sku: '',
+    price: '',
+    cost_price: '',
     status: true,
-    opening_stock: "",
+    opening_stock: '',
     stock_quantity: 0,
     has_history: false,
 });
@@ -102,34 +103,34 @@ export default function ProductFormPage({
 
     setLayoutProps({
         breadcrumbs: [
-            { title: "Products", href: productsIndex() },
+            { title: 'Products', href: productsIndex() },
             product
                 ? { title: product.name, href: productsEdit(product.id) }
-                : { title: "New", href: productsCreate() },
+                : { title: 'New', href: productsCreate() },
         ],
     });
 
     const form = useForm<ProductForm>({
-        category_id: product?.category_id ?? categories[0]?.value ?? "",
-        name: product?.name ?? "",
-        description: product?.description ?? "",
-        price: product?.price ?? "",
-        compare_at_price: product?.compare_at_price ?? "",
-        cost_price: product?.cost_price ?? "",
+        category_id: product?.category_id ?? categories[0]?.value ?? '',
+        name: product?.name ?? '',
+        description: product?.description ?? '',
+        price: product?.price ?? '',
+        compare_at_price: product?.compare_at_price ?? '',
+        cost_price: product?.cost_price ?? '',
         has_variations: product?.has_variations ?? false,
         track_stock: product?.track_stock ?? true,
         status: product?.status ?? true,
         variations: product?.variations.map((variation) => ({
             id: variation.id,
             name: variation.name,
-            sku: variation.sku ?? "",
-            price: variation.price ?? "",
-            cost_price: variation.cost_price ?? "",
+            sku: variation.sku ?? '',
+            price: variation.price ?? '',
+            cost_price: variation.cost_price ?? '',
             status: variation.status,
-            opening_stock: "",
+            opening_stock: '',
             stock_quantity: variation.stock_quantity,
             has_history: variation.has_history,
-        })) ?? [emptyVariation("Default")],
+        })) ?? [emptyVariation('Default')],
         images: [],
         remove_images: [],
         cover_image: null,
@@ -166,7 +167,7 @@ export default function ProductFormPage({
         value: VariationRow[K],
     ) => {
         form.setData(
-            "variations",
+            'variations',
             form.data.variations.map((variation, current) =>
                 current === index ? { ...variation, [key]: value } : variation,
             ),
@@ -183,7 +184,7 @@ export default function ProductFormPage({
                 variations: [
                     {
                         ...first,
-                        name: first.name === "Default" ? "" : first.name,
+                        name: first.name === 'Default' ? '' : first.name,
                     },
                     ...rest,
                 ],
@@ -195,7 +196,7 @@ export default function ProductFormPage({
         form.setData({
             ...form.data,
             has_variations: false,
-            variations: [{ ...first, name: "Default", price: "" }],
+            variations: [{ ...first, name: 'Default', price: '' }],
         });
     };
 
@@ -205,7 +206,7 @@ export default function ProductFormPage({
         }
 
         const room = MAX_IMAGES - imageCount;
-        form.setData("images", [
+        form.setData('images', [
             ...form.data.images,
             ...Array.from(files).slice(0, room),
         ]);
@@ -256,7 +257,7 @@ export default function ProductFormPage({
 
     return (
         <>
-            <Head title={isEditing ? product.name : "New product"} />
+            <Head title={isEditing ? product.name : 'New product'} />
 
             <form
                 onSubmit={submit}
@@ -264,15 +265,15 @@ export default function ProductFormPage({
             >
                 <div className="flex flex-wrap items-start justify-between gap-4">
                     <Heading
-                        title={isEditing ? product.name : "New product"}
+                        title={isEditing ? product.name : 'New product'}
                         description={
                             isEditing
                                 ? `/${product.slug}`
-                                : "Add something you sell."
+                                : 'Add something you sell.'
                         }
                     />
                     <div className="flex gap-2">
-                        {isEditing && can("products:delete") && (
+                        {isEditing && can('products:delete') && (
                             <DeleteProductDialog
                                 productId={product.id}
                                 productName={product.name}
@@ -283,9 +284,13 @@ export default function ProductFormPage({
                                 </Button>
                             </DeleteProductDialog>
                         )}
-                        <Button type="submit" disabled={form.processing}>
+                        <Button
+                            type="submit"
+                            disabled={form.processing}
+                            className="hidden md:inline-flex"
+                        >
                             {form.processing && <Spinner />}
-                            {isEditing ? "Save changes" : "Create product"}
+                            {isEditing ? 'Save changes' : 'Create product'}
                         </Button>
                     </div>
                 </div>
@@ -297,8 +302,8 @@ export default function ProductFormPage({
                 )}
 
                 <div className="grid gap-6 lg:grid-cols-3">
-                    <div className="grid gap-6 lg:col-span-2">
-                        <Card>
+                    <div className="contents lg:col-span-2 lg:grid lg:gap-6">
+                        <Card className="order-1 lg:order-none">
                             <CardHeader>
                                 <CardTitle>Details</CardTitle>
                             </CardHeader>
@@ -313,7 +318,7 @@ export default function ProductFormPage({
                                         value={form.data.name}
                                         onChange={(event) =>
                                             form.setData(
-                                                "name",
+                                                'name',
                                                 event.target.value,
                                             )
                                         }
@@ -333,7 +338,7 @@ export default function ProductFormPage({
                                         value={form.data.description}
                                         onChange={(event) =>
                                             form.setData(
-                                                "description",
+                                                'description',
                                                 event.target.value,
                                             )
                                         }
@@ -350,7 +355,7 @@ export default function ProductFormPage({
                                         value={form.data.category_id}
                                         onChange={(event) =>
                                             form.setData(
-                                                "category_id",
+                                                'category_id',
                                                 event.target.value,
                                             )
                                         }
@@ -368,7 +373,7 @@ export default function ProductFormPage({
                             </CardContent>
                         </Card>
 
-                        <Card>
+                        <Card className="order-3 lg:order-none">
                             <CardHeader>
                                 <CardTitle>Pricing</CardTitle>
                             </CardHeader>
@@ -382,7 +387,7 @@ export default function ProductFormPage({
                                         id="price"
                                         value={form.data.price}
                                         onChange={(value) =>
-                                            form.setData("price", value)
+                                            form.setData('price', value)
                                         }
                                         required
                                     />
@@ -398,7 +403,7 @@ export default function ProductFormPage({
                                         value={form.data.compare_at_price}
                                         onChange={(value) =>
                                             form.setData(
-                                                "compare_at_price",
+                                                'compare_at_price',
                                                 value,
                                             )
                                         }
@@ -414,14 +419,14 @@ export default function ProductFormPage({
                                         id="cost_price"
                                         value={form.data.cost_price}
                                         onChange={(value) =>
-                                            form.setData("cost_price", value)
+                                            form.setData('cost_price', value)
                                         }
                                     />
                                 </Field>
                             </CardContent>
                         </Card>
 
-                        <Card>
+                        <Card className="order-4 lg:order-none">
                             <CardHeader>
                                 <CardTitle>Options & inventory</CardTitle>
                                 <CardDescription>
@@ -442,7 +447,7 @@ export default function ProductFormPage({
                                         label="Track stock"
                                         checked={form.data.track_stock}
                                         onChange={(checked) =>
-                                            form.setData("track_stock", checked)
+                                            form.setData('track_stock', checked)
                                         }
                                     />
                                 </div>
@@ -456,16 +461,16 @@ export default function ProductFormPage({
                                                         variation.id ??
                                                         `new-${index}`
                                                     }
-                                                    className="grid gap-3 rounded-lg border p-3 sm:grid-cols-12"
+                                                    className="grid grid-cols-2 gap-3 rounded-lg border p-3 sm:grid-cols-12"
                                                 >
                                                     <Field
                                                         label="Option"
                                                         htmlFor={`variation-${index}-name`}
                                                         error={variationError(
                                                             index,
-                                                            "name",
+                                                            'name',
                                                         )}
-                                                        className="sm:col-span-3"
+                                                        className="col-span-2 sm:col-span-3"
                                                     >
                                                         <Input
                                                             id={`variation-${index}-name`}
@@ -476,7 +481,7 @@ export default function ProductFormPage({
                                                             onChange={(event) =>
                                                                 setVariation(
                                                                     index,
-                                                                    "name",
+                                                                    'name',
                                                                     event.target
                                                                         .value,
                                                                 )
@@ -488,7 +493,7 @@ export default function ProductFormPage({
                                                         htmlFor={`variation-${index}-sku`}
                                                         error={variationError(
                                                             index,
-                                                            "sku",
+                                                            'sku',
                                                         )}
                                                         className="sm:col-span-3"
                                                     >
@@ -500,7 +505,7 @@ export default function ProductFormPage({
                                                             onChange={(event) =>
                                                                 setVariation(
                                                                     index,
-                                                                    "sku",
+                                                                    'sku',
                                                                     event.target
                                                                         .value,
                                                                 )
@@ -512,7 +517,7 @@ export default function ProductFormPage({
                                                         htmlFor={`variation-${index}-price`}
                                                         error={variationError(
                                                             index,
-                                                            "price",
+                                                            'price',
                                                         )}
                                                         className="sm:col-span-2"
                                                     >
@@ -524,12 +529,12 @@ export default function ProductFormPage({
                                                             placeholder={
                                                                 form.data
                                                                     .price ||
-                                                                "Same"
+                                                                'Same'
                                                             }
                                                             onChange={(value) =>
                                                                 setVariation(
                                                                     index,
-                                                                    "price",
+                                                                    'price',
                                                                     value,
                                                                 )
                                                             }
@@ -540,21 +545,21 @@ export default function ProductFormPage({
                                                         variation={variation}
                                                         error={variationError(
                                                             index,
-                                                            "opening_stock",
+                                                            'opening_stock',
                                                         )}
                                                         onOpeningStock={(
                                                             value,
                                                         ) =>
                                                             setVariation(
                                                                 index,
-                                                                "opening_stock",
+                                                                'opening_stock',
                                                                 value,
                                                             )
                                                         }
                                                     />
                                                     <div className="flex items-end justify-between gap-2 sm:col-span-2">
                                                         <Switch
-                                                            aria-label={`${variation.name || "Option"} active`}
+                                                            aria-label={`${variation.name || 'Option'} active`}
                                                             checked={
                                                                 variation.status
                                                             }
@@ -563,7 +568,7 @@ export default function ProductFormPage({
                                                             ) =>
                                                                 setVariation(
                                                                     index,
-                                                                    "status",
+                                                                    'status',
                                                                     checked,
                                                                 )
                                                             }
@@ -574,8 +579,8 @@ export default function ProductFormPage({
                                                             size="icon"
                                                             title={
                                                                 variation.has_history
-                                                                    ? "Has stock history — mark it inactive instead"
-                                                                    : "Remove option"
+                                                                    ? 'Has stock history — mark it inactive instead'
+                                                                    : 'Remove option'
                                                             }
                                                             disabled={
                                                                 variation.has_history ||
@@ -586,7 +591,7 @@ export default function ProductFormPage({
                                                             }
                                                             onClick={() =>
                                                                 form.setData(
-                                                                    "variations",
+                                                                    'variations',
                                                                     form.data.variations.filter(
                                                                         (
                                                                             _,
@@ -609,7 +614,7 @@ export default function ProductFormPage({
                                             variant="outline"
                                             className="justify-self-start"
                                             onClick={() =>
-                                                form.setData("variations", [
+                                                form.setData('variations', [
                                                     ...form.data.variations,
                                                     emptyVariation(),
                                                 ])
@@ -624,7 +629,7 @@ export default function ProductFormPage({
                                         <Field
                                             label="SKU"
                                             htmlFor="sku"
-                                            error={variationError(0, "sku")}
+                                            error={variationError(0, 'sku')}
                                             optional
                                         >
                                             <Input
@@ -635,7 +640,7 @@ export default function ProductFormPage({
                                                 onChange={(event) =>
                                                     setVariation(
                                                         0,
-                                                        "sku",
+                                                        'sku',
                                                         event.target.value,
                                                     )
                                                 }
@@ -646,12 +651,12 @@ export default function ProductFormPage({
                                             variation={form.data.variations[0]}
                                             error={variationError(
                                                 0,
-                                                "opening_stock",
+                                                'opening_stock',
                                             )}
                                             onOpeningStock={(value) =>
                                                 setVariation(
                                                     0,
-                                                    "opening_stock",
+                                                    'opening_stock',
                                                     value,
                                                 )
                                             }
@@ -659,7 +664,7 @@ export default function ProductFormPage({
                                     </div>
                                 )}
 
-                                {isEditing && can("products:update") && (
+                                {isEditing && can('products:update') && (
                                     <StockAdjustmentDialog
                                         productId={product.id}
                                         variations={product.variations}
@@ -669,11 +674,15 @@ export default function ProductFormPage({
                             </CardContent>
                         </Card>
 
-                        {isEditing && <StockHistory entries={history} />}
+                        {isEditing && (
+                            <div className="order-7 lg:order-none">
+                                <StockHistory entries={history} />
+                            </div>
+                        )}
                     </div>
 
-                    <div className="grid content-start gap-6">
-                        <Card>
+                    <div className="contents lg:grid lg:content-start lg:gap-6">
+                        <Card className="order-5 lg:order-none">
                             <CardHeader>
                                 <CardTitle>Visibility</CardTitle>
                             </CardHeader>
@@ -682,18 +691,18 @@ export default function ProductFormPage({
                                     id="status"
                                     label={
                                         form.data.status
-                                            ? "Active — shown in the store"
-                                            : "Hidden from the store"
+                                            ? 'Active — shown in the store'
+                                            : 'Hidden from the store'
                                     }
                                     checked={form.data.status}
                                     onChange={(checked) =>
-                                        form.setData("status", checked)
+                                        form.setData('status', checked)
                                     }
                                 />
                             </CardContent>
                         </Card>
 
-                        <Card>
+                        <Card className="order-2 lg:order-none">
                             <CardHeader>
                                 <CardTitle>Images</CardTitle>
                                 <CardDescription>
@@ -711,13 +720,13 @@ export default function ProductFormPage({
                                                 isCover={position === 0}
                                                 onMakeCover={() =>
                                                     form.setData(
-                                                        "cover_image",
+                                                        'cover_image',
                                                         image.id,
                                                     )
                                                 }
                                                 onRemove={() =>
                                                     form.setData(
-                                                        "remove_images",
+                                                        'remove_images',
                                                         [
                                                             ...form.data
                                                                 .remove_images,
@@ -739,7 +748,7 @@ export default function ProductFormPage({
                                             isNew
                                             onRemove={() =>
                                                 form.setData(
-                                                    "images",
+                                                    'images',
                                                     form.data.images.filter(
                                                         (_, current) =>
                                                             current !== index,
@@ -761,7 +770,7 @@ export default function ProductFormPage({
                                                     addImages(
                                                         event.target.files,
                                                     );
-                                                    event.target.value = "";
+                                                    event.target.value = '';
                                                 }}
                                             />
                                         </label>
@@ -777,7 +786,7 @@ export default function ProductFormPage({
                                 <InputError message={form.errors.images} />
                                 {Object.entries(form.errors)
                                     .filter(([key]) =>
-                                        key.startsWith("images."),
+                                        key.startsWith('images.'),
                                     )
                                     .map(([key, message]) => (
                                         <InputError
@@ -789,7 +798,7 @@ export default function ProductFormPage({
                         </Card>
 
                         {isEditing && form.data.has_variations && (
-                            <Card>
+                            <Card className="order-6 lg:order-none">
                                 <CardHeader>
                                     <CardTitle>Prices by option</CardTitle>
                                 </CardHeader>
@@ -802,7 +811,7 @@ export default function ProductFormPage({
                                             >
                                                 <span className="text-muted-foreground">
                                                     {variation.name ||
-                                                        "Unnamed"}
+                                                        'Unnamed'}
                                                 </span>
                                                 <span>
                                                     {money(
@@ -818,6 +827,18 @@ export default function ProductFormPage({
                         )}
                     </div>
                 </div>
+
+                <MobileActionBar>
+                    <Button
+                        type="submit"
+                        size="lg"
+                        className="flex-1"
+                        disabled={form.processing}
+                    >
+                        {form.processing && <Spinner />}
+                        {isEditing ? 'Save changes' : 'Create product'}
+                    </Button>
+                </MobileActionBar>
             </form>
         </>
     );
@@ -880,8 +901,8 @@ function GalleryTile({
     return (
         <div
             className={cn(
-                "group relative aspect-square overflow-hidden rounded-lg border",
-                isCover && "ring-2 ring-primary",
+                'group relative aspect-square overflow-hidden rounded-lg border',
+                isCover && 'ring-2 ring-primary',
             )}
         >
             <img src={url} alt="" className="size-full object-cover" />
@@ -944,7 +965,7 @@ function MoneyInput({
             min={0}
             step="0.01"
             value={value}
-            placeholder={placeholder ?? "0.00"}
+            placeholder={placeholder ?? '0.00'}
             required={required}
             onChange={(event) => onChange(event.target.value)}
         />
@@ -986,12 +1007,12 @@ function Field({
     children: ReactNode;
 }) {
     return (
-        <div className={cn("grid content-start gap-2", className)}>
+        <div className={cn('grid content-start gap-2', className)}>
             <Label htmlFor={htmlFor}>
                 {label}
                 {optional && (
                     <span className="font-normal text-muted-foreground">
-                        {" "}
+                        {' '}
                         (optional)
                     </span>
                 )}

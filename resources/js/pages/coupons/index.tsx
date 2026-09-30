@@ -2,11 +2,13 @@ import { Head, Link } from '@inertiajs/react';
 import { Eye, Pencil, Plus, Trash2 } from 'lucide-react';
 import { CouponAvailabilityBadge } from '@/components/coupons/coupon-availability-badge';
 import CouponFormDialog from '@/components/coupons/coupon-form-dialog';
+import CouponListCard from '@/components/coupons/coupon-list-card';
 import DeleteCouponDialog from '@/components/coupons/delete-coupon-dialog';
 import type { Coupon, Option } from '@/components/coupons/types';
 import { validity } from '@/components/coupons/validity';
 import DataTableWithSearch from '@/components/data-table-with-search';
 import Heading from '@/components/heading';
+import { MobileFab } from '@/components/mobile/mobile-fab';
 import { Button } from '@/components/ui/button';
 import { useCan } from '@/lib/can';
 import { useMoney } from '@/lib/money';
@@ -86,8 +88,9 @@ export default function CouponsIndex({ coupons, typeOptions }: Props) {
         <>
             <Head title="Coupons" />
 
-            <div className="flex h-full flex-1 flex-col gap-6 overflow-x-auto rounded-xl p-4">
-                <div className="flex flex-wrap items-start justify-between gap-4">
+            <div className="flex h-full flex-1 flex-col gap-4 overflow-x-auto rounded-xl p-4 md:gap-6">
+                {/* On phones the top bar carries the title and the floating button the action. */}
+                <div className="hidden flex-wrap items-start justify-between gap-4 md:flex">
                     <Heading
                         title="Coupons"
                         description="Codes that take money off an order. Staff apply them on orders; customers can enter them on their order link."
@@ -109,6 +112,9 @@ export default function CouponsIndex({ coupons, typeOptions }: Props) {
                     searchPlaceholder="Search codes..."
                     searchUrl={couponsIndex.url()}
                     itemLabel="coupons"
+                    renderMobileItem={(coupon: Coupon) => (
+                        <CouponListCard coupon={coupon} money={money} />
+                    )}
                     renderActions={(coupon: Coupon) => (
                         <div className="flex gap-1">
                             <Button
@@ -149,6 +155,12 @@ export default function CouponsIndex({ coupons, typeOptions }: Props) {
                         </div>
                     )}
                 />
+
+                {can('coupons:create') && (
+                    <CouponFormDialog typeOptions={typeOptions}>
+                        <MobileFab icon={Plus} label="New coupon" />
+                    </CouponFormDialog>
+                )}
             </div>
         </>
     );

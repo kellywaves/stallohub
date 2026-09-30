@@ -1,15 +1,17 @@
-import { Head, Link } from "@inertiajs/react";
-import { Eye, Plus } from "lucide-react";
-import CustomerFormDialog from "@/components/customers/customer-form-dialog";
-import type { Customer } from "@/components/customers/types";
-import DataTableWithSearch from "@/components/data-table-with-search";
-import Heading from "@/components/heading";
-import { Button } from "@/components/ui/button";
-import { useCan } from "@/lib/can";
+import { Head, Link } from '@inertiajs/react';
+import { Eye, Plus } from 'lucide-react';
+import CustomerFormDialog from '@/components/customers/customer-form-dialog';
+import CustomerListCard from '@/components/customers/customer-list-card';
+import type { Customer } from '@/components/customers/types';
+import DataTableWithSearch from '@/components/data-table-with-search';
+import Heading from '@/components/heading';
+import { MobileFab } from '@/components/mobile/mobile-fab';
+import { Button } from '@/components/ui/button';
+import { useCan } from '@/lib/can';
 import {
     index as customersIndex,
     show as customersShow,
-} from "@/routes/customers";
+} from '@/routes/customers';
 
 interface PaginatedData<T> {
     data: T[];
@@ -34,7 +36,7 @@ export default function CustomersIndex({ customers }: Props) {
 
     const columns = [
         {
-            header: "Customer",
+            header: 'Customer',
             render: (customer: Customer) => (
                 <div className="min-w-0">
                     <p className="truncate font-medium">{customer.name}</p>
@@ -47,22 +49,22 @@ export default function CustomersIndex({ customers }: Props) {
             showOnMobile: true,
         },
         {
-            header: "Location",
+            header: 'Location',
             render: (customer: Customer) => (
                 <span className="text-sm text-muted-foreground">
                     {[customer.city, customer.region]
                         .filter(Boolean)
-                        .join(", ") || "—"}
+                        .join(', ') || '—'}
                 </span>
             ),
         },
         {
-            header: "Orders",
+            header: 'Orders',
             render: (customer: Customer) => (
                 <span className="text-sm">{customer.orders_count ?? 0}</span>
             ),
             showOnMobile: true,
-            className: "w-20",
+            className: 'w-20',
         },
     ];
 
@@ -70,14 +72,15 @@ export default function CustomersIndex({ customers }: Props) {
         <>
             <Head title="Customers" />
 
-            <div className="flex h-full flex-1 flex-col gap-6 overflow-x-auto rounded-xl p-4">
-                <div className="flex items-start justify-between gap-4">
+            <div className="flex h-full flex-1 flex-col gap-4 overflow-x-auto rounded-xl p-4 md:gap-6">
+                {/* On phones the top bar carries the title and the floating button the action. */}
+                <div className="hidden items-start justify-between gap-4 md:flex">
                     <Heading
                         title="Customers"
                         description="People who buy from you, found by phone number."
                     />
 
-                    {can("customers:create") && (
+                    {can('customers:create') && (
                         <CustomerFormDialog>
                             <Button>
                                 <Plus className="mr-2 size-4" />
@@ -93,6 +96,9 @@ export default function CustomersIndex({ customers }: Props) {
                     searchPlaceholder="Search by name or phone..."
                     searchUrl={customersIndex.url()}
                     itemLabel="customers"
+                    renderMobileItem={(customer: Customer) => (
+                        <CustomerListCard customer={customer} />
+                    )}
                     renderActions={(customer: Customer) => (
                         <Button
                             variant="ghost"
@@ -106,11 +112,17 @@ export default function CustomersIndex({ customers }: Props) {
                         </Button>
                     )}
                 />
+
+                {can('customers:create') && (
+                    <CustomerFormDialog>
+                        <MobileFab icon={Plus} label="New customer" />
+                    </CustomerFormDialog>
+                )}
             </div>
         </>
     );
 }
 
 CustomersIndex.layout = {
-    breadcrumbs: [{ title: "Customers", href: customersIndex() }],
+    breadcrumbs: [{ title: 'Customers', href: customersIndex() }],
 };

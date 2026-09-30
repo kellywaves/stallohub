@@ -4,6 +4,7 @@ import CouponField from '@/components/coupons/coupon-field';
 import Heading from '@/components/heading';
 import EditDeliveryDialog from '@/components/orders/edit-delivery-dialog';
 import FulfillmentProgress from '@/components/orders/fulfillment-progress';
+import OrderMobileActions from '@/components/orders/order-mobile-actions';
 import OrderPayments from '@/components/orders/order-payments';
 import type { OrderPayment } from '@/components/orders/order-payments';
 import { OrderBadges } from '@/components/orders/order-status-badges';
@@ -169,7 +170,8 @@ export default function ShowOrder({
                         />
                     </div>
 
-                    <div className="flex flex-wrap gap-2">
+                    {/* On phones these live in the sticky action bar below. */}
+                    <div className="hidden flex-wrap gap-2 md:flex">
                         <ShareOrderButtons
                             url={share.url}
                             whatsappUrl={share.whatsapp_url}
@@ -458,6 +460,18 @@ export default function ShowOrder({
                     </div>
                 </div>
             </div>
+
+            <OrderMobileActions
+                orderNumber={order.order_number}
+                actions={actions}
+                share={share}
+                editItemsHref={editOrderItems(order.id)}
+                onConfirm={confirmPending}
+                onMarkPaid={() => recordPayment('paid')}
+                onMarkFailed={() => recordPayment('failed')}
+                onAdvance={advance}
+                onCancel={cancel}
+            />
         </>
     );
 }

@@ -22,6 +22,7 @@ import {
 } from '@/components/ui/dialog';
 import { Spinner } from '@/components/ui/spinner';
 import { formatMoney } from '@/lib/money';
+import { cn } from '@/lib/utils';
 import { store as refundStore } from '@/routes/payments/refund';
 import type { PaymentDetail as Payment } from './types';
 
@@ -47,14 +48,16 @@ export default function PaymentDetail({
     const money = (amount: string | null) =>
         formatMoney(amount, payment.currency);
 
+    // Phones: the columns are `contents` so the cards can be reordered, with who and what
+    // (Details) right after any refund instead of below the timeline. lg: restores the columns.
     return (
         <div className="grid gap-6 lg:grid-cols-3">
-            <div className="grid content-start gap-6 lg:col-span-2">
+            <div className="contents lg:col-span-2 lg:grid lg:content-start lg:gap-6">
                 {payment.requires_refund && (
                     <RefundCard payment={payment} money={money} />
                 )}
 
-                <Card>
+                <Card className="order-3 lg:order-none">
                     <CardHeader>
                         <CardTitle>Charge</CardTitle>
                         <CardDescription>
@@ -89,7 +92,7 @@ export default function PaymentDetail({
                     </CardContent>
                 </Card>
 
-                <Card>
+                <Card className="order-4 lg:order-none">
                     <CardHeader>
                         <CardTitle>Timeline</CardTitle>
                         <CardDescription>
@@ -130,8 +133,8 @@ export default function PaymentDetail({
                 </Card>
             </div>
 
-            <div className="grid content-start gap-6">
-                <Card>
+            <div className="contents lg:grid lg:content-start lg:gap-6">
+                <Card className="order-2 lg:order-none">
                     <CardHeader>
                         <CardTitle>Details</CardTitle>
                     </CardHeader>
@@ -170,7 +173,7 @@ export default function PaymentDetail({
                 </Card>
 
                 {showRawData && payment.metadata && (
-                    <Card>
+                    <Card className="order-5 lg:order-none">
                         <CardHeader>
                             <CardTitle>Metadata</CardTitle>
                         </CardHeader>
@@ -196,9 +199,10 @@ function RefundCard({
 
     return (
         <Card
-            className={
-                payment.refund_outstanding ? 'border-destructive/40' : undefined
-            }
+            className={cn(
+                'order-1 lg:order-none',
+                payment.refund_outstanding && 'border-destructive/40',
+            )}
         >
             <CardHeader>
                 <CardTitle className="flex items-center gap-2">
@@ -235,7 +239,7 @@ function RefundCard({
                 {refund.can_refund && (
                     <Dialog open={open} onOpenChange={setOpen}>
                         <DialogTrigger asChild>
-                            <Button className="justify-self-start">
+                            <Button className="w-full sm:w-auto sm:justify-self-start">
                                 <RotateCcw className="mr-2 size-4" />
                                 {payment.refund_status === 'failed'
                                     ? 'Try the refund again'

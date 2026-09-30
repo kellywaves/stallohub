@@ -1,21 +1,23 @@
-import { Head, Link, router } from "@inertiajs/react";
-import { Eye, Plus } from "lucide-react";
-import DataTableWithSearch from "@/components/data-table-with-search";
-import Heading from "@/components/heading";
-import { OrderBadges } from "@/components/orders/order-status-badges";
-import type { Option, OrderListItem } from "@/components/orders/types";
-import { Button } from "@/components/ui/button";
+import { Head, Link, router } from '@inertiajs/react';
+import { Eye, Plus } from 'lucide-react';
+import DataTableWithSearch from '@/components/data-table-with-search';
+import Heading from '@/components/heading';
+import { MobileFab } from '@/components/mobile/mobile-fab';
+import OrderListCard from '@/components/orders/order-list-card';
+import { OrderBadges } from '@/components/orders/order-status-badges';
+import type { Option, OrderListItem } from '@/components/orders/types';
+import { Button } from '@/components/ui/button';
 import {
     NativeSelect,
     NativeSelectOption,
-} from "@/components/ui/native-select";
-import { useCan } from "@/lib/can";
-import { useMoney } from "@/lib/money";
+} from '@/components/ui/native-select';
+import { useCan } from '@/lib/can';
+import { useMoney } from '@/lib/money';
 import {
     create as ordersCreate,
     index as ordersIndex,
     show as ordersShow,
-} from "@/routes/orders";
+} from '@/routes/orders';
 
 interface PaginatedData<T> {
     data: T[];
@@ -58,14 +60,14 @@ export default function OrdersIndex({
 
     const columns = [
         {
-            header: "Order",
+            header: 'Order',
             render: (order: OrderListItem) => (
                 <div className="min-w-0">
                     <p className="font-medium">#{order.order_number}</p>
                     <p className="truncate text-xs text-muted-foreground">
                         {order.customer
                             ? `${order.customer.name} · ${order.customer.phone}`
-                            : "No customer"}
+                            : 'No customer'}
                     </p>
                 </div>
             ),
@@ -73,7 +75,7 @@ export default function OrdersIndex({
             showOnMobile: true,
         },
         {
-            header: "Status",
+            header: 'Status',
             render: (order: OrderListItem) => (
                 <OrderBadges
                     status={order.status}
@@ -84,7 +86,7 @@ export default function OrdersIndex({
             showOnMobile: true,
         },
         {
-            header: "Total",
+            header: 'Total',
             render: (order: OrderListItem) => (
                 <div className="text-sm">
                     <p className="font-medium">{money(order.total)}</p>
@@ -93,23 +95,24 @@ export default function OrdersIndex({
                     </p>
                 </div>
             ),
-            className: "w-44",
+            className: 'w-44',
         },
         {
-            header: "Placed",
+            header: 'Placed',
             render: (order: OrderListItem) => (
                 <span className="text-sm text-muted-foreground">
                     {new Date(order.created_at).toLocaleString()}
                 </span>
             ),
-            className: "w-44",
+            className: 'w-44',
         },
     ];
 
     const filterSelect = (key: string, label: string, options: Option[]) => (
         <NativeSelect
             aria-label={label}
-            value={filters[key] ?? ""}
+            className="shrink-0"
+            value={filters[key] ?? ''}
             onChange={(event) => applyFilter(key, event.target.value)}
         >
             <NativeSelectOption value="">{label}</NativeSelectOption>
@@ -125,14 +128,15 @@ export default function OrdersIndex({
         <>
             <Head title="Orders" />
 
-            <div className="flex h-full flex-1 flex-col gap-6 overflow-x-auto rounded-xl p-4">
-                <div className="flex flex-wrap items-start justify-between gap-4">
+            <div className="flex h-full flex-1 flex-col gap-4 overflow-x-auto rounded-xl p-4 md:gap-6">
+                {/* On phones the top bar carries the title and the floating button the action. */}
+                <div className="hidden flex-wrap items-start justify-between gap-4 md:flex">
                     <Heading
                         title="Orders"
                         description="Orders you take for your customers."
                     />
 
-                    {can("orders:create") && (
+                    {can('orders:create') && (
                         <Button asChild>
                             <Link href={ordersCreate()}>
                                 <Plus className="mr-2 size-4" />
@@ -142,16 +146,16 @@ export default function OrdersIndex({
                     )}
                 </div>
 
-                <div className="flex flex-wrap gap-2">
-                    {filterSelect("status", "Any status", statusOptions)}
+                <div className="-mx-4 flex gap-2 overflow-x-auto px-4 md:mx-0 md:flex-wrap md:overflow-visible md:px-0">
+                    {filterSelect('status', 'Any status', statusOptions)}
                     {filterSelect(
-                        "payment_status",
-                        "Any payment",
+                        'payment_status',
+                        'Any payment',
                         paymentStatusOptions,
                     )}
                     {filterSelect(
-                        "fulfillment_status",
-                        "Any fulfillment",
+                        'fulfillment_status',
+                        'Any fulfillment',
                         fulfillmentStatusOptions,
                     )}
                 </div>
@@ -162,6 +166,9 @@ export default function OrdersIndex({
                     searchPlaceholder="Order number, customer name or phone..."
                     searchUrl={ordersIndex.url()}
                     itemLabel="orders"
+                    renderMobileItem={(order: OrderListItem) => (
+                        <OrderListCard order={order} money={money} />
+                    )}
                     renderActions={(order: OrderListItem) => (
                         <Button
                             variant="ghost"
@@ -175,11 +182,19 @@ export default function OrdersIndex({
                         </Button>
                     )}
                 />
+
+                {can('orders:create') && (
+                    <MobileFab
+                        href={ordersCreate()}
+                        icon={Plus}
+                        label="New order"
+                    />
+                )}
             </div>
         </>
     );
 }
 
 OrdersIndex.layout = {
-    breadcrumbs: [{ title: "Orders", href: ordersIndex() }],
+    breadcrumbs: [{ title: 'Orders', href: ordersIndex() }],
 };

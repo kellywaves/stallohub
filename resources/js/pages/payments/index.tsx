@@ -4,6 +4,7 @@ import DataTableWithSearch from '@/components/data-table-with-search';
 import Heading from '@/components/heading';
 import { PaymentBadges } from '@/components/payments/payment-badges';
 import PaymentFilters from '@/components/payments/payment-filters';
+import PaymentListCard from '@/components/payments/payment-list-card';
 import type {
     Option,
     Paginated,
@@ -88,11 +89,14 @@ export default function PaymentsIndex({
         <>
             <Head title="Payments" />
 
-            <div className="flex h-full flex-1 flex-col gap-6 overflow-x-auto rounded-xl p-4">
-                <Heading
-                    title="Payments"
-                    description="Online payments your customers made from their order links."
-                />
+            <div className="flex h-full flex-1 flex-col gap-4 overflow-x-auto rounded-xl p-4 md:gap-6">
+                {/* On phones the top bar carries the title. */}
+                <div className="hidden md:block">
+                    <Heading
+                        title="Payments"
+                        description="Online payments your customers made from their order links."
+                    />
+                </div>
 
                 {refundsOutstanding > 0 && filters.refund !== 'outstanding' && (
                     <Link
@@ -144,6 +148,12 @@ export default function PaymentsIndex({
                     searchPlaceholder="Reference or order number..."
                     searchUrl={paymentsIndex.url()}
                     itemLabel="payments"
+                    renderMobileItem={(payment: PaymentListItem) => (
+                        <PaymentListCard
+                            payment={payment}
+                            href={paymentsShow(payment.id)}
+                        />
+                    )}
                     renderActions={(payment: PaymentListItem) => (
                         <Button
                             variant="ghost"
