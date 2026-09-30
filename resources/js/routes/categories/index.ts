@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../wayfinder'
 /**
 * @see \App\Http\Controllers\CategoryController::index
-* @see app/Http/Controllers/CategoryController.php:25
+* @see app/Http/Controllers/CategoryController.php:26
 * @route '/categories'
 */
 export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ index.definition = {
 
 /**
 * @see \App\Http\Controllers\CategoryController::index
-* @see app/Http/Controllers/CategoryController.php:25
+* @see app/Http/Controllers/CategoryController.php:26
 * @route '/categories'
 */
 index.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ index.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\CategoryController::index
-* @see app/Http/Controllers/CategoryController.php:25
+* @see app/Http/Controllers/CategoryController.php:26
 * @route '/categories'
 */
 index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\CategoryController::index
-* @see app/Http/Controllers/CategoryController.php:25
+* @see app/Http/Controllers/CategoryController.php:26
 * @route '/categories'
 */
 index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\CategoryController::index
-* @see app/Http/Controllers/CategoryController.php:25
+* @see app/Http/Controllers/CategoryController.php:26
 * @route '/categories'
 */
 const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -55,7 +55,7 @@ const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => (
 
 /**
 * @see \App\Http\Controllers\CategoryController::index
-* @see app/Http/Controllers/CategoryController.php:25
+* @see app/Http/Controllers/CategoryController.php:26
 * @route '/categories'
 */
 indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -65,7 +65,7 @@ indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\CategoryController::index
-* @see app/Http/Controllers/CategoryController.php:25
+* @see app/Http/Controllers/CategoryController.php:26
 * @route '/categories'
 */
 indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -82,7 +82,7 @@ index.form = indexForm
 
 /**
 * @see \App\Http\Controllers\CategoryController::store
-* @see app/Http/Controllers/CategoryController.php:50
+* @see app/Http/Controllers/CategoryController.php:51
 * @route '/categories'
 */
 export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -97,7 +97,7 @@ store.definition = {
 
 /**
 * @see \App\Http\Controllers\CategoryController::store
-* @see app/Http/Controllers/CategoryController.php:50
+* @see app/Http/Controllers/CategoryController.php:51
 * @route '/categories'
 */
 store.url = (options?: RouteQueryOptions) => {
@@ -106,7 +106,7 @@ store.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\CategoryController::store
-* @see app/Http/Controllers/CategoryController.php:50
+* @see app/Http/Controllers/CategoryController.php:51
 * @route '/categories'
 */
 store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -116,7 +116,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \App\Http\Controllers\CategoryController::store
-* @see app/Http/Controllers/CategoryController.php:50
+* @see app/Http/Controllers/CategoryController.php:51
 * @route '/categories'
 */
 const storeForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -126,7 +126,7 @@ const storeForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => 
 
 /**
 * @see \App\Http\Controllers\CategoryController::store
-* @see app/Http/Controllers/CategoryController.php:50
+* @see app/Http/Controllers/CategoryController.php:51
 * @route '/categories'
 */
 storeForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -138,7 +138,7 @@ store.form = storeForm
 
 /**
 * @see \App\Http\Controllers\CategoryController::update
-* @see app/Http/Controllers/CategoryController.php:59
+* @see app/Http/Controllers/CategoryController.php:60
 * @route '/categories/{category}'
 */
 export const update = (args: { category: string | { id: string } } | [category: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -153,7 +153,7 @@ update.definition = {
 
 /**
 * @see \App\Http\Controllers\CategoryController::update
-* @see app/Http/Controllers/CategoryController.php:59
+* @see app/Http/Controllers/CategoryController.php:60
 * @route '/categories/{category}'
 */
 update.url = (args: { category: string | { id: string } } | [category: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions) => {
@@ -186,7 +186,7 @@ update.url = (args: { category: string | { id: string } } | [category: string | 
 
 /**
 * @see \App\Http\Controllers\CategoryController::update
-* @see app/Http/Controllers/CategoryController.php:59
+* @see app/Http/Controllers/CategoryController.php:60
 * @route '/categories/{category}'
 */
 update.put = (args: { category: string | { id: string } } | [category: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -196,7 +196,7 @@ update.put = (args: { category: string | { id: string } } | [category: string | 
 
 /**
 * @see \App\Http\Controllers\CategoryController::update
-* @see app/Http/Controllers/CategoryController.php:59
+* @see app/Http/Controllers/CategoryController.php:60
 * @route '/categories/{category}'
 */
 const updateForm = (args: { category: string | { id: string } } | [category: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -211,7 +211,7 @@ const updateForm = (args: { category: string | { id: string } } | [category: str
 
 /**
 * @see \App\Http\Controllers\CategoryController::update
-* @see app/Http/Controllers/CategoryController.php:59
+* @see app/Http/Controllers/CategoryController.php:60
 * @route '/categories/{category}'
 */
 updateForm.put = (args: { category: string | { id: string } } | [category: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -228,7 +228,7 @@ update.form = updateForm
 
 /**
 * @see \App\Http\Controllers\CategoryController::destroy
-* @see app/Http/Controllers/CategoryController.php:73
+* @see app/Http/Controllers/CategoryController.php:74
 * @route '/categories/{category}'
 */
 export const destroy = (args: { category: string | { id: string } } | [category: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -243,7 +243,7 @@ destroy.definition = {
 
 /**
 * @see \App\Http\Controllers\CategoryController::destroy
-* @see app/Http/Controllers/CategoryController.php:73
+* @see app/Http/Controllers/CategoryController.php:74
 * @route '/categories/{category}'
 */
 destroy.url = (args: { category: string | { id: string } } | [category: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions) => {
@@ -276,7 +276,7 @@ destroy.url = (args: { category: string | { id: string } } | [category: string |
 
 /**
 * @see \App\Http\Controllers\CategoryController::destroy
-* @see app/Http/Controllers/CategoryController.php:73
+* @see app/Http/Controllers/CategoryController.php:74
 * @route '/categories/{category}'
 */
 destroy.delete = (args: { category: string | { id: string } } | [category: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -286,7 +286,7 @@ destroy.delete = (args: { category: string | { id: string } } | [category: strin
 
 /**
 * @see \App\Http\Controllers\CategoryController::destroy
-* @see app/Http/Controllers/CategoryController.php:73
+* @see app/Http/Controllers/CategoryController.php:74
 * @route '/categories/{category}'
 */
 const destroyForm = (args: { category: string | { id: string } } | [category: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -301,7 +301,7 @@ const destroyForm = (args: { category: string | { id: string } } | [category: st
 
 /**
 * @see \App\Http\Controllers\CategoryController::destroy
-* @see app/Http/Controllers/CategoryController.php:73
+* @see app/Http/Controllers/CategoryController.php:74
 * @route '/categories/{category}'
 */
 destroyForm.delete = (args: { category: string | { id: string } } | [category: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

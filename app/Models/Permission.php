@@ -66,6 +66,7 @@ final class Permission extends SpatiePermission
             'members' => ['members:view', 'members:invite', 'members:update', 'members:remove'],
             'categories' => self::crud('categories'),
             'products' => self::crud('products'),
+            'customers' => self::crud('customers'),
             'orders' => self::crud('orders'),
         ];
     }

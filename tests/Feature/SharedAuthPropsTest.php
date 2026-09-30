@@ -39,7 +39,7 @@ test('a super-admin can still open the platform pages', function (): void {
 });
 
 test('a business member gets their current business and its permissions', function (): void {
-    $business = Business::factory()->create(['name' => 'Qwamtech GH']);
+    $business = Business::factory()->create(['name' => 'Qwamtech GH', 'currency' => 'GHS']);
     $owner = User::factory()->create();
     $business->members()->attach($owner);
     setPermissionsTeamId($business->id);
@@ -49,7 +49,7 @@ test('a business member gets their current business and its permissions', functi
     $this->actingAs($owner)
         ->get(route('dashboard'))
         ->assertInertia(fn (Assert $page): Assert => $page
-            ->where('auth.current_business', ['id' => $business->id, 'name' => 'Qwamtech GH'])
+            ->where('auth.current_business', ['id' => $business->id, 'name' => 'Qwamtech GH', 'currency' => 'GHS'])
             ->where('auth.permissions', fn ($permissions): bool => collect($permissions)->contains('members:view')
                 && collect($permissions)->contains('categories:view')
                 && ! collect($permissions)->contains('users:view')));

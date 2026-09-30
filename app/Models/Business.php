@@ -42,6 +42,9 @@ use Spatie\Sluggable\SlugOptions;
  * @property CarbonImmutable|null $deleted_at
  * @property-read Collection<int, User> $members
  * @property-read Collection<int, Category> $categories
+ * @property-read Collection<int, Product> $products
+ * @property-read Collection<int, Customer> $customers
+ * @property-read Collection<int, Order> $orders
  * @property-read Collection<int, BusinessInvitation> $invitations
  *
  * @method static BusinessFactory factory($count = null, $state = [])
@@ -96,6 +99,30 @@ final class Business extends Model implements HasMedia
     public function invitations(): HasMany
     {
         return $this->hasMany(BusinessInvitation::class);
+    }
+
+    /**
+     * @return HasMany<Product, $this>
+     */
+    public function products(): HasMany
+    {
+        return $this->hasMany(Product::class);
+    }
+
+    /**
+     * @return HasMany<Customer, $this>
+     */
+    public function customers(): HasMany
+    {
+        return $this->hasMany(Customer::class);
+    }
+
+    /**
+     * @return HasMany<Order, $this>
+     */
+    public function orders(): HasMany
+    {
+        return $this->hasMany(Order::class);
     }
 
     public function registerMediaCollections(): void

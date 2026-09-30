@@ -64,7 +64,15 @@ final class Role extends SpatieRole
                 ->merge(['members:view', 'members:invite'])
                 ->values()
                 ->all(),
-            self::STAFF => ['categories:view', 'products:view', 'orders:view', 'orders:update'],
+            self::STAFF => [
+                'categories:view',
+                'products:view',
+                'customers:view',
+                'customers:create',
+                'orders:view',
+                'orders:create',
+                'orders:update',
+            ],
         ];
     }
 }

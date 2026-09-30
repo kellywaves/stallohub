@@ -18,9 +18,15 @@ export function useIsSuperAdmin(): boolean {
     return auth.is_super_admin ?? false;
 }
 
-export function useCurrentBusiness(): { id: string; name: string } | null {
+export type CurrentBusiness = {
+    id: string;
+    name: string;
+    currency: string | null;
+};
+
+export function useCurrentBusiness(): CurrentBusiness | null {
     const { auth } = usePage<{
-        auth: { current_business?: { id: string; name: string } | null };
+        auth: { current_business?: CurrentBusiness | null };
     }>().props;
 
     return auth.current_business ?? null;

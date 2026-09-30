@@ -28,8 +28,13 @@ export default function DeleteCategoryDialog({
                     onSuccess={onClose}
                     className="contents"
                 >
-                    {({ processing }) => (
+                    {({ processing, errors }) => (
                         <>
+                            {errors.category && (
+                                <p className="w-full text-sm text-destructive sm:order-first">
+                                    {errors.category}
+                                </p>
+                            )}
                             <Button
                                 type="button"
                                 variant="outline"

@@ -2,7 +2,11 @@ import { Link } from "@inertiajs/react";
 import {
     BookOpen,
     Building2,
+    ClipboardList,
+    Contact,
     FolderGit2,
+    History,
+    Package,
     Tags,
     LayoutGrid,
     Shield,
@@ -25,6 +29,10 @@ import {
 import { dashboard } from "@/routes";
 import { index as adminBusinessesIndex } from "@/routes/admin/businesses";
 import { index as categoriesIndex } from "@/routes/categories";
+import { index as customersIndex } from "@/routes/customers";
+import { index as inventoryIndex } from "@/routes/inventory";
+import { index as ordersIndex } from "@/routes/orders";
+import { index as productsIndex } from "@/routes/products";
 import { index as rolesIndex } from "@/routes/roles";
 import { index as teamMembersIndex } from "@/routes/team/members";
 import { index as usersIndex } from "@/routes/users";
@@ -35,6 +43,20 @@ const mainNavItems: NavItem[] = [
         title: "Dashboard",
         href: dashboard(),
         icon: LayoutGrid,
+    },
+    {
+        title: "Orders",
+        href: ordersIndex(),
+        icon: ClipboardList,
+        permission: "orders:view",
+        requiresBusiness: true,
+    },
+    {
+        title: "Customers",
+        href: customersIndex(),
+        icon: Contact,
+        permission: "customers:view",
+        requiresBusiness: true,
     },
     {
         title: "Team",
@@ -48,6 +70,20 @@ const mainNavItems: NavItem[] = [
         href: categoriesIndex(),
         icon: Tags,
         permission: "categories:view",
+        requiresBusiness: true,
+    },
+    {
+        title: "Products",
+        href: productsIndex(),
+        icon: Package,
+        permission: "products:view",
+        requiresBusiness: true,
+    },
+    {
+        title: "Inventory",
+        href: inventoryIndex(),
+        icon: History,
+        permission: "products:view",
         requiresBusiness: true,
     },
     {

@@ -1,0 +1,419 @@
+import { Head, Link, router, setLayoutProps } from "@inertiajs/react";
+import { Ban, CircleCheck, CircleX } from "lucide-react";
+import Heading from "@/components/heading";
+import EditDeliveryDialog from "@/components/orders/edit-delivery-dialog";
+import FulfillmentProgress from "@/components/orders/fulfillment-progress";
+import { OrderBadges } from "@/components/orders/order-status-badges";
+import ShareOrderButtons from "@/components/orders/share-order-buttons";
+import type { Option } from "@/components/orders/types";
+import { Button } from "@/components/ui/button";
+import {
+    Card,
+    CardContent,
+    CardDescription,
+    CardHeader,
+    CardTitle,
+} from "@/components/ui/card";
+import { useMoney } from "@/lib/money";
+import { cn } from "@/lib/utils";
+import { show as customersShow } from "@/routes/customers";
+import { index as ordersIndex, show as ordersShow } from "@/routes/orders";
+import { store as cancelOrder } from "@/routes/orders/cancellation";
+import { update as updateFulfillment } from "@/routes/orders/fulfillment";
+import { update as updatePayment } from "@/routes/orders/payment";
+
+type OrderDetails = {
+    id: string;
+    order_number: number;
+    subtotal: string;
+    discount: string;
+    tax: string;
+    total: string;
+    delivery_address: string | null;
+    delivery_city: string | null;
+    delivery_region: string | null;
+    delivery_landmark: string | null;
+    notes: string | null;
+    expires_at: string | null;
+    paid_at: string | null;
+    completed_at: string | null;
+    created_at: string;
+    status: string;
+    payment_status: string;
+    fulfillment_status: string;
+    payment_method: string;
+    created_by: string | null;
+    customer: {
+        id: string;
+        name: string;
+        phone: string;
+        email: string | null;
+    } | null;
+    items: Array<{
+        id: string;
+        product_name: string;
+        variation_name: string | null;
+        quantity: number;
+        unit_price: string;
+        total: string;
+    }>;
+};
+
+type StockMovement = {
+    id: string;
+    type: string;
+    quantity: number;
+    product: string;
+    created_at: string;
+};
+
+interface Props {
+    order: OrderDetails;
+    stockMovements: StockMovement[];
+    share: { url: string; whatsapp_url: string | null };
+    actions: {
+        can_update: boolean;
+        can_mark_paid: boolean;
+        can_mark_failed: boolean;
+        can_cancel: boolean;
+        next_fulfillment_step: Option | null;
+    };
+}
+
+export default function ShowOrder({
+    order,
+    stockMovements,
+    share,
+    actions,
+}: Props) {
+    const money = useMoney();
+
+    setLayoutProps({
+        breadcrumbs: [
+            { title: "Orders", href: ordersIndex() },
+            { title: `#${order.order_number}`, href: ordersShow(order.id) },
+        ],
+    });
+
+    const awaitingPayment =
+        order.payment_status !== "paid" &&
+        !["completed", "cancelled", "expired"].includes(order.status);
+
+    const recordPayment = (outcome: "paid" | "failed") =>
+        router.put(
+            updatePayment.url(order.id),
+            { payment_status: outcome },
+            { preserveScroll: true },
+        );
+
+    const advance = (step: string) =>
+        router.put(
+            updateFulfillment.url(order.id),
+            { fulfillment_status: step },
+            { preserveScroll: true },
+        );
+
+    const cancel = () => {
+        if (
+            confirm(
+                `Cancel order #${order.order_number}? Its reserved stock goes back on the shelf.`,
+            )
+        ) {
+            router.post(
+                cancelOrder.url(order.id),
+                {},
+                { preserveScroll: true },
+            );
+        }
+    };
+
+    return (
+        <>
+            <Head title={`Order #${order.order_number}`} />
+
+            <div className="flex h-full flex-1 flex-col gap-6 rounded-xl p-4">
+                <div className="flex flex-wrap items-start justify-between gap-4">
+                    <div className="grid gap-2">
+                        <Heading
+                            title={`Order #${order.order_number}`}
+                            description={`Placed ${new Date(order.created_at).toLocaleString()}${order.created_by ? ` by ${order.created_by}` : ""}`}
+                        />
+                        <OrderBadges
+                            status={order.status}
+                            paymentStatus={order.payment_status}
+                            fulfillmentStatus={order.fulfillment_status}
+                        />
+                    </div>
+
+                    <div className="flex flex-wrap gap-2">
+                        <ShareOrderButtons
+                            url={share.url}
+                            whatsappUrl={share.whatsapp_url}
+                        />
+                        {actions.can_mark_paid && (
+                            <Button onClick={() => recordPayment("paid")}>
+                                <CircleCheck className="mr-2 size-4" />
+                                Mark as paid
+                            </Button>
+                        )}
+                        {actions.can_mark_failed && (
+                            <Button
+                                variant="outline"
+                                onClick={() => recordPayment("failed")}
+                            >
+                                <CircleX className="mr-2 size-4" />
+                                Payment failed
+                            </Button>
+                        )}
+                        {actions.can_cancel && (
+                            <Button variant="outline" onClick={cancel}>
+                                <Ban className="mr-2 size-4 text-destructive" />
+                                Cancel order
+                            </Button>
+                        )}
+                    </div>
+                </div>
+
+                {order.status === "pending" && order.expires_at && (
+                    <p className="rounded-md border bg-muted/40 p-3 text-sm">
+                        Waiting for payment. If it is not paid by{" "}
+                        {new Date(order.expires_at).toLocaleString()}, this
+                        order is cancelled automatically and its stock released.
+                    </p>
+                )}
+
+                <Card>
+                    <CardHeader>
+                        <CardTitle>Fulfillment</CardTitle>
+                        <CardDescription>
+                            {order.payment_status === "paid"
+                                ? "Paid. Move it along one step at a time; it completes when delivered."
+                                : "Fulfillment starts once the order is paid."}
+                        </CardDescription>
+                    </CardHeader>
+                    <CardContent className="grid gap-4">
+                        <FulfillmentProgress
+                            current={order.fulfillment_status}
+                        />
+                        {awaitingPayment && (
+                            <p className="text-sm text-muted-foreground">
+                                {actions.can_mark_paid
+                                    ? 'Use "Mark as paid" above when the customer pays, then you can start preparing it.'
+                                    : "This order has not been paid yet."}
+                            </p>
+                        )}
+                        {actions.next_fulfillment_step && (
+                            <Button
+                                className="justify-self-start"
+                                onClick={() =>
+                                    advance(
+                                        actions.next_fulfillment_step!.value,
+                                    )
+                                }
+                            >
+                                Mark as{" "}
+                                {actions.next_fulfillment_step.label.toLowerCase()}
+                            </Button>
+                        )}
+                    </CardContent>
+                </Card>
+
+                <div className="grid gap-6 lg:grid-cols-3">
+                    <Card className="lg:col-span-2">
+                        <CardHeader>
+                            <CardTitle>Items</CardTitle>
+                            <CardDescription>
+                                Prices as they were when the order was placed.
+                            </CardDescription>
+                        </CardHeader>
+                        <CardContent className="grid gap-3 text-sm">
+                            <ul className="divide-y">
+                                {order.items.map((item) => (
+                                    <li
+                                        key={item.id}
+                                        className="flex justify-between gap-4 py-2"
+                                    >
+                                        <div>
+                                            <p className="font-medium">
+                                                {item.product_name}
+                                            </p>
+                                            <p className="text-muted-foreground">
+                                                {item.variation_name &&
+                                                    `${item.variation_name} · `}
+                                                {item.quantity} ×{" "}
+                                                {money(item.unit_price)}
+                                            </p>
+                                        </div>
+                                        <span className="font-medium">
+                                            {money(item.total)}
+                                        </span>
+                                    </li>
+                                ))}
+                            </ul>
+                            <div className="grid gap-1 border-t pt-3">
+                                <Row label="Subtotal">
+                                    {money(order.subtotal)}
+                                </Row>
+                                {Number(order.discount) > 0 && (
+                                    <Row label="Discount">
+                                        −{money(order.discount)}
+                                    </Row>
+                                )}
+                                {Number(order.tax) > 0 && (
+                                    <Row label="Tax">{money(order.tax)}</Row>
+                                )}
+                                <div className="flex justify-between pt-2 text-base font-semibold">
+                                    <span>Total</span>
+                                    <span>{money(order.total)}</span>
+                                </div>
+                            </div>
+                        </CardContent>
+                    </Card>
+
+                    <div className="grid content-start gap-6">
+                        <Card>
+                            <CardHeader>
+                                <CardTitle>Customer</CardTitle>
+                            </CardHeader>
+                            <CardContent className="text-sm">
+                                {order.customer ? (
+                                    <Link
+                                        href={customersShow(order.customer.id)}
+                                        className="grid gap-1 hover:underline"
+                                    >
+                                        <span className="font-medium">
+                                            {order.customer.name}
+                                        </span>
+                                        <span className="text-muted-foreground">
+                                            {order.customer.phone}
+                                        </span>
+                                    </Link>
+                                ) : (
+                                    <span className="text-muted-foreground">
+                                        No customer
+                                    </span>
+                                )}
+                            </CardContent>
+                        </Card>
+
+                        <Card>
+                            <CardHeader className="flex-row items-center justify-between">
+                                <CardTitle>Delivery</CardTitle>
+                                {actions.can_update && (
+                                    <EditDeliveryDialog
+                                        orderId={order.id}
+                                        delivery={{
+                                            delivery_address:
+                                                order.delivery_address,
+                                            delivery_city: order.delivery_city,
+                                            delivery_region:
+                                                order.delivery_region,
+                                            delivery_landmark:
+                                                order.delivery_landmark,
+                                            notes: order.notes,
+                                        }}
+                                    />
+                                )}
+                            </CardHeader>
+                            <CardContent className="grid gap-1 text-sm">
+                                <p>{order.delivery_address || "—"}</p>
+                                <p className="text-muted-foreground">
+                                    {[
+                                        order.delivery_city,
+                                        order.delivery_region,
+                                    ]
+                                        .filter(Boolean)
+                                        .join(", ")}
+                                </p>
+                                {order.delivery_landmark && (
+                                    <p className="text-muted-foreground">
+                                        Near {order.delivery_landmark}
+                                    </p>
+                                )}
+                                {order.notes && (
+                                    <p className="pt-2">{order.notes}</p>
+                                )}
+                            </CardContent>
+                        </Card>
+
+                        <Card>
+                            <CardHeader>
+                                <CardTitle>Payment</CardTitle>
+                            </CardHeader>
+                            <CardContent className="grid gap-1 text-sm">
+                                <p>{order.payment_method}</p>
+                                {order.paid_at && (
+                                    <p className="text-muted-foreground">
+                                        Paid{" "}
+                                        {new Date(
+                                            order.paid_at,
+                                        ).toLocaleString()}
+                                    </p>
+                                )}
+                                {order.completed_at && (
+                                    <p className="text-muted-foreground">
+                                        Completed{" "}
+                                        {new Date(
+                                            order.completed_at,
+                                        ).toLocaleString()}
+                                    </p>
+                                )}
+                            </CardContent>
+                        </Card>
+
+                        <Card>
+                            <CardHeader>
+                                <CardTitle>Stock movements</CardTitle>
+                            </CardHeader>
+                            <CardContent>
+                                <ul className="divide-y text-sm">
+                                    {stockMovements.map((movement) => (
+                                        <li
+                                            key={movement.id}
+                                            className="flex justify-between gap-4 py-1.5"
+                                        >
+                                            <span>
+                                                {movement.type}
+                                                <span className="text-muted-foreground">
+                                                    {" "}
+                                                    · {movement.product}
+                                                </span>
+                                            </span>
+                                            <span
+                                                className={cn(
+                                                    "tabular-nums",
+                                                    movement.quantity > 0
+                                                        ? "text-emerald-600 dark:text-emerald-400"
+                                                        : "text-destructive",
+                                                )}
+                                            >
+                                                {movement.quantity > 0
+                                                    ? `+${movement.quantity}`
+                                                    : movement.quantity}
+                                            </span>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </CardContent>
+                        </Card>
+                    </div>
+                </div>
+            </div>
+        </>
+    );
+}
+
+function Row({
+    label,
+    children,
+}: {
+    label: string;
+    children: React.ReactNode;
+}) {
+    return (
+        <div className="flex justify-between">
+            <span className="text-muted-foreground">{label}</span>
+            <span>{children}</span>
+        </div>
+    );
+}

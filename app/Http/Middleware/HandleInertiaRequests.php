@@ -61,7 +61,7 @@ final class HandleInertiaRequests extends Middleware
     /**
      * The business SetCurrentBusiness scoped this request to; null when the user belongs to none.
      *
-     * @return array{id: string, name: string}|null
+     * @return array{id: string, name: string, currency: string|null}|null
      */
     private function currentBusiness(): ?array
     {
@@ -71,7 +71,7 @@ final class HandleInertiaRequests extends Middleware
             return null;
         }
 
-        return Business::query()->whereKey($businessId)->first(['id', 'name'])?->only(['id', 'name']);
+        return Business::query()->whereKey($businessId)->first(['id', 'name', 'currency'])?->only(['id', 'name', 'currency']);
     }
 
     /**

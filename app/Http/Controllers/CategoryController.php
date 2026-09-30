@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Actions\CreateCategory;
+use App\Actions\DeleteCategory;
 use App\Actions\UpdateCategory;
 use App\Http\Controllers\Concerns\ResolvesCurrentBusiness;
 use App\Http\Requests\StoreCategoryRequest;
@@ -70,11 +71,11 @@ final class CategoryController extends Controller
         return back();
     }
 
-    public function destroy(Category $category): RedirectResponse
+    public function destroy(Category $category, DeleteCategory $deleteCategory): RedirectResponse
     {
         $this->authorize('delete', $category);
 
-        $category->delete();
+        $deleteCategory->handle($category);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Category deleted.')]);
 
