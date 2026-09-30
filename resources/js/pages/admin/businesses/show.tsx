@@ -52,8 +52,23 @@ export default function ShowBusiness({ business, invitations }: Props) {
             <Head title={business.name} />
 
             <div className="flex h-full flex-1 flex-col gap-6 rounded-xl p-4">
+                {business.cover_url && (
+                    <img
+                        src={business.cover_url}
+                        alt=""
+                        className="aspect-[3/1] w-full max-w-4xl rounded-xl border object-cover"
+                    />
+                )}
+
                 <div className="flex flex-wrap items-start justify-between gap-4">
                     <div className="flex items-center gap-3">
+                        {business.logo_url && (
+                            <img
+                                src={business.logo_url}
+                                alt=""
+                                className="size-12 shrink-0 rounded-lg border object-contain"
+                            />
+                        )}
                         <Heading
                             title={business.name}
                             description={business.type ?? undefined}

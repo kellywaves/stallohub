@@ -32,6 +32,7 @@ final class StorefrontController extends Controller
                 'phone' => $business->phone,
                 'currency' => $business->currency ?? 'GHS',
                 'logo_url' => $business->logoUrl('thumb') ?: null,
+                'cover_url' => $business->coverUrl('banner') ?: null,
                 'accepts_online_payments' => $business->acceptsOnlinePayments(),
             ],
             'categories' => $catalog['categories'],

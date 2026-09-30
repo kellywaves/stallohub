@@ -10,6 +10,7 @@ use App\Models\Business;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\File;
 
 final class OnboardBusinessRequest extends FormRequest
 {
@@ -52,6 +53,8 @@ final class OnboardBusinessRequest extends FormRequest
             'city' => ['required', 'string', 'max:255'],
             'country' => ['required', 'string', 'size:2'],
             'currency' => ['required', 'string', 'size:3'],
+            'logo' => ['nullable', File::image()->types(['jpeg', 'png', 'webp'])->max('2mb')],
+            'cover' => ['nullable', File::image()->types(['jpeg', 'png', 'webp'])->max('4mb')],
             ...self::ownerRules(),
         ];
     }
@@ -61,7 +64,7 @@ final class OnboardBusinessRequest extends FormRequest
      */
     public function businessDetails(): array
     {
-        return $this->safe()->except(['owner_name', 'owner_email', 'owner_phone']);
+        return $this->safe()->except(['owner_name', 'owner_email', 'owner_phone', 'logo', 'cover']);
     }
 
     /**

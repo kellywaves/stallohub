@@ -76,6 +76,8 @@ final class Business extends Model implements HasMedia
 
     public const string LOGO_COLLECTION = 'logo';
 
+    public const string COVER_COLLECTION = 'cover';
+
     public function getSlugOptions(): SlugOptions
     {
         return SlugOptions::create()
@@ -180,6 +182,10 @@ final class Business extends Model implements HasMedia
         $this->addMediaCollection(self::LOGO_COLLECTION)
             ->singleFile()
             ->acceptsMimeTypes(['image/jpeg', 'image/png', 'image/webp', 'image/svg+xml']);
+
+        $this->addMediaCollection(self::COVER_COLLECTION)
+            ->singleFile()
+            ->acceptsMimeTypes(['image/jpeg', 'image/png', 'image/webp']);
     }
 
     public function registerMediaConversions(?Media $media = null): void
@@ -188,11 +194,24 @@ final class Business extends Model implements HasMedia
             ->performOnCollections(self::LOGO_COLLECTION)
             ->fit(Fit::Contain, 128, 128)
             ->nonQueued();
+
+        $this->addMediaConversion('banner')
+            ->performOnCollections(self::COVER_COLLECTION)
+            ->fit(Fit::Crop, 1500, 500)
+            ->nonQueued();
     }
 
     public function logoUrl(string $conversion = ''): string
     {
         return $this->getFirstMediaUrl(self::LOGO_COLLECTION, $conversion);
+    }
+
+    /**
+     * The wide banner shown across the top of the business's mini store.
+     */
+    public function coverUrl(string $conversion = ''): string
+    {
+        return $this->getFirstMediaUrl(self::COVER_COLLECTION, $conversion);
     }
 
     /**
@@ -209,6 +228,7 @@ final class Business extends Model implements HasMedia
             ]),
             'type' => $this->type?->value,
             'logo_url' => $this->logoUrl('thumb') ?: null,
+            'cover_url' => $this->coverUrl('banner') ?: null,
         ];
     }
 

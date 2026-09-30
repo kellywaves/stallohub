@@ -58,6 +58,7 @@ type Business = {
     phone: string | null;
     currency: string;
     logo_url: string | null;
+    cover_url: string | null;
     accepts_online_payments: boolean;
 };
 
@@ -188,8 +189,28 @@ export default function Storefront({ business, categories, products }: Props) {
 
             <div className="min-h-svh bg-muted/40 pb-28">
                 <div className="mx-auto flex max-w-3xl flex-col gap-5 px-4 py-6">
-                    <header className="flex items-center gap-3">
-                        <div className="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-xl border bg-background">
+                    {business.cover_url && (
+                        <img
+                            src={business.cover_url}
+                            alt=""
+                            className="-mb-12 aspect-[3/1] w-full rounded-xl border object-cover"
+                        />
+                    )}
+
+                    <header
+                        className={cn(
+                            'flex items-center gap-3',
+                            business.cover_url && 'items-end px-3',
+                        )}
+                    >
+                        <div
+                            className={cn(
+                                'flex shrink-0 items-center justify-center overflow-hidden rounded-xl border bg-background',
+                                business.cover_url
+                                    ? 'size-20 border-4 border-background shadow-sm'
+                                    : 'size-14',
+                            )}
+                        >
                             {business.logo_url ? (
                                 <img
                                     src={business.logo_url}

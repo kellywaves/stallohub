@@ -1,7 +1,7 @@
 import { Head, useForm } from '@inertiajs/react';
-import { Check } from 'lucide-react';
-import { useState } from 'react';
-import type { FormEvent, ReactNode } from 'react';
+import { Check, ImageIcon, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import type { ChangeEvent, FormEvent, ReactNode } from 'react';
 import type { Option } from '@/components/admin/businesses/types';
 import AddressPicker from '@/components/address-picker';
 import type { AddressValue } from '@/components/address-picker';
@@ -42,11 +42,16 @@ type OnboardingForm = {
     owner_name: string;
     owner_email: string;
     owner_phone: string;
+    logo: File | null;
+    cover: File | null;
 };
 
 type FieldName = keyof OnboardingForm;
 
-type TextFieldName = Exclude<FieldName, 'latitude' | 'longitude'>;
+type TextFieldName = Exclude<
+    FieldName,
+    'latitude' | 'longitude' | 'logo' | 'cover'
+>;
 
 const steps: Array<{
     title: string;
@@ -69,6 +74,8 @@ const steps: Array<{
             'longitude',
             'mapbox_id',
             'currency',
+            'logo',
+            'cover',
         ],
         required: ['name', 'type', 'email', 'mapbox_id', 'currency'],
     },
@@ -109,7 +116,18 @@ export default function CreateBusiness({ businessTypes }: Props) {
         owner_name: '',
         owner_email: '',
         owner_phone: '',
+        logo: null,
+        cover: null,
     });
+    const [previews, preview] = useImagePreviews();
+    const logoPreview = previews.logo;
+    const coverPreview = previews.cover;
+
+    const chooseImage = (name: ImageName, file: File | null) => {
+        form.setData(name, file);
+        form.clearErrors(name);
+        preview(name, file);
+    };
 
     const missingRequiredFields = (index: number): FieldName[] =>
         steps[index].required.filter(
@@ -148,6 +166,7 @@ export default function CreateBusiness({ businessTypes }: Props) {
         }
 
         form.post(businessesStore.url(), {
+            forceFormData: true,
             onError: (errors) => {
                 const firstStepWithError = steps.findIndex((candidate) =>
                     candidate.fields.some((field) => field in errors),
@@ -228,6 +247,29 @@ export default function CreateBusiness({ businessTypes }: Props) {
                         <form onSubmit={submit} className="grid gap-6">
                             {step === 0 && (
                                 <div className="grid gap-4 sm:grid-cols-2">
+                                    <ImagePicker
+                                        name="cover"
+                                        label="Cover image"
+                                        hint="JPG, PNG or WebP, up to 4 MB. Wide images (3:1) work best."
+                                        preview={coverPreview}
+                                        error={form.errors.cover}
+                                        onChange={(file) =>
+                                            chooseImage('cover', file)
+                                        }
+                                        wide
+                                    />
+
+                                    <ImagePicker
+                                        name="logo"
+                                        label="Logo"
+                                        hint="JPG, PNG or WebP, up to 2 MB"
+                                        preview={logoPreview}
+                                        error={form.errors.logo}
+                                        onChange={(file) =>
+                                            chooseImage('logo', file)
+                                        }
+                                    />
+
                                     <FormField
                                         label="Business name"
                                         htmlFor="name"
@@ -398,6 +440,27 @@ export default function CreateBusiness({ businessTypes }: Props) {
 
                             {step === reviewStep && (
                                 <div className="grid gap-6">
+                                    {(coverPreview || logoPreview) && (
+                                        <div className="relative pb-8">
+                                            <div className="aspect-[3/1] overflow-hidden rounded-lg border bg-muted">
+                                                {coverPreview && (
+                                                    <img
+                                                        src={coverPreview}
+                                                        alt="Cover preview"
+                                                        className="size-full object-cover"
+                                                    />
+                                                )}
+                                            </div>
+                                            {logoPreview && (
+                                                <img
+                                                    src={logoPreview}
+                                                    alt="Logo preview"
+                                                    className="absolute bottom-0 left-4 size-16 rounded-lg border-2 border-background bg-background object-contain"
+                                                />
+                                            )}
+                                        </div>
+                                    )}
+
                                     <ReviewSection
                                         title="Business"
                                         onEdit={() => setStep(0)}
@@ -489,6 +552,135 @@ export default function CreateBusiness({ businessTypes }: Props) {
                 </Card>
             </div>
         </>
+    );
+}
+
+type ImageName = 'logo' | 'cover';
+
+/**
+ * Temporary URLs to preview the picked images. Each is released when replaced or when the
+ * page closes.
+ */
+function useImagePreviews() {
+    const [previews, setPreviews] = useState<Record<ImageName, string | null>>({
+        logo: null,
+        cover: null,
+    });
+    const latest = useRef(previews);
+
+    useEffect(() => {
+        latest.current = previews;
+    }, [previews]);
+
+    useEffect(
+        () => () =>
+            Object.values(latest.current).forEach(
+                (url) => url && URL.revokeObjectURL(url),
+            ),
+        [],
+    );
+
+    const preview = (name: ImageName, file: File | null) =>
+        setPreviews((current) => {
+            if (current[name]) {
+                URL.revokeObjectURL(current[name]);
+            }
+
+            return {
+                ...current,
+                [name]: file ? URL.createObjectURL(file) : null,
+            };
+        });
+
+    return [previews, preview] as const;
+}
+
+function ImagePicker({
+    name,
+    label,
+    hint,
+    preview,
+    error,
+    onChange,
+    wide = false,
+}: {
+    name: ImageName;
+    label: string;
+    hint: string;
+    preview: string | null;
+    error?: string;
+    onChange: (file: File | null) => void;
+    wide?: boolean;
+}) {
+    const fileInput = useRef<HTMLInputElement>(null);
+
+    const choose = (event: ChangeEvent<HTMLInputElement>) =>
+        onChange(event.target.files?.[0] ?? null);
+
+    const clear = () => {
+        if (fileInput.current) {
+            fileInput.current.value = '';
+        }
+
+        onChange(null);
+    };
+
+    return (
+        <div
+            className={cn(
+                'sm:col-span-2',
+                wide ? 'grid gap-3' : 'flex items-center gap-4',
+            )}
+        >
+            <div
+                className={cn(
+                    'flex shrink-0 items-center justify-center overflow-hidden rounded-lg border bg-muted',
+                    wide ? 'aspect-[3/1] w-full' : 'size-20',
+                )}
+            >
+                {preview ? (
+                    <img
+                        src={preview}
+                        alt=""
+                        className={cn(
+                            'size-full',
+                            wide ? 'object-cover' : 'object-contain',
+                        )}
+                    />
+                ) : (
+                    <ImageIcon className="size-6 text-muted-foreground" />
+                )}
+            </div>
+            <div className="grid flex-1 gap-2">
+                <Label htmlFor={name}>
+                    {label}{' '}
+                    <span className="font-normal text-muted-foreground">
+                        (optional · {hint})
+                    </span>
+                </Label>
+                <div className="flex gap-2">
+                    <Input
+                        ref={fileInput}
+                        id={name}
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        onChange={choose}
+                    />
+                    {preview && (
+                        <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            title={`Remove ${label.toLowerCase()}`}
+                            onClick={clear}
+                        >
+                            <X className="size-4" />
+                        </Button>
+                    )}
+                </div>
+                <InputError message={error} />
+            </div>
+        </div>
     );
 }
 

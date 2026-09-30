@@ -36,6 +36,7 @@ export type EditableBusiness = {
     mapbox_id: string | null;
     currency: string | null;
     logo_url: string | null;
+    cover_url: string | null;
 };
 
 interface Props {
@@ -56,39 +57,9 @@ export default function BusinessForm({
 }: Props) {
     const [location, setLocation] = useState(() => addressFromRecord(business));
     const [currency, setCurrency] = useState(business.currency ?? '');
-    const [preview, setPreview] = useState<string | null>(business.logo_url);
-    const [removeLogo, setRemoveLogo] = useState(false);
-    const fileInput = useRef<HTMLInputElement>(null);
-
-    useEffect(() => {
-        return () => {
-            if (preview?.startsWith('blob:')) {
-                URL.revokeObjectURL(preview);
-            }
-        };
-    }, [preview]);
-
     const changeLocation = (next: AddressValue) => {
         setLocation(next);
         setCurrency((current) => currencyForCountry(next.country) ?? current);
-    };
-
-    const chooseLogo = (event: ChangeEvent<HTMLInputElement>) => {
-        const file = event.target.files?.[0];
-
-        if (file) {
-            setPreview(URL.createObjectURL(file));
-            setRemoveLogo(false);
-        }
-    };
-
-    const clearLogo = () => {
-        if (fileInput.current) {
-            fileInput.current.value = '';
-        }
-
-        setPreview(null);
-        setRemoveLogo(business.logo_url !== null);
     };
 
     return (
@@ -100,61 +71,30 @@ export default function BusinessForm({
         >
             {({ errors, processing, progress }) => (
                 <>
-                    <div className="flex items-center gap-4 sm:col-span-2">
-                        <div className="flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-lg border bg-muted">
-                            {preview ? (
-                                <img
-                                    src={preview}
-                                    alt=""
-                                    className="size-full object-contain"
-                                />
-                            ) : (
-                                <ImageIcon className="size-6 text-muted-foreground" />
-                            )}
-                        </div>
-                        <div className="grid flex-1 gap-2">
-                            <Label htmlFor="logo">
-                                Logo{' '}
-                                <span className="font-normal text-muted-foreground">
-                                    (JPG, PNG or WebP, up to 2 MB)
-                                </span>
-                            </Label>
-                            <div className="flex gap-2">
-                                <Input
-                                    ref={fileInput}
-                                    id="logo"
-                                    name="logo"
-                                    type="file"
-                                    accept="image/jpeg,image/png,image/webp"
-                                    onChange={chooseLogo}
-                                />
-                                {preview && (
-                                    <Button
-                                        type="button"
-                                        variant="ghost"
-                                        size="icon"
-                                        title="Remove logo"
-                                        onClick={clearLogo}
-                                    >
-                                        <X className="size-4" />
-                                    </Button>
-                                )}
-                            </div>
-                            {progress && (
-                                <progress
-                                    value={progress.percentage}
-                                    max="100"
-                                    className="h-1 w-full"
-                                />
-                            )}
-                            <InputError message={errors.logo} />
-                        </div>
-                        <input
-                            type="hidden"
-                            name="remove_logo"
-                            value={removeLogo ? '1' : '0'}
+                    <ImageField
+                        name="cover"
+                        label="Cover image"
+                        hint="JPG, PNG or WebP, up to 4 MB. Shown across the top of your store; wide images (3:1) work best."
+                        currentUrl={business.cover_url}
+                        error={errors.cover}
+                        wide
+                    />
+
+                    <ImageField
+                        name="logo"
+                        label="Logo"
+                        hint="JPG, PNG or WebP, up to 2 MB"
+                        currentUrl={business.logo_url}
+                        error={errors.logo}
+                    />
+
+                    {progress && (
+                        <progress
+                            value={progress.percentage}
+                            max="100"
+                            className="h-1 w-full sm:col-span-2"
                         />
-                    </div>
+                    )}
 
                     <Field
                         label="Business name"
@@ -273,6 +213,120 @@ export default function BusinessForm({
                 </>
             )}
         </Form>
+    );
+}
+
+/**
+ * Picks a replacement image with a preview. The file input submits a new image; clearing an image
+ * that was already saved sends remove_{name} so the server deletes it.
+ */
+function ImageField({
+    name,
+    label,
+    hint,
+    currentUrl,
+    error,
+    wide = false,
+}: {
+    name: string;
+    label: string;
+    hint: string;
+    currentUrl: string | null;
+    error?: string;
+    wide?: boolean;
+}) {
+    const [preview, setPreview] = useState<string | null>(currentUrl);
+    const [remove, setRemove] = useState(false);
+    const fileInput = useRef<HTMLInputElement>(null);
+
+    useEffect(() => {
+        return () => {
+            if (preview?.startsWith('blob:')) {
+                URL.revokeObjectURL(preview);
+            }
+        };
+    }, [preview]);
+
+    const choose = (event: ChangeEvent<HTMLInputElement>) => {
+        const file = event.target.files?.[0];
+
+        if (file) {
+            setPreview(URL.createObjectURL(file));
+            setRemove(false);
+        }
+    };
+
+    const clear = () => {
+        if (fileInput.current) {
+            fileInput.current.value = '';
+        }
+
+        setPreview(null);
+        setRemove(currentUrl !== null);
+    };
+
+    return (
+        <div
+            className={cn(
+                'sm:col-span-2',
+                wide ? 'grid gap-3' : 'flex items-center gap-4',
+            )}
+        >
+            <div
+                className={cn(
+                    'flex shrink-0 items-center justify-center overflow-hidden rounded-lg border bg-muted',
+                    wide ? 'aspect-[3/1] w-full' : 'size-20',
+                )}
+            >
+                {preview ? (
+                    <img
+                        src={preview}
+                        alt=""
+                        className={cn(
+                            'size-full',
+                            wide ? 'object-cover' : 'object-contain',
+                        )}
+                    />
+                ) : (
+                    <ImageIcon className="size-6 text-muted-foreground" />
+                )}
+            </div>
+            <div className="grid flex-1 gap-2">
+                <Label htmlFor={name}>
+                    {label}{' '}
+                    <span className="font-normal text-muted-foreground">
+                        ({hint})
+                    </span>
+                </Label>
+                <div className="flex gap-2">
+                    <Input
+                        ref={fileInput}
+                        id={name}
+                        name={name}
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        onChange={choose}
+                    />
+                    {preview && (
+                        <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            title={`Remove ${label.toLowerCase()}`}
+                            onClick={clear}
+                        >
+                            <X className="size-4" />
+                        </Button>
+                    )}
+                </div>
+                <InputError message={error} />
+            </div>
+            <input
+                type="hidden"
+                name={`remove_${name}`}
+                value={remove ? '1' : '0'}
+            />
+        </div>
     );
 }
 

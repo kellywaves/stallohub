@@ -1,4 +1,4 @@
-export type BusinessStatus = "pending" | "active" | "suspended" | "inactive";
+export type BusinessStatus = 'pending' | 'active' | 'suspended' | 'inactive';
 
 export type Option = {
     value: string;
@@ -32,6 +32,8 @@ export type BusinessDetails = {
     status: BusinessStatus;
     status_label: string;
     is_pending: boolean;
+    logo_url: string | null;
+    cover_url: string | null;
     created_at: string;
     members: Array<{ id: string; name: string; email: string }>;
 };

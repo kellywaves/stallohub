@@ -54,7 +54,13 @@ final class BusinessOnboardingController extends Controller
 
     public function store(OnboardBusinessRequest $request, OnboardBusiness $onboardBusiness): RedirectResponse
     {
-        $business = $onboardBusiness->handle($request->businessDetails(), $request->owner(), $request->user());
+        $business = $onboardBusiness->handle(
+            $request->businessDetails(),
+            $request->owner(),
+            $request->user(),
+            $request->file('logo'),
+            $request->file('cover'),
+        );
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Business created. The owner has been invited.')]);
 
@@ -81,6 +87,8 @@ final class BusinessOnboardingController extends Controller
             $request->businessAttributes(),
             $request->file('logo'),
             $request->boolean('remove_logo'),
+            $request->file('cover'),
+            $request->boolean('remove_cover'),
         );
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Business updated.')]);
@@ -104,6 +112,8 @@ final class BusinessOnboardingController extends Controller
                 'status' => $business->status->value,
                 'status_label' => $business->status->label(),
                 'is_pending' => $business->status === BusinessStatus::Pending,
+                'logo_url' => $business->logoUrl('thumb') ?: null,
+                'cover_url' => $business->coverUrl('banner') ?: null,
                 'members' => $business->members,
             ],
             'invitations' => $business->invitations->map(fn ($invitation): array => [
