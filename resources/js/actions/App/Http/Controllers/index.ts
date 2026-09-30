@@ -12,6 +12,7 @@ import OrderCouponController from './OrderCouponController'
 import OrderPaymentController from './OrderPaymentController'
 import OrderFulfillmentController from './OrderFulfillmentController'
 import OrderCancellationController from './OrderCancellationController'
+import OrderConfirmationController from './OrderConfirmationController'
 import CouponController from './CouponController'
 import PaymentController from './PaymentController'
 import PaymentRefundController from './PaymentRefundController'
@@ -42,6 +43,7 @@ const Controllers = {
     OrderPaymentController: Object.assign(OrderPaymentController, OrderPaymentController),
     OrderFulfillmentController: Object.assign(OrderFulfillmentController, OrderFulfillmentController),
     OrderCancellationController: Object.assign(OrderCancellationController, OrderCancellationController),
+    OrderConfirmationController: Object.assign(OrderConfirmationController, OrderConfirmationController),
     CouponController: Object.assign(CouponController, CouponController),
     PaymentController: Object.assign(PaymentController, PaymentController),
     PaymentRefundController: Object.assign(PaymentRefundController, PaymentRefundController),
