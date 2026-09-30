@@ -31,6 +31,9 @@ final class BusinessFactory extends Factory
             'city' => fake()->city(),
             'region' => fake()->state(),
             'country' => fake()->countryCode(),
+            'latitude' => fake()->latitude(),
+            'longitude' => fake()->longitude(),
+            'mapbox_id' => fake()->uuid(),
             'currency' => fake()->currencyCode(),
             'status' => BusinessStatus::Active,
         ];

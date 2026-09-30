@@ -1,0 +1,45 @@
+import { Head } from '@inertiajs/react';
+import type { Option } from '@/components/admin/businesses/types';
+import BusinessForm from '@/components/businesses/business-form';
+import type { EditableBusiness } from '@/components/businesses/business-form';
+import Heading from '@/components/heading';
+import { edit, update } from '@/routes/business';
+
+export default function BusinessSettings({
+    business,
+    businessTypes,
+}: {
+    business: EditableBusiness;
+    businessTypes: Option[];
+}) {
+    return (
+        <>
+            <Head title="Business settings" />
+
+            <h1 className="sr-only">Business settings</h1>
+
+            <div className="space-y-6">
+                <Heading
+                    variant="small"
+                    title="Business"
+                    description="Update how your business appears to customers and where it is located"
+                />
+
+                <BusinessForm
+                    business={business}
+                    businessTypes={businessTypes}
+                    action={update.form()}
+                />
+            </div>
+        </>
+    );
+}
+
+BusinessSettings.layout = {
+    breadcrumbs: [
+        {
+            title: 'Business settings',
+            href: edit(),
+        },
+    ],
+};

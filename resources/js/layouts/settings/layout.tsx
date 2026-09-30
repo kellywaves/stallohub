@@ -1,28 +1,31 @@
-import { Link } from '@inertiajs/react';
-import type { PropsWithChildren } from 'react';
-import Heading from '@/components/heading';
-import { Button } from '@/components/ui/button';
-import { Separator } from '@/components/ui/separator';
-import { useCurrentUrl } from '@/hooks/use-current-url';
-import { cn, toUrl } from '@/lib/utils';
-import { edit as editAppearance } from '@/routes/appearance';
-import { edit } from '@/routes/profile';
-import { edit as editSecurity } from '@/routes/security';
-import type { NavItem } from '@/types';
+import { Link } from "@inertiajs/react";
+import type { PropsWithChildren } from "react";
+import Heading from "@/components/heading";
+import { Button } from "@/components/ui/button";
+import { Separator } from "@/components/ui/separator";
+import { useCurrentUrl } from "@/hooks/use-current-url";
+import { useCan, useCurrentBusiness } from "@/lib/can";
+import { cn, toUrl } from "@/lib/utils";
+import { edit as editAppearance } from "@/routes/appearance";
+import { edit as editBusiness } from "@/routes/business";
+import { edit as editPayouts } from "@/routes/payouts";
+import { edit } from "@/routes/profile";
+import { edit as editSecurity } from "@/routes/security";
+import type { NavItem } from "@/types";
 
 const sidebarNavItems: NavItem[] = [
     {
-        title: 'Profile',
+        title: "Profile",
         href: edit(),
         icon: null,
     },
     {
-        title: 'Security',
+        title: "Security",
         href: editSecurity(),
         icon: null,
     },
     {
-        title: 'Appearance',
+        title: "Appearance",
         href: editAppearance(),
         icon: null,
     },
@@ -30,12 +33,31 @@ const sidebarNavItems: NavItem[] = [
 
 export default function SettingsLayout({ children }: PropsWithChildren) {
     const { isCurrentOrParentUrl } = useCurrentUrl();
+    const can = useCan();
+    const currentBusiness = useCurrentBusiness();
+
+    const businessItems: NavItem[] = currentBusiness
+        ? [
+              ...(can("business:update")
+                  ? [{ title: "Business", href: editBusiness(), icon: null }]
+                  : []),
+              ...(can("business:payouts")
+                  ? [{ title: "Payouts", href: editPayouts(), icon: null }]
+                  : []),
+          ]
+        : [];
+
+    const navItems: NavItem[] = [
+        ...sidebarNavItems.slice(0, 1),
+        ...businessItems,
+        ...sidebarNavItems.slice(1),
+    ];
 
     return (
         <div className="px-4 py-6">
             <Heading
                 title="Settings"
-                description="Manage your profile and account settings"
+                description="Manage your profile, business and account settings"
             />
 
             <div className="flex flex-col lg:flex-row lg:space-x-12">
@@ -44,14 +66,14 @@ export default function SettingsLayout({ children }: PropsWithChildren) {
                         className="flex flex-col space-y-1 space-x-0"
                         aria-label="Settings"
                     >
-                        {sidebarNavItems.map((item, index) => (
+                        {navItems.map((item, index) => (
                             <Button
                                 key={`${toUrl(item.href)}-${index}`}
                                 size="sm"
                                 variant="ghost"
                                 asChild
-                                className={cn('w-full justify-start', {
-                                    'bg-muted': isCurrentOrParentUrl(item.href),
+                                className={cn("w-full justify-start", {
+                                    "bg-muted": isCurrentOrParentUrl(item.href),
                                 })}
                             >
                                 <Link href={item.href}>

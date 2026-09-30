@@ -38,8 +38,13 @@ function onboardingPayload(array $overrides = []): array
         'type' => BusinessType::Fashion->value,
         'email' => 'hello@kofithreads.com',
         'phone' => '+233240000000',
+        'address' => '12 Oxford Street',
         'city' => 'Accra',
+        'region' => 'Greater Accra',
         'country' => 'GH',
+        'latitude' => 5.5557,
+        'longitude' => -0.1826,
+        'mapbox_id' => 'dXJuOm1ieGFkcjo0MmE5',
         'currency' => 'GHS',
         'owner_name' => 'Kofi Mensah',
         'owner_email' => 'Kofi@Example.com',
@@ -60,6 +65,9 @@ test('super-admin onboards a pending business and invites its owner', function (
 
     expect($business->status)->toBe(BusinessStatus::Pending)
         ->and($business->type)->toBe(BusinessType::Fashion)
+        ->and($business->latitude)->toBe(5.5557)
+        ->and($business->longitude)->toBe(-0.1826)
+        ->and($business->mapbox_id)->toBe('dXJuOm1ieGFkcjo0MmE5')
         ->and($business->members)->toBeEmpty()
         ->and($invitation->business_id)->toBe($business->id)
         ->and($invitation->email)->toBe('kofi@example.com')
@@ -96,7 +104,7 @@ test('guests are sent to login', function (): void {
 test('onboarding requires business and owner details', function (): void {
     $this->actingAs(superAdmin())
         ->post(route('admin.businesses.store'), [])
-        ->assertSessionHasErrors(['name', 'type', 'email', 'city', 'country', 'currency', 'owner_name', 'owner_email']);
+        ->assertSessionHasErrors(['name', 'type', 'email', 'address', 'city', 'country', 'latitude', 'longitude', 'mapbox_id', 'currency', 'owner_name', 'owner_email']);
 
     expect(Business::query()->exists())->toBeFalse();
 });
@@ -107,6 +115,12 @@ test('onboarding rejects an unknown business type and a taken business email', f
     $this->actingAs(superAdmin())
         ->post(route('admin.businesses.store'), onboardingPayload(['type' => 'casino']))
         ->assertSessionHasErrors(['type', 'email']);
+});
+
+test('onboarding rejects coordinates outside the valid range', function (): void {
+    $this->actingAs(superAdmin())
+        ->post(route('admin.businesses.store'), onboardingPayload(['latitude' => 91, 'longitude' => -181]))
+        ->assertSessionHasErrors(['latitude', 'longitude']);
 });
 
 test('the admin pages render', function (): void {

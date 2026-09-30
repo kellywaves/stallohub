@@ -6,6 +6,7 @@ use App\Actions\RecordInventoryTransaction;
 use App\Enums\FulfillmentStatus;
 use App\Enums\InventoryTransactionType;
 use App\Enums\OrderStatus;
+use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
 use App\Models\Business;
 use App\Models\Customer;
@@ -46,8 +47,6 @@ function orderPayload(string $variationId, array $overrides = []): array
     return [
         'customer' => ['name' => 'Ama Mensah', 'phone' => '024 123 4567'],
         'items' => [['product_variation_id' => $variationId, 'quantity' => 3]],
-        'delivery_address' => '12 Oxford St',
-        'delivery_city' => 'Accra',
         'payment_method' => 'mobile_money',
         ...$overrides,
     ];
@@ -65,7 +64,7 @@ test('an owner creates an order for a new customer', function (): void {
         ->and($order->total)->toBe('150.00')
         ->and($order->created_by)->toBe($this->owner->id)
         ->and($order->customer->phone)->toBe('+233241234567')
-        ->and($order->customer->address)->toBe('12 Oxford St')
+        ->and($order->delivery_address)->toBeNull()
         ->and($this->variation->refresh()->stock_quantity)->toBe(7);
 });
 
@@ -91,6 +90,25 @@ test('an order can be placed for an existing customer', function (): void {
 
     expect(Order::query()->sole()->customer_id)->toBe($customer->id)
         ->and(Customer::query()->count())->toBe(1);
+});
+
+test("the merchant does not enter delivery: a repeat customer's saved location is used", function (): void {
+    $customer = Customer::factory()->for($this->business)->create();
+
+    $this->actingAs($this->owner)->post(route('orders.store'), orderPayload($this->variation->id, [
+        'customer_id' => $customer->id,
+        'customer' => null,
+        'delivery_address' => 'Typed by the merchant',
+        'delivery_city' => 'Kumasi',
+    ]))->assertSessionHasNoErrors();
+
+    $order = Order::query()->sole();
+
+    expect($order->delivery_address)->toBe($customer->address)
+        ->and($order->delivery_city)->toBe($customer->city)
+        ->and($order->delivery_latitude)->toBe($customer->latitude)
+        ->and($order->delivery_longitude)->toBe($customer->longitude)
+        ->and($order->delivery_mapbox_id)->toBe($customer->mapbox_id);
 });
 
 test('order input is validated', function (array $overrides, string $field): void {
@@ -226,6 +244,9 @@ test('only delivery details and notes can be edited after placing an order', fun
 
     $this->actingAs($this->owner)->put(route('orders.update', $order), [
         'delivery_address' => 'New address',
+        'delivery_latitude' => 5.6,
+        'delivery_longitude' => -0.2,
+        'delivery_mapbox_id' => 'new-mapbox-id',
         'notes' => 'Call before arriving',
         'total' => '1.00',
     ])->assertRedirect();
@@ -289,4 +310,45 @@ test('staff can take orders and move them along but not see other businesses', f
     $this->actingAs($staff)->put(route('orders.fulfillment.update', $foreignOrder), ['fulfillment_status' => 'ready'])->assertNotFound();
 
     expect($foreignOrder->refresh()->payment_status)->toBe(PaymentStatus::Pending);
+});
+
+test('an order can be left for the customer to pay online when the business takes online payments', function (): void {
+    config(['services.paystack.secret_key' => 'sk_test_secret']);
+    $this->business->forceFill(['paystack_subaccount_code' => 'ACCT_kofi'])->save();
+
+    $this->actingAs($this->owner)
+        ->post(route('orders.store'), orderPayload($this->variation->id, ['payment_method' => 'online']))
+        ->assertSessionHasNoErrors();
+
+    $order = Order::query()->sole();
+
+    expect($order->payment_method)->toBe(PaymentMethod::Online)
+        ->and($order->isPaid())->toBeFalse();
+});
+
+test('online payment needs payouts and cannot be combined with already paid', function (array $overrides, string $message): void {
+    config(['services.paystack.secret_key' => 'sk_test_secret']);
+
+    $this->actingAs($this->owner)
+        ->post(route('orders.store'), orderPayload($this->variation->id, ['payment_method' => 'online', ...$overrides]))
+        ->assertSessionHasErrors(['payment_method' => $message]);
+
+    expect(Order::query()->exists())->toBeFalse();
+})->with([
+    'no payout account' => [[], 'Set up payouts before taking online payments.'],
+    'already paid' => [['already_paid' => true], 'Choose how the customer paid.'],
+]);
+
+test('the create page offers online payment only once payouts are set up', function (): void {
+    config(['services.paystack.secret_key' => 'sk_test_secret']);
+
+    $this->actingAs($this->owner)->get(route('orders.create'))
+        ->assertInertia(fn (Assert $page): Assert => $page
+            ->where('onlinePayments', ['available' => false, 'can_set_up' => true])
+            ->where('paymentMethods', PaymentMethod::channelOptions()));
+
+    $this->business->forceFill(['paystack_subaccount_code' => 'ACCT_kofi'])->save();
+
+    $this->actingAs(orderMember($this->business, Role::STAFF))->get(route('orders.create'))
+        ->assertInertia(fn (Assert $page): Assert => $page->where('onlinePayments', ['available' => true, 'can_set_up' => false]));
 });

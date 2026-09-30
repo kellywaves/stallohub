@@ -6,9 +6,11 @@ namespace App\Models;
 
 use App\Enums\BusinessStatus;
 use App\Enums\BusinessType;
+use App\Enums\PayoutMethod;
 use Carbon\CarbonImmutable;
 use Database\Factories\BusinessFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -35,6 +37,9 @@ use Spatie\Sluggable\SlugOptions;
  * @property string|null $city
  * @property string|null $region
  * @property string|null $country
+ * @property float|null $latitude
+ * @property float|null $longitude
+ * @property string|null $mapbox_id
  * @property string|null $currency
  * @property BusinessStatus $status
  * @property CarbonImmutable|null $created_at
@@ -45,11 +50,20 @@ use Spatie\Sluggable\SlugOptions;
  * @property-read Collection<int, Product> $products
  * @property-read Collection<int, Customer> $customers
  * @property-read Collection<int, Order> $orders
+ * @property-read Collection<int, Payment> $payments
+ * @property-read Collection<int, Coupon> $coupons
  * @property-read Collection<int, BusinessInvitation> $invitations
+ * @property PayoutMethod|null $payout_method
+ * @property string|null $payout_bank_code
+ * @property string|null $payout_bank_name
+ * @property string|null $payout_account_number
+ * @property string|null $payout_account_name
+ * @property string|null $paystack_subaccount_code
  *
  * @method static BusinessFactory factory($count = null, $state = [])
  */
-#[Fillable(['name', 'type', 'description', 'email', 'phone', 'address', 'city', 'region', 'country', 'currency', 'status'])]
+#[Hidden(['payout_account_number', 'paystack_subaccount_code'])]
+#[Fillable(['name', 'type', 'description', 'email', 'phone', 'address', 'city', 'region', 'country', 'latitude', 'longitude', 'mapbox_id', 'currency', 'status'])]
 final class Business extends Model implements HasMedia
 {
     /** @use HasFactory<BusinessFactory> */
@@ -125,6 +139,42 @@ final class Business extends Model implements HasMedia
         return $this->hasMany(Order::class);
     }
 
+    /**
+     * @return HasMany<Coupon, $this>
+     */
+    public function coupons(): HasMany
+    {
+        return $this->hasMany(Coupon::class);
+    }
+
+    /**
+     * @return HasMany<Payment, $this>
+     */
+    public function payments(): HasMany
+    {
+        return $this->hasMany(Payment::class);
+    }
+
+    /**
+     * Customers can pay online once the business has a Paystack subaccount to settle into.
+     */
+    public function acceptsOnlinePayments(): bool
+    {
+        return filled($this->paystack_subaccount_code) && filled(config('services.paystack.secret_key'));
+    }
+
+    /**
+     * The payout account for display, without exposing the full number.
+     */
+    public function maskedPayoutAccount(): ?string
+    {
+        if (blank($this->payout_account_number)) {
+            return null;
+        }
+
+        return str_repeat('•', max(0, mb_strlen($this->payout_account_number) - 4)).mb_substr($this->payout_account_number, -4);
+    }
+
     public function registerMediaCollections(): void
     {
         $this->addMediaCollection(self::LOGO_COLLECTION)
@@ -146,6 +196,23 @@ final class Business extends Model implements HasMedia
     }
 
     /**
+     * What the business edit forms (settings and admin) are filled with.
+     *
+     * @return array<string, mixed>
+     */
+    public function editableDetails(): array
+    {
+        return [
+            ...$this->only([
+                'id', 'name', 'slug', 'description', 'email', 'phone',
+                'address', 'city', 'region', 'country', 'latitude', 'longitude', 'mapbox_id', 'currency',
+            ]),
+            'type' => $this->type?->value,
+            'logo_url' => $this->logoUrl('thumb') ?: null,
+        ];
+    }
+
+    /**
      * @return array<string, string|class-string>
      */
     protected function casts(): array
@@ -153,6 +220,10 @@ final class Business extends Model implements HasMedia
         return [
             'type' => BusinessType::class,
             'status' => BusinessStatus::class,
+            'latitude' => 'float',
+            'longitude' => 'float',
+            'payout_method' => PayoutMethod::class,
+            'payout_account_number' => 'encrypted',
         ];
     }
 }

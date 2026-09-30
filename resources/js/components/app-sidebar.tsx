@@ -1,4 +1,4 @@
-import { Link } from "@inertiajs/react";
+import { Link } from '@inertiajs/react';
 import {
     BookOpen,
     Building2,
@@ -12,11 +12,14 @@ import {
     Shield,
     UserRoundCog,
     Users,
-} from "lucide-react";
-import AppLogo from "@/components/app-logo";
-import { NavFooter } from "@/components/nav-footer";
-import { NavMain } from "@/components/nav-main";
-import { NavUser } from "@/components/nav-user";
+    CreditCard,
+    TicketPercent,
+    Landmark,
+} from 'lucide-react';
+import AppLogo from '@/components/app-logo';
+import { NavFooter } from '@/components/nav-footer';
+import { NavMain } from '@/components/nav-main';
+import { NavUser } from '@/components/nav-user';
 import {
     Sidebar,
     SidebarContent,
@@ -25,96 +28,119 @@ import {
     SidebarMenu,
     SidebarMenuButton,
     SidebarMenuItem,
-} from "@/components/ui/sidebar";
-import { dashboard } from "@/routes";
-import { index as adminBusinessesIndex } from "@/routes/admin/businesses";
-import { index as categoriesIndex } from "@/routes/categories";
-import { index as customersIndex } from "@/routes/customers";
-import { index as inventoryIndex } from "@/routes/inventory";
-import { index as ordersIndex } from "@/routes/orders";
-import { index as productsIndex } from "@/routes/products";
-import { index as rolesIndex } from "@/routes/roles";
-import { index as teamMembersIndex } from "@/routes/team/members";
-import { index as usersIndex } from "@/routes/users";
-import type { NavItem } from "@/types";
+} from '@/components/ui/sidebar';
+import { dashboard } from '@/routes';
+import { index as adminBusinessesIndex } from '@/routes/admin/businesses';
+import { index as adminPaymentsIndex } from '@/routes/admin/payments';
+import { index as categoriesIndex } from '@/routes/categories';
+import { index as couponsIndex } from '@/routes/coupons';
+import { index as customersIndex } from '@/routes/customers';
+import { index as inventoryIndex } from '@/routes/inventory';
+import { index as ordersIndex } from '@/routes/orders';
+import { index as paymentsIndex } from '@/routes/payments';
+import { index as productsIndex } from '@/routes/products';
+import { index as rolesIndex } from '@/routes/roles';
+import { index as teamMembersIndex } from '@/routes/team/members';
+import { index as usersIndex } from '@/routes/users';
+import type { NavItem } from '@/types';
 
 const mainNavItems: NavItem[] = [
     {
-        title: "Dashboard",
+        title: 'Dashboard',
         href: dashboard(),
         icon: LayoutGrid,
     },
     {
-        title: "Orders",
+        title: 'Orders',
         href: ordersIndex(),
         icon: ClipboardList,
-        permission: "orders:view",
+        permission: 'orders:view',
         requiresBusiness: true,
     },
     {
-        title: "Customers",
+        title: 'Coupons',
+        href: couponsIndex(),
+        icon: TicketPercent,
+        permission: 'coupons:view',
+        requiresBusiness: true,
+    },
+    {
+        title: 'Payments',
+        href: paymentsIndex(),
+        icon: CreditCard,
+        permission: 'payments:view',
+        requiresBusiness: true,
+    },
+    {
+        title: 'Customers',
         href: customersIndex(),
         icon: Contact,
-        permission: "customers:view",
+        permission: 'customers:view',
         requiresBusiness: true,
     },
     {
-        title: "Team",
+        title: 'Team',
         href: teamMembersIndex(),
         icon: UserRoundCog,
-        permission: "members:view",
+        permission: 'members:view',
         requiresBusiness: true,
     },
     {
-        title: "Categories",
+        title: 'Categories',
         href: categoriesIndex(),
         icon: Tags,
-        permission: "categories:view",
+        permission: 'categories:view',
         requiresBusiness: true,
     },
     {
-        title: "Products",
+        title: 'Products',
         href: productsIndex(),
         icon: Package,
-        permission: "products:view",
+        permission: 'products:view',
         requiresBusiness: true,
     },
     {
-        title: "Inventory",
+        title: 'Inventory',
         href: inventoryIndex(),
         icon: History,
-        permission: "products:view",
+        permission: 'products:view',
         requiresBusiness: true,
     },
     {
-        title: "Roles",
+        title: 'Roles',
         href: rolesIndex(),
         icon: Shield,
-        permission: "roles:view",
+        permission: 'roles:view',
     },
     {
-        title: "Users",
+        title: 'Users',
         href: usersIndex(),
         icon: Users,
-        permission: "users:view",
+        permission: 'users:view',
     },
     {
-        title: "Businesses",
+        title: 'Businesses',
         href: adminBusinessesIndex(),
         icon: Building2,
+        superAdminOnly: true,
+    },
+    {
+        title: 'All payments',
+        href: adminPaymentsIndex(),
+        icon: Landmark,
         superAdminOnly: true,
     },
 ];
 
 const footerNavItems: NavItem[] = [
     {
-        title: "Repository",
-        href: "https://github.com/laravel/react-starter-kit",
+        title: 'Repository',
+        href: 'https://github.com/laravel/react-starter-kit',
         icon: FolderGit2,
     },
     {
-        title: "Documentation",
-        href: "https://laravel.com/docs/starter-kits#react",
+        title: 'Documentation',
+        href: 'https://laravel.com/docs/starter-kits#react',
         icon: BookOpen,
     },
 ];

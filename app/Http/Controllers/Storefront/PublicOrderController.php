@@ -18,7 +18,7 @@ final class PublicOrderController extends Controller
 {
     public function show(Order $order): Response
     {
-        $order->load(['business:id,name,currency', 'business.media', 'items', 'customer:id,name']);
+        $order->load(['business:id,name,currency,paystack_subaccount_code', 'business.media', 'items', 'customer:id,name', 'coupon:id,code']);
 
         return Inertia::render('public/order', [
             'order' => [
@@ -29,6 +29,9 @@ final class PublicOrderController extends Controller
                 'fulfillment_status' => $order->fulfillment_status->value,
                 'subtotal' => $order->subtotal,
                 'discount' => $order->discount,
+                'coupon_discount' => $order->coupon_discount,
+                'coupon_code' => $order->coupon?->code,
+                'accepts_coupons' => ! $order->status->isFinal() && ! $order->isPaid(),
                 'tax' => $order->tax,
                 'total' => $order->total,
                 'currency' => $order->business->currency ?? 'GHS',
@@ -36,8 +39,9 @@ final class PublicOrderController extends Controller
                 'expires_at' => $order->expires_at?->toIso8601String(),
                 'created_at' => $order->created_at?->toIso8601String(),
                 'customer_name' => $order->customer?->name,
-                'delivery' => $order->only(['delivery_address', 'delivery_city', 'delivery_region', 'delivery_landmark']),
+                'delivery' => $order->only(['delivery_address', 'delivery_city', 'delivery_region', 'delivery_country', 'delivery_latitude', 'delivery_longitude', 'delivery_mapbox_id', 'delivery_landmark']),
                 'accepts_delivery_changes' => $order->acceptsDeliveryChanges(),
+                'can_pay_online' => ! $order->status->isFinal() && ! $order->isPaid() && $order->business->acceptsOnlinePayments(),
                 'items' => $order->items->map(fn (OrderItem $item): array => $item->only([
                     'id', 'product_name', 'variation_name', 'quantity', 'unit_price', 'total',
                 ])),

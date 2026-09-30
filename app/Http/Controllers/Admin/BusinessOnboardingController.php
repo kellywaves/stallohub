@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Admin;
 
 use App\Actions\OnboardBusiness;
+use App\Actions\UpdateBusiness;
 use App\Enums\BusinessStatus;
 use App\Enums\BusinessType;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\OnboardBusinessRequest;
+use App\Http\Requests\UpdateBusinessRequest;
 use App\Models\Business;
 use App\Models\Role;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -55,6 +57,33 @@ final class BusinessOnboardingController extends Controller
         $business = $onboardBusiness->handle($request->businessDetails(), $request->owner(), $request->user());
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Business created. The owner has been invited.')]);
+
+        return to_route('admin.businesses.show', $business);
+    }
+
+    public function edit(Business $business): Response
+    {
+        $this->authorize('view', $business);
+        $this->authorize('update', $business);
+
+        return Inertia::render('admin/businesses/edit', [
+            'business' => $business->editableDetails(),
+            'businessTypes' => BusinessType::options(),
+        ]);
+    }
+
+    public function update(UpdateBusinessRequest $request, Business $business, UpdateBusiness $updateBusiness): RedirectResponse
+    {
+        $this->authorize('view', $business);
+
+        $updateBusiness->handle(
+            $business,
+            $request->businessAttributes(),
+            $request->file('logo'),
+            $request->boolean('remove_logo'),
+        );
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Business updated.')]);
 
         return to_route('admin.businesses.show', $business);
     }

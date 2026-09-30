@@ -38,6 +38,25 @@ test('phone numbers are stored in one international format', function (string $t
     expect(Customer::query()->sole()->phone)->toBe('+233241234567');
 })->with(['024 123 4567', '0241234567', '+233 24 123 4567', '233241234567', '00233241234567']);
 
+test('a typed address is rejected unless it comes from a Mapbox result', function (): void {
+    $this->actingAs($this->owner)
+        ->post(route('customers.store'), ['name' => 'Ama Mensah', 'phone' => '0241234567', 'address' => '12 Oxford St'])
+        ->assertSessionHasErrors(['mapbox_id']);
+
+    $this->actingAs($this->owner)
+        ->post(route('customers.store'), [
+            'name' => 'Ama Mensah',
+            'phone' => '0241234567',
+            'address' => '12 Oxford St',
+            'latitude' => 5.5557,
+            'longitude' => -0.1826,
+            'mapbox_id' => 'dXJuOm1ieGFkcjo0MmE5',
+        ])
+        ->assertSessionHasNoErrors();
+
+    expect(Customer::query()->sole()->latitude)->toBe(5.5557);
+});
+
 test('a phone number is unique within the business, in any format', function (): void {
     Customer::factory()->for($this->business)->create(['phone' => '+233241234567']);
 

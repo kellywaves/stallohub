@@ -1,76 +1,82 @@
-import { Head, router, useForm } from "@inertiajs/react";
-import { Plus, Search, UserRound, X } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
-import type { FormEvent, ReactNode } from "react";
-import Heading from "@/components/heading";
-import InputError from "@/components/input-error";
+import { Head, Link, router, useForm } from '@inertiajs/react';
+import { Plus, Search, UserRound, X } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import type { FormEvent, ReactNode } from 'react';
+import {
+    couponDiscountMinor,
+    meetsCouponMinimum,
+} from '@/components/coupons/coupon-discount';
+import type { CouponRules } from '@/components/coupons/coupon-discount';
+import OrderCouponInput from '@/components/coupons/order-coupon-input';
+import Heading from '@/components/heading';
+import InputError from '@/components/input-error';
+import OrderItemsEditor, {
+    emptyItemRow,
+    toMinor,
+    useItemsSubtotal,
+} from '@/components/orders/order-items-editor';
+import type { ItemRow } from '@/components/orders/order-items-editor';
 import type {
     CustomerSummary,
     OrderableProduct,
     PaymentMethodOption,
-} from "@/components/orders/types";
-import { Button } from "@/components/ui/button";
+} from '@/components/orders/types';
+import { Button } from '@/components/ui/button';
 import {
     Card,
     CardContent,
     CardDescription,
     CardHeader,
     CardTitle,
-} from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+} from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import {
     NativeSelect,
     NativeSelectOption,
-} from "@/components/ui/native-select";
-import { Spinner } from "@/components/ui/spinner";
-import { Switch } from "@/components/ui/switch";
-import { Textarea } from "@/components/ui/textarea";
-import { useMoney } from "@/lib/money";
-import { cn } from "@/lib/utils";
+} from '@/components/ui/native-select';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { Spinner } from '@/components/ui/spinner';
+import { Textarea } from '@/components/ui/textarea';
+import { useMoney } from '@/lib/money';
+import { cn } from '@/lib/utils';
 import {
     create as ordersCreate,
     index as ordersIndex,
     store as ordersStore,
-} from "@/routes/orders";
-
-type ItemRow = {
-    product_id: string;
-    product_variation_id: string;
-    quantity: string;
-};
+} from '@/routes/orders';
+import { edit as editPayouts } from '@/routes/payouts';
 
 type OrderForm = {
     customer_id: string;
     customer: { name: string; phone: string; email: string };
     items: ItemRow[];
-    delivery_address: string;
-    delivery_city: string;
-    delivery_region: string;
-    delivery_landmark: string;
     notes: string;
     discount: string;
+    coupon_code: string;
     tax: string;
     payment_method: string;
     already_paid: boolean;
 };
 
+/**
+ * How the money reaches the business. Maps onto payment_method + already_paid:
+ * online → "online" and unpaid; paid → a channel and paid now; direct → a channel, paid later.
+ */
+type Collection = 'online' | 'paid' | 'direct';
+
 interface Props {
     products: OrderableProduct[];
     paymentMethods: PaymentMethodOption[];
+    onlinePayments: { available: boolean; can_set_up: boolean };
     selectedCustomer: CustomerSummary | null;
     customerResults?: CustomerSummary[];
 }
 
-/**
- * Money is summed in pesewas so the preview matches the server's total exactly.
- */
-const toMinor = (amount: string): number =>
-    Math.round((Number(amount) || 0) * 100);
-
 export default function CreateOrder({
     products,
     paymentMethods,
+    onlinePayments,
     selectedCustomer,
     customerResults = [],
 }: Props) {
@@ -79,20 +85,38 @@ export default function CreateOrder({
         selectedCustomer,
     );
     const [isNewCustomer, setIsNewCustomer] = useState(false);
-    const [search, setSearch] = useState("");
+    const [search, setSearch] = useState('');
+    const [collection, setCollection] = useState<Collection>(
+        onlinePayments.available ? 'online' : 'direct',
+    );
+    const [channel, setChannel] = useState(
+        paymentMethods.find((method) => method.value === 'mobile_money')
+            ?.value ??
+            paymentMethods[0]?.value ??
+            '',
+    );
+
+    const chooseCollection = (next: Collection, nextChannel = channel) => {
+        setCollection(next);
+        setChannel(nextChannel);
+        form.setData((data) => ({
+            ...data,
+            payment_method: next === 'online' ? 'online' : nextChannel,
+            already_paid: next === 'paid',
+        }));
+    };
 
     const form = useForm<OrderForm>({
-        customer_id: selectedCustomer?.id ?? "",
-        customer: { name: "", phone: "", email: "" },
-        items: [{ product_id: "", product_variation_id: "", quantity: "1" }],
-        delivery_address: selectedCustomer?.address ?? "",
-        delivery_city: selectedCustomer?.city ?? "",
-        delivery_region: selectedCustomer?.region ?? "",
-        delivery_landmark: selectedCustomer?.landmark ?? "",
-        notes: "",
-        discount: "",
-        tax: "",
-        payment_method: paymentMethods[0]?.value ?? "",
+        customer_id: selectedCustomer?.id ?? '',
+        customer: { name: '', phone: '', email: '' },
+        items: [emptyItemRow()],
+        notes: '',
+        discount: '',
+        coupon_code: '',
+        tax: '',
+        payment_method: onlinePayments.available
+            ? 'online'
+            : (paymentMethods[0]?.value ?? ''),
         already_paid: false,
     });
 
@@ -103,7 +127,7 @@ export default function CreateOrder({
 
         const timer = setTimeout(() => {
             router.reload({
-                only: ["customerResults"],
+                only: ['customerResults'],
                 data: { customer_search: search },
                 preserveUrl: true,
             });
@@ -112,75 +136,27 @@ export default function CreateOrder({
         return () => clearTimeout(timer);
     }, [search, customer, isNewCustomer]);
 
-    const variationsById = useMemo(() => {
-        const map = new Map<
-            string,
-            {
-                product: OrderableProduct;
-                variation: OrderableProduct["variations"][number];
-            }
-        >();
-        products.forEach((product) =>
-            product.variations.forEach((variation) =>
-                map.set(variation.id, { product, variation }),
-            ),
-        );
+    const [coupon, setCoupon] = useState<CouponRules | null>(null);
 
-        return map;
-    }, [products]);
-
-    const subtotal = form.data.items.reduce((sum, item) => {
-        const line = variationsById.get(item.product_variation_id);
-
-        return (
-            sum +
-            (line
-                ? toMinor(line.variation.price) * (Number(item.quantity) || 0)
-                : 0)
-        );
-    }, 0);
+    const subtotal = useItemsSubtotal(products, form.data.items);
+    const manualDiscount = toMinor(form.data.discount);
+    const couponApplies =
+        coupon !== null && meetsCouponMinimum(coupon, subtotal);
+    const couponDiscount = couponApplies
+        ? couponDiscountMinor(coupon, subtotal, manualDiscount)
+        : 0;
     const total =
-        subtotal + toMinor(form.data.tax) - toMinor(form.data.discount);
+        subtotal + toMinor(form.data.tax) - manualDiscount - couponDiscount;
 
     const chooseCustomer = (chosen: CustomerSummary) => {
         setCustomer(chosen);
-        form.setData({
-            ...form.data,
-            customer_id: chosen.id,
-            delivery_address: chosen.address ?? "",
-            delivery_city: chosen.city ?? "",
-            delivery_region: chosen.region ?? "",
-            delivery_landmark: chosen.landmark ?? "",
-        });
+        form.setData('customer_id', chosen.id);
     };
 
     const clearCustomer = () => {
         setCustomer(null);
         setIsNewCustomer(false);
-        form.setData("customer_id", "");
-    };
-
-    const setItem = (index: number, changes: Partial<ItemRow>) => {
-        form.setData(
-            "items",
-            form.data.items.map((item, current) =>
-                current === index ? { ...item, ...changes } : item,
-            ),
-        );
-    };
-
-    const chooseProduct = (index: number, productId: string) => {
-        const product = products.find(
-            (candidate) => candidate.id === productId,
-        );
-
-        setItem(index, {
-            product_id: productId,
-            product_variation_id:
-                product && !product.has_variations
-                    ? product.variations[0].id
-                    : "",
-        });
+        form.setData('customer_id', '');
     };
 
     const submit = (event: FormEvent) => {
@@ -188,8 +164,9 @@ export default function CreateOrder({
 
         form.transform((data) => ({
             ...data,
-            customer_id: isNewCustomer ? "" : data.customer_id,
+            customer_id: isNewCustomer ? '' : data.customer_id,
             customer: isNewCustomer ? data.customer : undefined,
+            coupon_code: coupon?.code ?? '',
             items: data.items.map(({ product_variation_id, quantity }) => ({
                 product_variation_id,
                 quantity,
@@ -216,7 +193,9 @@ export default function CreateOrder({
                     />
                     <Button type="submit" disabled={form.processing}>
                         {form.processing && <Spinner />}
-                        Create order
+                        {collection === 'online'
+                            ? 'Create order & get payment link'
+                            : 'Create order'}
                     </Button>
                 </div>
 
@@ -259,13 +238,13 @@ export default function CreateOrder({
                                         <Field
                                             label="Name"
                                             htmlFor="customer_name"
-                                            error={error("customer.name")}
+                                            error={error('customer.name')}
                                         >
                                             <Input
                                                 id="customer_name"
                                                 value={form.data.customer.name}
                                                 onChange={(event) =>
-                                                    form.setData("customer", {
+                                                    form.setData('customer', {
                                                         ...form.data.customer,
                                                         name: event.target
                                                             .value,
@@ -277,7 +256,7 @@ export default function CreateOrder({
                                         <Field
                                             label="Phone"
                                             htmlFor="customer_phone"
-                                            error={error("customer.phone")}
+                                            error={error('customer.phone')}
                                         >
                                             <Input
                                                 id="customer_phone"
@@ -285,7 +264,7 @@ export default function CreateOrder({
                                                 placeholder="024 123 4567"
                                                 value={form.data.customer.phone}
                                                 onChange={(event) =>
-                                                    form.setData("customer", {
+                                                    form.setData('customer', {
                                                         ...form.data.customer,
                                                         phone: event.target
                                                             .value,
@@ -297,7 +276,7 @@ export default function CreateOrder({
                                         <Field
                                             label="Email"
                                             htmlFor="customer_email"
-                                            error={error("customer.email")}
+                                            error={error('customer.email')}
                                             optional
                                         >
                                             <Input
@@ -305,7 +284,7 @@ export default function CreateOrder({
                                                 type="email"
                                                 value={form.data.customer.email}
                                                 onChange={(event) =>
-                                                    form.setData("customer", {
+                                                    form.setData('customer', {
                                                         ...form.data.customer,
                                                         email: event.target
                                                             .value,
@@ -374,11 +353,11 @@ export default function CreateOrder({
                                             className="justify-self-start"
                                             onClick={() => {
                                                 setIsNewCustomer(true);
-                                                form.setData("customer", {
+                                                form.setData('customer', {
                                                     ...form.data.customer,
                                                     phone: /\d{3,}/.test(search)
                                                         ? search
-                                                        : "",
+                                                        : '',
                                                 });
                                             }}
                                         >
@@ -387,8 +366,8 @@ export default function CreateOrder({
                                         </Button>
                                         <InputError
                                             message={
-                                                error("customer_id") ??
-                                                error("customer")
+                                                error('customer_id') ??
+                                                error('customer')
                                             }
                                         />
                                     </>
@@ -404,255 +383,34 @@ export default function CreateOrder({
                                     created.
                                 </CardDescription>
                             </CardHeader>
-                            <CardContent className="grid gap-3">
-                                {products.length === 0 && (
-                                    <p className="text-sm text-muted-foreground">
-                                        Add active products before taking
-                                        orders.
-                                    </p>
-                                )}
-                                {form.data.items.map((item, index) => {
-                                    const product = products.find(
-                                        (candidate) =>
-                                            candidate.id === item.product_id,
-                                    );
-                                    const line = variationsById.get(
-                                        item.product_variation_id,
-                                    );
-                                    const lineTotal = line
-                                        ? toMinor(line.variation.price) *
-                                          (Number(item.quantity) || 0)
-                                        : 0;
-                                    const lowStock =
-                                        line &&
-                                        product?.track_stock &&
-                                        Number(item.quantity) >
-                                            line.variation.stock_quantity;
-
-                                    return (
-                                        <div
-                                            key={index}
-                                            className="grid gap-3 rounded-lg border p-3 sm:grid-cols-12"
-                                        >
-                                            <Field
-                                                label="Product"
-                                                htmlFor={`item-${index}-product`}
-                                                error={error(
-                                                    `items.${index}.product_variation_id`,
-                                                )}
-                                                className="sm:col-span-5"
-                                            >
-                                                <NativeSelect
-                                                    id={`item-${index}-product`}
-                                                    className="w-full"
-                                                    value={item.product_id}
-                                                    onChange={(event) =>
-                                                        chooseProduct(
-                                                            index,
-                                                            event.target.value,
-                                                        )
-                                                    }
-                                                >
-                                                    <NativeSelectOption value="">
-                                                        Choose a product
-                                                    </NativeSelectOption>
-                                                    {products.map(
-                                                        (candidate) => (
-                                                            <NativeSelectOption
-                                                                key={
-                                                                    candidate.id
-                                                                }
-                                                                value={
-                                                                    candidate.id
-                                                                }
-                                                            >
-                                                                {candidate.name}
-                                                            </NativeSelectOption>
-                                                        ),
-                                                    )}
-                                                </NativeSelect>
-                                            </Field>
-                                            {product?.has_variations ? (
-                                                <Field
-                                                    label="Option"
-                                                    htmlFor={`item-${index}-option`}
-                                                    className="sm:col-span-3"
-                                                >
-                                                    <NativeSelect
-                                                        id={`item-${index}-option`}
-                                                        className="w-full"
-                                                        value={
-                                                            item.product_variation_id
-                                                        }
-                                                        onChange={(event) =>
-                                                            setItem(index, {
-                                                                product_variation_id:
-                                                                    event.target
-                                                                        .value,
-                                                            })
-                                                        }
-                                                    >
-                                                        <NativeSelectOption value="">
-                                                            Choose
-                                                        </NativeSelectOption>
-                                                        {product.variations.map(
-                                                            (variation) => (
-                                                                <NativeSelectOption
-                                                                    key={
-                                                                        variation.id
-                                                                    }
-                                                                    value={
-                                                                        variation.id
-                                                                    }
-                                                                >
-                                                                    {
-                                                                        variation.name
-                                                                    }
-                                                                </NativeSelectOption>
-                                                            ),
-                                                        )}
-                                                    </NativeSelect>
-                                                </Field>
-                                            ) : (
-                                                <div className="hidden sm:col-span-3 sm:block" />
-                                            )}
-                                            <Field
-                                                label="Qty"
-                                                htmlFor={`item-${index}-quantity`}
-                                                error={error(
-                                                    `items.${index}.quantity`,
-                                                )}
-                                                className="sm:col-span-2"
-                                            >
-                                                <Input
-                                                    id={`item-${index}-quantity`}
-                                                    type="number"
-                                                    min={1}
-                                                    value={item.quantity}
-                                                    onChange={(event) =>
-                                                        setItem(index, {
-                                                            quantity:
-                                                                event.target
-                                                                    .value,
-                                                        })
-                                                    }
-                                                />
-                                            </Field>
-                                            <div className="flex items-end justify-between gap-2 sm:col-span-2">
-                                                <span className="pb-2 text-sm font-medium">
-                                                    {money(lineTotal / 100)}
-                                                </span>
-                                                <Button
-                                                    type="button"
-                                                    variant="ghost"
-                                                    size="icon"
-                                                    title="Remove item"
-                                                    disabled={
-                                                        form.data.items
-                                                            .length === 1
-                                                    }
-                                                    onClick={() =>
-                                                        form.setData(
-                                                            "items",
-                                                            form.data.items.filter(
-                                                                (_, current) =>
-                                                                    current !==
-                                                                    index,
-                                                            ),
-                                                        )
-                                                    }
-                                                >
-                                                    <X className="size-4" />
-                                                </Button>
-                                            </div>
-                                            {line && product?.track_stock && (
-                                                <p
-                                                    className={cn(
-                                                        "text-xs sm:col-span-12",
-                                                        lowStock
-                                                            ? "text-destructive"
-                                                            : "text-muted-foreground",
-                                                    )}
-                                                >
-                                                    {
-                                                        line.variation
-                                                            .stock_quantity
-                                                    }{" "}
-                                                    available at{" "}
-                                                    {money(
-                                                        line.variation.price,
-                                                    )}{" "}
-                                                    each
-                                                </p>
-                                            )}
-                                        </div>
-                                    );
-                                })}
-                                <InputError message={error("items")} />
-                                <Button
-                                    type="button"
-                                    variant="outline"
-                                    className="justify-self-start"
-                                    onClick={() =>
-                                        form.setData("items", [
-                                            ...form.data.items,
-                                            {
-                                                product_id: "",
-                                                product_variation_id: "",
-                                                quantity: "1",
-                                            },
-                                        ])
+                            <CardContent>
+                                <OrderItemsEditor
+                                    products={products}
+                                    items={form.data.items}
+                                    onChange={(items) =>
+                                        form.setData('items', items)
                                     }
-                                >
-                                    <Plus className="mr-2 size-4" />
-                                    Add item
-                                </Button>
+                                    errors={form.errors}
+                                />
                             </CardContent>
                         </Card>
 
                         <Card>
                             <CardHeader>
-                                <CardTitle>Delivery</CardTitle>
+                                <CardTitle>Notes</CardTitle>
                                 <CardDescription>
-                                    Where the rider should take the order. The
-                                    customer pays the rider for delivery
-                                    directly; it is not part of this order.
+                                    The customer confirms their delivery
+                                    location from the order link you send them.
+                                    Repeat customers start with their last
+                                    address.
                                 </CardDescription>
                             </CardHeader>
-                            <CardContent className="grid gap-4 sm:grid-cols-2">
-                                {(
-                                    [
-                                        ["delivery_address", "Address"],
-                                        ["delivery_city", "City"],
-                                        ["delivery_region", "Region"],
-                                        ["delivery_landmark", "Landmark"],
-                                    ] as const
-                                ).map(([key, label]) => (
-                                    <Field
-                                        key={key}
-                                        label={label}
-                                        htmlFor={key}
-                                        error={error(key)}
-                                        optional
-                                    >
-                                        <Input
-                                            id={key}
-                                            value={form.data[key]}
-                                            onChange={(event) =>
-                                                form.setData(
-                                                    key,
-                                                    event.target.value,
-                                                )
-                                            }
-                                        />
-                                    </Field>
-                                ))}
+                            <CardContent>
                                 <Field
-                                    label="Notes"
+                                    label="Internal notes"
                                     htmlFor="notes"
-                                    error={error("notes")}
+                                    error={error('notes')}
                                     optional
-                                    className="sm:col-span-2"
                                 >
                                     <Textarea
                                         id="notes"
@@ -660,7 +418,7 @@ export default function CreateOrder({
                                         value={form.data.notes}
                                         onChange={(event) =>
                                             form.setData(
-                                                "notes",
+                                                'notes',
                                                 event.target.value,
                                             )
                                         }
@@ -676,52 +434,97 @@ export default function CreateOrder({
                                 <CardTitle>Payment</CardTitle>
                             </CardHeader>
                             <CardContent className="grid gap-4">
-                                <Field
-                                    label="Method"
-                                    htmlFor="payment_method"
-                                    error={error("payment_method")}
+                                <RadioGroup
+                                    value={collection}
+                                    onValueChange={(value) =>
+                                        chooseCollection(value as Collection)
+                                    }
+                                    aria-label="How the customer pays"
                                 >
-                                    <NativeSelect
-                                        id="payment_method"
-                                        className="w-full"
-                                        value={form.data.payment_method}
-                                        onChange={(event) =>
-                                            form.setData(
-                                                "payment_method",
-                                                event.target.value,
-                                            )
-                                        }
-                                    >
-                                        {paymentMethods.map((method) => (
-                                            <NativeSelectOption
-                                                key={method.value}
-                                                value={method.value}
-                                            >
-                                                {method.label}
-                                            </NativeSelectOption>
-                                        ))}
-                                    </NativeSelect>
-                                </Field>
-                                <p className="text-xs text-muted-foreground">
-                                    The order is prepared once it is paid. If it
-                                    is not paid within 24 hours, it is cancelled
-                                    automatically and its stock released.
-                                </p>
-                                <div className="flex items-center gap-2">
-                                    <Switch
-                                        id="already_paid"
-                                        checked={form.data.already_paid}
-                                        onCheckedChange={(checked) =>
-                                            form.setData(
-                                                "already_paid",
-                                                checked,
-                                            )
-                                        }
+                                    {onlinePayments.available ? (
+                                        <CollectionOption
+                                            value="online"
+                                            title="Customer pays online"
+                                            description="Send them the order link. They pay by mobile money, card or bank with Paystack, and the order is marked paid automatically."
+                                        />
+                                    ) : (
+                                        <CollectionOption
+                                            value="direct"
+                                            title="Customer will pay the shop"
+                                            description="Mark the order paid from its page once the money arrives."
+                                        />
+                                    )}
+                                    <CollectionOption
+                                        value="paid"
+                                        title="Already paid"
+                                        description="You received the money directly. The order is confirmed now."
                                     />
-                                    <Label htmlFor="already_paid">
-                                        Customer has already paid
-                                    </Label>
-                                </div>
+                                </RadioGroup>
+
+                                {collection !== 'online' && (
+                                    <Field
+                                        label={
+                                            collection === 'paid'
+                                                ? 'Paid by'
+                                                : 'Will pay by'
+                                        }
+                                        htmlFor="payment_method"
+                                        error={error('payment_method')}
+                                    >
+                                        <NativeSelect
+                                            id="payment_method"
+                                            className="w-full"
+                                            value={channel}
+                                            onChange={(event) =>
+                                                chooseCollection(
+                                                    collection,
+                                                    event.target.value,
+                                                )
+                                            }
+                                        >
+                                            {paymentMethods.map((method) => (
+                                                <NativeSelectOption
+                                                    key={method.value}
+                                                    value={method.value}
+                                                >
+                                                    {method.label}
+                                                </NativeSelectOption>
+                                            ))}
+                                        </NativeSelect>
+                                    </Field>
+                                )}
+
+                                {collection === 'online' && (
+                                    <InputError
+                                        message={error('payment_method')}
+                                    />
+                                )}
+
+                                {!onlinePayments.available && (
+                                    <p className="rounded-md border border-dashed p-3 text-xs text-muted-foreground">
+                                        Online payments are off because no
+                                        payout account is set up.{' '}
+                                        {onlinePayments.can_set_up ? (
+                                            <Link
+                                                href={editPayouts()}
+                                                className="font-medium text-foreground underline underline-offset-4"
+                                            >
+                                                Set up payouts
+                                            </Link>
+                                        ) : (
+                                            'Ask the business owner to set up payouts.'
+                                        )}
+                                    </p>
+                                )}
+
+                                {collection !== 'paid' && (
+                                    <p className="text-xs text-muted-foreground">
+                                        The order is prepared once it is paid.
+                                        If it is not paid within 24 hours, it is
+                                        cancelled automatically and its stock
+                                        released.
+                                    </p>
+                                )}
                             </CardContent>
                         </Card>
 
@@ -735,8 +538,8 @@ export default function CreateOrder({
                                 </Row>
                                 {(
                                     [
-                                        ["discount", "Discount"],
-                                        ["tax", "Tax"],
+                                        ['discount', 'Discount'],
+                                        ['tax', 'Tax'],
                                     ] as const
                                 ).map(([key, label]) => (
                                     <div key={key} className="grid gap-1">
@@ -766,6 +569,25 @@ export default function CreateOrder({
                                         <InputError message={error(key)} />
                                     </div>
                                 ))}
+                                <OrderCouponInput
+                                    applied={coupon}
+                                    onChange={setCoupon}
+                                    customer={{
+                                        id: isNewCustomer
+                                            ? null
+                                            : (customer?.id ?? null),
+                                        phone: isNewCustomer
+                                            ? form.data.customer.phone
+                                            : null,
+                                    }}
+                                    discount={money(couponDiscount / 100)}
+                                    warning={
+                                        coupon && !couponApplies
+                                            ? `Needs an order of at least ${money(coupon.minimum_order_amount)}. Add items or remove the coupon.`
+                                            : null
+                                    }
+                                    error={error('coupon_code')}
+                                />
                                 <div className="flex justify-between border-t pt-3 text-base font-semibold">
                                     <span>Total</span>
                                     <span>{money(total / 100)}</span>
@@ -776,6 +598,35 @@ export default function CreateOrder({
                 </div>
             </form>
         </>
+    );
+}
+
+function CollectionOption({
+    value,
+    title,
+    description,
+}: {
+    value: Collection;
+    title: string;
+    description: string;
+}) {
+    return (
+        <Label
+            htmlFor={`collection-${value}`}
+            className="flex cursor-pointer items-start gap-3 rounded-lg border p-3 font-normal has-data-checked:border-foreground has-data-checked:bg-muted/40"
+        >
+            <RadioGroupItem
+                id={`collection-${value}`}
+                value={value}
+                className="mt-0.5"
+            />
+            <span className="grid gap-1">
+                <span className="font-medium">{title}</span>
+                <span className="text-xs text-muted-foreground">
+                    {description}
+                </span>
+            </span>
+        </Label>
     );
 }
 
@@ -804,12 +655,12 @@ function Field({
     children: ReactNode;
 }) {
     return (
-        <div className={cn("grid content-start gap-2", className)}>
+        <div className={cn('grid content-start gap-2', className)}>
             <Label htmlFor={htmlFor}>
                 {label}
                 {optional && (
                     <span className="font-normal text-muted-foreground">
-                        {" "}
+                        {' '}
                         (optional)
                     </span>
                 )}
@@ -822,7 +673,7 @@ function Field({
 
 CreateOrder.layout = {
     breadcrumbs: [
-        { title: "Orders", href: ordersIndex() },
-        { title: "New", href: ordersCreate() },
+        { title: 'Orders', href: ordersIndex() },
+        { title: 'New', href: ordersCreate() },
     ],
 };

@@ -60,7 +60,9 @@ final class Role extends SpatieRole
 
         return [
             self::BUSINESS_OWNER => $all->flatten()->values()->all(),
+            // Where the money goes is the owner's decision alone, so admins do not get business:payouts.
             self::BUSINESS_ADMIN => $all->except('members')->flatten()
+                ->reject(fn (string $permission): bool => $permission === 'business:payouts')
                 ->merge(['members:view', 'members:invite'])
                 ->values()
                 ->all(),

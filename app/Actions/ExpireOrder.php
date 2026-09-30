@@ -6,6 +6,7 @@ namespace App\Actions;
 
 use App\Enums\FulfillmentStatus;
 use App\Enums\OrderStatus;
+use App\Enums\PaymentAttemptStatus;
 use App\Models\Order;
 use Illuminate\Support\Facades\DB;
 
@@ -14,6 +15,7 @@ final readonly class ExpireOrder
     public function __construct(
         private LockOrder $lockOrder,
         private ReleaseOrderReservation $releaseReservation,
+        private ReleaseOrderCoupon $releaseCoupon,
     ) {
         //
     }
@@ -30,13 +32,18 @@ final readonly class ExpireOrder
             $isDue = $order->status === OrderStatus::Pending
                 && ! $order->isPaid()
                 && $order->fulfillment_status === FulfillmentStatus::Unfulfilled
-                && $order->expires_at?->isPast();
+                && $order->expires_at?->isPast()
+                && ! $order->payments()
+                    ->where('status', PaymentAttemptStatus::Pending)
+                    ->where('created_at', '>', now()->subMinutes(Order::PAYMENT_GRACE_MINUTES))
+                    ->exists();
 
             if (! $isDue) {
                 return false;
             }
 
             $this->releaseReservation->handle($order, __('Order expired'));
+            $this->releaseCoupon->handle($order);
 
             $order->update(['status' => OrderStatus::Expired]);
 

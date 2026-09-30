@@ -1,12 +1,20 @@
-import { Form, Head } from "@inertiajs/react";
-import { CheckCircle2, Clock, MapPin, ShoppingBag } from "lucide-react";
-import InputError from "@/components/input-error";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Spinner } from "@/components/ui/spinner";
-import { formatMoney } from "@/lib/money";
-import { update as updateDelivery } from "@/routes/public-orders/delivery";
+import { Form, Head } from '@inertiajs/react';
+import { CheckCircle2, Clock, MapPin, ShoppingBag } from 'lucide-react';
+import { useState } from 'react';
+import AddressPicker, { addressFromRecord } from '@/components/address-picker';
+import CouponField from '@/components/coupons/coupon-field';
+import InputError from '@/components/input-error';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Spinner } from '@/components/ui/spinner';
+import { formatMoney } from '@/lib/money';
+import {
+    destroy as destroyCoupon,
+    store as storeCoupon,
+} from '@/routes/public-orders/coupon';
+import { update as updateDelivery } from '@/routes/public-orders/delivery';
+import { store as startPayment } from '@/routes/public-orders/payments';
 
 type PublicOrder = {
     token: string;
@@ -16,6 +24,9 @@ type PublicOrder = {
     fulfillment_status: string;
     subtotal: string;
     discount: string;
+    coupon_discount: string;
+    coupon_code: string | null;
+    accepts_coupons: boolean;
     tax: string;
     total: string;
     currency: string;
@@ -27,9 +38,14 @@ type PublicOrder = {
         delivery_address: string | null;
         delivery_city: string | null;
         delivery_region: string | null;
+        delivery_country: string | null;
+        delivery_latitude: number | string | null;
+        delivery_longitude: number | string | null;
+        delivery_mapbox_id: string | null;
         delivery_landmark: string | null;
     };
     accepts_delivery_changes: boolean;
+    can_pay_online: boolean;
     items: Array<{
         id: string;
         product_name: string;
@@ -46,19 +62,22 @@ interface Props {
 }
 
 const progressLabels: Record<string, string> = {
-    unfulfilled: "Order received",
-    preparing: "Being prepared",
-    ready: "Ready",
-    assigned: "Rider assigned",
-    picked_up: "With the rider",
-    out_for_delivery: "On the way",
-    delivered: "Delivered",
+    unfulfilled: 'Order received',
+    preparing: 'Being prepared',
+    ready: 'Ready',
+    assigned: 'Rider assigned',
+    picked_up: 'With the rider',
+    out_for_delivery: 'On the way',
+    delivered: 'Delivered',
 };
 
 export default function PublicOrderPage({ order, business }: Props) {
     const money = (amount: string) => formatMoney(amount, order.currency);
-    const isPaid = order.payment_status === "paid";
-    const isClosed = ["cancelled", "expired"].includes(order.status);
+    const [location, setLocation] = useState(() =>
+        addressFromRecord(order.delivery, 'delivery_'),
+    );
+    const isPaid = order.payment_status === 'paid';
+    const isClosed = ['cancelled', 'expired'].includes(order.status);
 
     return (
         <>
@@ -107,7 +126,7 @@ export default function PublicOrderPage({ order, business }: Props) {
                                         <p className="text-muted-foreground">
                                             {item.variation_name &&
                                                 `${item.variation_name} · `}
-                                            {item.quantity} ×{" "}
+                                            {item.quantity} ×{' '}
                                             {money(item.unit_price)}
                                         </p>
                                     </div>
@@ -124,6 +143,12 @@ export default function PublicOrderPage({ order, business }: Props) {
                                     <span>−{money(order.discount)}</span>
                                 </div>
                             )}
+                            {order.coupon_code && (
+                                <div className="flex justify-between text-muted-foreground">
+                                    <span>Coupon {order.coupon_code}</span>
+                                    <span>−{money(order.coupon_discount)}</span>
+                                </div>
+                            )}
                             {Number(order.tax) > 0 && (
                                 <div className="flex justify-between text-muted-foreground">
                                     <span>Tax</span>
@@ -138,6 +163,21 @@ export default function PublicOrderPage({ order, business }: Props) {
                                 Delivery is paid to the rider when your order
                                 arrives.
                             </p>
+                            {(order.coupon_code || order.accepts_coupons) && (
+                                <div className="mt-2">
+                                    <CouponField
+                                        appliedCode={order.coupon_code}
+                                        discount={money(order.coupon_discount)}
+                                        applyAction={storeCoupon.form(
+                                            order.token,
+                                        )}
+                                        removeAction={destroyCoupon.form(
+                                            order.token,
+                                        )}
+                                        canChange={order.accepts_coupons}
+                                    />
+                                </div>
+                            )}
                         </div>
                     </section>
 
@@ -159,36 +199,13 @@ export default function PublicOrderPage({ order, business }: Props) {
                                             Check where the rider should bring
                                             your order.
                                         </p>
-                                        <DeliveryField
-                                            name="delivery_address"
-                                            label="Address"
-                                            placeholder="House number and street"
-                                            defaultValue={
-                                                order.delivery.delivery_address
-                                            }
-                                            error={errors.delivery_address}
-                                            required
+                                        <AddressPicker
+                                            value={location}
+                                            onChange={setLocation}
+                                            errors={errors}
+                                            prefix="delivery_"
+                                            withHiddenInputs
                                         />
-                                        <div className="grid grid-cols-2 gap-3">
-                                            <DeliveryField
-                                                name="delivery_city"
-                                                label="City / area"
-                                                placeholder="Accra"
-                                                defaultValue={
-                                                    order.delivery.delivery_city
-                                                }
-                                                error={errors.delivery_city}
-                                            />
-                                            <DeliveryField
-                                                name="delivery_region"
-                                                label="Region"
-                                                defaultValue={
-                                                    order.delivery
-                                                        .delivery_region
-                                                }
-                                                error={errors.delivery_region}
-                                            />
-                                        </div>
                                         <DeliveryField
                                             name="delivery_landmark"
                                             label="Landmark"
@@ -211,14 +228,14 @@ export default function PublicOrderPage({ order, business }: Props) {
                             </Form>
                         ) : (
                             <div className="mt-2 grid gap-0.5 text-sm">
-                                <p>{order.delivery.delivery_address || "—"}</p>
+                                <p>{order.delivery.delivery_address || '—'}</p>
                                 <p className="text-muted-foreground">
                                     {[
                                         order.delivery.delivery_city,
                                         order.delivery.delivery_region,
                                     ]
                                         .filter(Boolean)
-                                        .join(", ")}
+                                        .join(', ')}
                                 </p>
                                 {order.delivery.delivery_landmark && (
                                     <p className="text-muted-foreground">
@@ -231,13 +248,35 @@ export default function PublicOrderPage({ order, business }: Props) {
 
                     {!isPaid && !isClosed && (
                         <section className="rounded-xl border bg-background p-4">
-                            <Button className="w-full" size="lg" disabled>
-                                Pay {money(order.total)} with MoMo
-                            </Button>
-                            <p className="mt-2 text-center text-xs text-muted-foreground">
-                                Online payment is coming soon. For now, pay{" "}
-                                {business.name} as agreed in your chat.
-                            </p>
+                            {order.can_pay_online ? (
+                                <Form {...startPayment.form(order.token)}>
+                                    {({ processing }) => (
+                                        <>
+                                            <Button
+                                                type="submit"
+                                                className="w-full"
+                                                size="lg"
+                                                disabled={processing}
+                                            >
+                                                {processing && <Spinner />}
+                                                Pay {money(order.total)} with
+                                                MoMo or card
+                                            </Button>
+                                            <p className="mt-2 text-center text-xs text-muted-foreground">
+                                                Secure payment by Paystack.
+                                                Approve the prompt on your phone
+                                                to finish.
+                                            </p>
+                                        </>
+                                    )}
+                                </Form>
+                            ) : (
+                                <p className="text-center text-sm text-muted-foreground">
+                                    Pay {business.name} as agreed in your chat.
+                                    This page updates once they confirm your
+                                    payment.
+                                </p>
+                            )}
                         </section>
                     )}
                 </div>
@@ -258,10 +297,10 @@ function StatusPanel({
     if (isClosed) {
         return (
             <div className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm">
-                This order was{" "}
-                {order.status === "expired"
-                    ? "not paid in time and has expired"
-                    : "cancelled"}
+                This order was{' '}
+                {order.status === 'expired'
+                    ? 'not paid in time and has expired'
+                    : 'cancelled'}
                 . Message the shop if you still want these items.
             </div>
         );
@@ -275,7 +314,7 @@ function StatusPanel({
                     <p className="font-medium">Waiting for payment</p>
                     {order.expires_at && (
                         <p className="text-muted-foreground">
-                            Your items are held until{" "}
+                            Your items are held until{' '}
                             {new Date(order.expires_at).toLocaleString()}.
                         </p>
                     )}
@@ -289,9 +328,9 @@ function StatusPanel({
             <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-emerald-600" />
             <div>
                 <p className="font-medium">
-                    {order.status === "completed"
-                        ? "Delivered — thank you!"
-                        : "Payment received"}
+                    {order.status === 'completed'
+                        ? 'Delivered — thank you!'
+                        : 'Payment received'}
                 </p>
                 <p className="text-muted-foreground">
                     {progressLabels[order.fulfillment_status] ??
@@ -323,7 +362,7 @@ function DeliveryField({
             <Input
                 id={name}
                 name={name}
-                defaultValue={defaultValue ?? ""}
+                defaultValue={defaultValue ?? ''}
                 placeholder={placeholder}
                 required={required}
             />

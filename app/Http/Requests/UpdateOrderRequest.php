@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests;
 
+use App\Concerns\LocationValidationRules;
 use App\Models\Order;
 use Illuminate\Auth\Access\Response;
 use Illuminate\Contracts\Validation\ValidationRule;
@@ -15,6 +16,8 @@ use Illuminate\Support\Facades\Gate;
  */
 final class UpdateOrderRequest extends FormRequest
 {
+    use LocationValidationRules;
+
     /**
      * Determine if the user is authorized to make this request.
      */
@@ -32,9 +35,7 @@ final class UpdateOrderRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'delivery_address' => ['nullable', 'string', 'max:255'],
-            'delivery_city' => ['nullable', 'string', 'max:255'],
-            'delivery_region' => ['nullable', 'string', 'max:255'],
+            ...self::locationRules('delivery_'),
             'delivery_landmark' => ['nullable', 'string', 'max:255'],
             'notes' => ['nullable', 'string', 'max:2000'],
         ];

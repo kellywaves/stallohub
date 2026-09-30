@@ -6,6 +6,7 @@ namespace App\Http\Controllers;
 
 use App\Actions\BuildOrderWhatsAppLink;
 use App\Actions\CreateOrder;
+use App\Actions\ListOrderableProducts;
 use App\Enums\FulfillmentStatus;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentMethod;
@@ -17,8 +18,7 @@ use App\Models\Customer;
 use App\Models\InventoryTransaction;
 use App\Models\Order;
 use App\Models\OrderItem;
-use App\Models\Product;
-use App\Models\ProductVariation;
+use App\Models\Payment;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -71,37 +71,22 @@ final class OrderController extends Controller
         ]);
     }
 
-    public function create(Request $request): Response
+    public function create(Request $request, ListOrderableProducts $listProducts): Response
     {
         $this->authorize('create', Order::class);
 
         $business = $this->currentBusiness();
 
         return Inertia::render('orders/create', [
-            'products' => $business->products()
-                ->active()
-                ->with(['variations' => fn ($query) => $query->where('status', true), 'media'])
-                ->orderBy('name')
-                ->get()
-                ->filter(fn (Product $product): bool => $product->variations->isNotEmpty())
-                ->map(fn (Product $product): array => [
-                    'id' => $product->id,
-                    'name' => $product->name,
-                    'has_variations' => $product->has_variations,
-                    'track_stock' => $product->track_stock,
-                    'cover_url' => $product->coverUrl('thumb'),
-                    'variations' => $product->variations->map(fn (ProductVariation $variation): array => [
-                        'id' => $variation->id,
-                        'name' => $variation->name,
-                        'price' => $variation->price ?? $product->price,
-                        'stock_quantity' => $variation->stock_quantity,
-                    ])->values(),
-                ])
-                ->values(),
-            'paymentMethods' => PaymentMethod::options(),
+            'products' => $listProducts->handle($business),
+            'paymentMethods' => PaymentMethod::channelOptions(),
+            'onlinePayments' => [
+                'available' => $business->acceptsOnlinePayments(),
+                'can_set_up' => $request->user()->can('business:payouts'),
+            ],
             'selectedCustomer' => $request->filled('customer')
                 ? $business->customers()->find($request->string('customer')->toString())
-                    ?->only(['id', 'name', 'phone', 'address', 'city', 'region', 'landmark'])
+                    ?->only(['id', 'name', 'phone', 'address', 'city', 'region', 'country', 'latitude', 'longitude', 'mapbox_id', 'landmark'])
                 : null,
             'customerResults' => Inertia::optional(fn (): array => $this->searchCustomers($request->string('customer_search')->trim()->toString())),
         ]);
@@ -123,9 +108,12 @@ final class OrderController extends Controller
             PaymentMethod::from($request->string('payment_method')->toString()),
             $request->boolean('already_paid'),
             $request->user(),
+            couponCode: $request->input('coupon_code'),
         );
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => __('Order #:number created.', ['number' => $order->order_number])]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => $order->payment_method === PaymentMethod::Online && ! $order->isPaid()
+            ? __('Order #:number created. Send the customer the order link so they can pay.', ['number' => $order->order_number])
+            : __('Order #:number created.', ['number' => $order->order_number])]);
 
         return to_route('orders.show', $order);
     }
@@ -134,15 +122,16 @@ final class OrderController extends Controller
     {
         $this->authorize('view', $order);
 
-        $order->load(['items', 'customer', 'creator:id,name', 'business:id,name,currency']);
+        $order->load(['items', 'customer', 'creator:id,name', 'business:id,name,currency', 'coupon']);
         $canUpdate = $request->user()->can('update', $order);
         $isOpenAndUnpaid = ! $order->status->isFinal() && ! $order->isPaid();
 
         return Inertia::render('orders/show', [
             'order' => [
                 ...$order->only([
-                    'id', 'order_number', 'subtotal', 'discount', 'tax', 'total',
-                    'delivery_address', 'delivery_city', 'delivery_region', 'delivery_landmark', 'notes',
+                    'id', 'order_number', 'subtotal', 'discount', 'coupon_discount', 'tax', 'total',
+                    'delivery_address', 'delivery_city', 'delivery_region', 'delivery_country',
+                    'delivery_latitude', 'delivery_longitude', 'delivery_mapbox_id', 'delivery_landmark', 'notes',
                     'expires_at', 'paid_at', 'completed_at', 'created_at',
                 ]),
                 'status' => $order->status->value,
@@ -150,6 +139,10 @@ final class OrderController extends Controller
                 'fulfillment_status' => $order->fulfillment_status->value,
                 'payment_method' => $order->payment_method->label(),
                 'created_by' => $order->creator?->name,
+                'coupon' => $order->coupon === null ? null : [
+                    'code' => $order->coupon->code,
+                    'summary' => $order->coupon->summary($order->business->currency ?? 'GHS'),
+                ],
                 'customer' => $order->customer?->only(['id', 'name', 'phone', 'email']),
                 'items' => $order->items->map(fn (OrderItem $item): array => $item->only([
                     'id', 'product_id', 'product_name', 'variation_name', 'quantity', 'unit_price', 'total',
@@ -159,6 +152,18 @@ final class OrderController extends Controller
                 'url' => route('public-orders.show', $order->public_token),
                 'whatsapp_url' => $whatsAppLink->handle($order),
             ],
+            'payments' => $order->payments()->get()->map(fn (Payment $payment): array => [
+                'id' => $payment->id,
+                'reference' => $payment->reference,
+                'status' => $payment->status->value,
+                'status_label' => $payment->status->label(),
+                'method' => $payment->method?->label(),
+                'amount' => $payment->amount,
+                'requires_refund' => $payment->requires_refund,
+                'refund_reason' => $payment->metadata['refund_reason'] ?? null,
+                'paid_at' => $payment->paid_at?->toIso8601String(),
+                'created_at' => $payment->created_at?->toIso8601String(),
+            ]),
             'stockMovements' => $order->inventoryTransactions()
                 ->with('variation:id,name,product_id', 'variation.product:id,name')
                 ->orderBy('created_at')
@@ -175,6 +180,8 @@ final class OrderController extends Controller
                 'can_mark_paid' => $canUpdate && $isOpenAndUnpaid,
                 'can_mark_failed' => $canUpdate && $isOpenAndUnpaid && $order->payment_status !== PaymentStatus::Failed,
                 'can_cancel' => $canUpdate && $order->canBeCancelled(),
+                'can_edit_items' => $canUpdate && $isOpenAndUnpaid,
+                'can_change_coupon' => $canUpdate && $isOpenAndUnpaid,
                 'next_fulfillment_step' => $canUpdate && ($next = $order->nextFulfillmentStep()) !== null
                     ? ['value' => $next->value, 'label' => $next->label()]
                     : null,
@@ -247,8 +254,8 @@ final class OrderController extends Controller
                 ->when(mb_strlen($digits) >= 3, fn (Builder $query): Builder => $query->orWhere('phone', 'like', '%'.mb_ltrim($digits, '0').'%')))
             ->orderBy('name')
             ->limit(8)
-            ->get(['id', 'name', 'phone', 'address', 'city', 'region', 'landmark'])
-            ->map(fn (Customer $customer): array => $customer->only(['id', 'name', 'phone', 'address', 'city', 'region', 'landmark']))
+            ->get(['id', 'name', 'phone', 'address', 'city', 'region', 'country', 'latitude', 'longitude', 'mapbox_id', 'landmark'])
+            ->map(fn (Customer $customer): array => $customer->only(['id', 'name', 'phone', 'address', 'city', 'region', 'country', 'latitude', 'longitude', 'mapbox_id', 'landmark']))
             ->all();
     }
 }

@@ -59,7 +59,7 @@ final class CustomerController extends Controller
         $orders = $customer->orders()->latest()->limit(50)->get();
 
         return Inertia::render('customers/show', [
-            'customer' => $customer->only(['id', 'name', 'phone', 'email', 'address', 'city', 'region', 'landmark', 'notes', 'created_at']),
+            'customer' => $customer->only(['id', 'name', 'phone', 'email', 'address', 'city', 'region', 'country', 'latitude', 'longitude', 'mapbox_id', 'landmark', 'notes', 'created_at']),
             'orders' => $orders->map(fn (Order $order): array => [
                 ...$order->only(['id', 'order_number', 'total', 'created_at']),
                 'status' => $order->status->value,

@@ -1,26 +1,29 @@
-import { Head, useForm } from "@inertiajs/react";
-import { Check } from "lucide-react";
-import { useState } from "react";
-import type { FormEvent, ReactNode } from "react";
-import type { Option } from "@/components/admin/businesses/types";
-import Heading from "@/components/heading";
-import InputError from "@/components/input-error";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Head, useForm } from '@inertiajs/react';
+import { Check } from 'lucide-react';
+import { useState } from 'react';
+import type { FormEvent, ReactNode } from 'react';
+import type { Option } from '@/components/admin/businesses/types';
+import AddressPicker from '@/components/address-picker';
+import type { AddressValue } from '@/components/address-picker';
+import Heading from '@/components/heading';
+import InputError from '@/components/input-error';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import {
     NativeSelect,
     NativeSelectOption,
-} from "@/components/ui/native-select";
-import { Spinner } from "@/components/ui/spinner";
-import { Textarea } from "@/components/ui/textarea";
-import { cn } from "@/lib/utils";
+} from '@/components/ui/native-select';
+import { Spinner } from '@/components/ui/spinner';
+import { Textarea } from '@/components/ui/textarea';
+import { currencyForCountry } from '@/lib/currency';
+import { cn } from '@/lib/utils';
 import {
     create as businessesCreate,
     index as businessesIndex,
     store as businessesStore,
-} from "@/routes/admin/businesses";
+} from '@/routes/admin/businesses';
 
 type OnboardingForm = {
     name: string;
@@ -32,6 +35,9 @@ type OnboardingForm = {
     city: string;
     region: string;
     country: string;
+    latitude: number | null;
+    longitude: number | null;
+    mapbox_id: string;
     currency: string;
     owner_name: string;
     owner_email: string;
@@ -40,34 +46,39 @@ type OnboardingForm = {
 
 type FieldName = keyof OnboardingForm;
 
+type TextFieldName = Exclude<FieldName, 'latitude' | 'longitude'>;
+
 const steps: Array<{
     title: string;
     fields: FieldName[];
     required: FieldName[];
 }> = [
     {
-        title: "Business information",
+        title: 'Business information',
         fields: [
-            "name",
-            "type",
-            "description",
-            "email",
-            "phone",
-            "address",
-            "city",
-            "region",
-            "country",
-            "currency",
+            'name',
+            'type',
+            'description',
+            'email',
+            'phone',
+            'address',
+            'city',
+            'region',
+            'country',
+            'latitude',
+            'longitude',
+            'mapbox_id',
+            'currency',
         ],
-        required: ["name", "type", "email", "city", "country", "currency"],
+        required: ['name', 'type', 'email', 'mapbox_id', 'currency'],
     },
     {
-        title: "Assign owner",
-        fields: ["owner_name", "owner_email", "owner_phone"],
-        required: ["owner_name", "owner_email"],
+        title: 'Assign owner',
+        fields: ['owner_name', 'owner_email', 'owner_phone'],
+        required: ['owner_name', 'owner_email'],
     },
     {
-        title: "Review",
+        title: 'Review',
         fields: [],
         required: [],
     },
@@ -82,23 +93,28 @@ interface Props {
 export default function CreateBusiness({ businessTypes }: Props) {
     const [step, setStep] = useState(0);
     const form = useForm<OnboardingForm>({
-        name: "",
-        type: "",
-        description: "",
-        email: "",
-        phone: "",
-        address: "",
-        city: "",
-        region: "",
-        country: "GH",
-        currency: "GHS",
-        owner_name: "",
-        owner_email: "",
-        owner_phone: "",
+        name: '',
+        type: '',
+        description: '',
+        email: '',
+        phone: '',
+        address: '',
+        city: '',
+        region: '',
+        country: '',
+        latitude: null,
+        longitude: null,
+        mapbox_id: '',
+        currency: 'GHS',
+        owner_name: '',
+        owner_email: '',
+        owner_phone: '',
     });
 
     const missingRequiredFields = (index: number): FieldName[] =>
-        steps[index].required.filter((field) => form.data[field].trim() === "");
+        steps[index].required.filter(
+            (field) => String(form.data[field] ?? '').trim() === '',
+        );
 
     const goNext = () => {
         const missing = missingRequiredFields(step);
@@ -106,7 +122,12 @@ export default function CreateBusiness({ businessTypes }: Props) {
         if (missing.length > 0) {
             form.setError(
                 Object.fromEntries(
-                    missing.map((field) => [field, "This field is required."]),
+                    missing.map((field) => [
+                        field,
+                        field === 'mapbox_id'
+                            ? 'Pick an address from the search results.'
+                            : 'This field is required.',
+                    ]),
                 ) as Partial<Record<FieldName, string>>,
             );
 
@@ -139,7 +160,7 @@ export default function CreateBusiness({ businessTypes }: Props) {
         });
     };
 
-    const field = (name: FieldName) => ({
+    const field = (name: TextFieldName) => ({
         id: name,
         name,
         value: form.data[name],
@@ -150,9 +171,26 @@ export default function CreateBusiness({ businessTypes }: Props) {
         ) => form.setData(name, event.target.value),
     });
 
+    const changeAddress = (address: AddressValue) => {
+        form.setData((data) => ({
+            ...data,
+            ...address,
+            currency: currencyForCountry(address.country) ?? data.currency,
+        }));
+        form.clearErrors(
+            'address',
+            'city',
+            'region',
+            'country',
+            'latitude',
+            'longitude',
+            'mapbox_id',
+        );
+    };
+
     const selectedTypeLabel =
         businessTypes.find((type) => type.value === form.data.type)?.label ??
-        "—";
+        '—';
 
     return (
         <>
@@ -169,10 +207,10 @@ export default function CreateBusiness({ businessTypes }: Props) {
                         <li
                             key={candidate.title}
                             className={cn(
-                                "flex items-center gap-2 rounded-full border px-3 py-1 text-sm",
+                                'flex items-center gap-2 rounded-full border px-3 py-1 text-sm',
                                 index === step &&
-                                    "border-primary bg-primary text-primary-foreground",
-                                index < step && "text-muted-foreground",
+                                    'border-primary bg-primary text-primary-foreground',
+                                index < step && 'text-muted-foreground',
                             )}
                         >
                             {index < step ? (
@@ -197,7 +235,7 @@ export default function CreateBusiness({ businessTypes }: Props) {
                                         className="sm:col-span-2"
                                     >
                                         <Input
-                                            {...field("name")}
+                                            {...field('name')}
                                             placeholder="Kofi Threads"
                                             autoFocus
                                         />
@@ -209,7 +247,7 @@ export default function CreateBusiness({ businessTypes }: Props) {
                                         error={form.errors.type}
                                     >
                                         <NativeSelect
-                                            {...field("type")}
+                                            {...field('type')}
                                             className="w-full"
                                         >
                                             <NativeSelectOption value="">
@@ -232,7 +270,7 @@ export default function CreateBusiness({ businessTypes }: Props) {
                                         error={form.errors.email}
                                     >
                                         <Input
-                                            {...field("email")}
+                                            {...field('email')}
                                             type="email"
                                             placeholder="hello@kofithreads.com"
                                         />
@@ -245,57 +283,26 @@ export default function CreateBusiness({ businessTypes }: Props) {
                                         optional
                                     >
                                         <Input
-                                            {...field("phone")}
+                                            {...field('phone')}
                                             type="tel"
                                             placeholder="024 000 0000"
                                         />
                                     </FormField>
 
-                                    <FormField
-                                        label="City"
-                                        htmlFor="city"
-                                        error={form.errors.city}
-                                    >
-                                        <Input
-                                            {...field("city")}
-                                            placeholder="Accra"
-                                        />
-                                    </FormField>
-
-                                    <FormField
-                                        label="Region"
-                                        htmlFor="region"
-                                        error={form.errors.region}
-                                        optional
-                                    >
-                                        <Input
-                                            {...field("region")}
-                                            placeholder="Greater Accra"
-                                        />
-                                    </FormField>
-
-                                    <FormField
-                                        label="Address"
-                                        htmlFor="address"
-                                        error={form.errors.address}
-                                        optional
-                                    >
-                                        <Input
-                                            {...field("address")}
-                                            placeholder="12 Oxford Street, Osu"
-                                        />
-                                    </FormField>
-
-                                    <FormField
-                                        label="Country code"
-                                        htmlFor="country"
-                                        error={form.errors.country}
-                                    >
-                                        <Input
-                                            {...field("country")}
-                                            maxLength={2}
-                                        />
-                                    </FormField>
+                                    <AddressPicker
+                                        className="sm:col-span-2"
+                                        value={{
+                                            address: form.data.address,
+                                            city: form.data.city,
+                                            region: form.data.region,
+                                            country: form.data.country,
+                                            latitude: form.data.latitude,
+                                            longitude: form.data.longitude,
+                                            mapbox_id: form.data.mapbox_id,
+                                        }}
+                                        onChange={changeAddress}
+                                        errors={form.errors}
+                                    />
 
                                     <FormField
                                         label="Currency"
@@ -303,7 +310,7 @@ export default function CreateBusiness({ businessTypes }: Props) {
                                         error={form.errors.currency}
                                     >
                                         <Input
-                                            {...field("currency")}
+                                            {...field('currency')}
                                             maxLength={3}
                                         />
                                     </FormField>
@@ -316,7 +323,7 @@ export default function CreateBusiness({ businessTypes }: Props) {
                                         className="sm:col-span-2"
                                     >
                                         <Textarea
-                                            {...field("description")}
+                                            {...field('description')}
                                             rows={3}
                                         />
                                     </FormField>
@@ -338,7 +345,7 @@ export default function CreateBusiness({ businessTypes }: Props) {
                                         error={form.errors.owner_name}
                                     >
                                         <Input
-                                            {...field("owner_name")}
+                                            {...field('owner_name')}
                                             placeholder="Kofi Mensah"
                                             autoFocus
                                         />
@@ -350,7 +357,7 @@ export default function CreateBusiness({ businessTypes }: Props) {
                                         error={form.errors.owner_email}
                                     >
                                         <Input
-                                            {...field("owner_email")}
+                                            {...field('owner_email')}
                                             type="email"
                                             placeholder="kofi@example.com"
                                         />
@@ -363,21 +370,21 @@ export default function CreateBusiness({ businessTypes }: Props) {
                                         optional
                                     >
                                         <Input
-                                            {...field("owner_phone")}
+                                            {...field('owner_phone')}
                                             type="tel"
                                             placeholder="024 111 1111"
                                         />
                                     </FormField>
 
-                                    {form.data.email !== "" &&
-                                        form.data.owner_email === "" && (
+                                    {form.data.email !== '' &&
+                                        form.data.owner_email === '' && (
                                             <Button
                                                 type="button"
                                                 variant="link"
                                                 className="justify-self-start px-0"
                                                 onClick={() =>
                                                     form.setData(
-                                                        "owner_email",
+                                                        'owner_email',
                                                         form.data.email,
                                                     )
                                                 }
@@ -420,7 +427,7 @@ export default function CreateBusiness({ businessTypes }: Props) {
                                                 form.data.country,
                                             ]
                                                 .filter(Boolean)
-                                                .join(", ")}
+                                                .join(', ')}
                                         />
                                         <ReviewRow
                                             label="Currency"
@@ -447,7 +454,7 @@ export default function CreateBusiness({ businessTypes }: Props) {
                                     </ReviewSection>
 
                                     <p className="text-sm text-muted-foreground">
-                                        The business will be created as{" "}
+                                        The business will be created as{' '}
                                         <strong>pending</strong> and an
                                         invitation valid for 7 days will be sent
                                         to {form.data.owner_email}.
@@ -473,8 +480,8 @@ export default function CreateBusiness({ businessTypes }: Props) {
                                 >
                                     {form.processing && <Spinner />}
                                     {step === reviewStep
-                                        ? "Create business & send invitation"
-                                        : "Continue"}
+                                        ? 'Create business & send invitation'
+                                        : 'Continue'}
                                 </Button>
                             </div>
                         </form>
@@ -501,12 +508,12 @@ function FormField({
     children: ReactNode;
 }) {
     return (
-        <div className={cn("grid gap-2", className)}>
+        <div className={cn('grid gap-2', className)}>
             <Label htmlFor={htmlFor}>
                 {label}
                 {optional && (
                     <span className="font-normal text-muted-foreground">
-                        {" "}
+                        {' '}
                         (optional)
                     </span>
                 )}
@@ -545,14 +552,14 @@ function ReviewRow({ label, value }: { label: string; value: string }) {
     return (
         <div className="grid grid-cols-3 gap-2">
             <dt className="text-muted-foreground">{label}</dt>
-            <dd className="col-span-2 break-words">{value || "—"}</dd>
+            <dd className="col-span-2 break-words">{value || '—'}</dd>
         </div>
     );
 }
 
 CreateBusiness.layout = {
     breadcrumbs: [
-        { title: "Businesses", href: businessesIndex() },
-        { title: "Onboard", href: businessesCreate() },
+        { title: 'Businesses', href: businessesIndex() },
+        { title: 'Onboard', href: businessesCreate() },
     ],
 };

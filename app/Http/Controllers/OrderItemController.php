@@ -4,65 +4,54 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\StoreOrderItemRequest;
+use App\Actions\ListOrderableProducts;
+use App\Actions\UpdateOrderItems;
 use App\Http\Requests\UpdateOrderItemRequest;
+use App\Models\Order;
 use App\Models\OrderItem;
+use Illuminate\Http\RedirectResponse;
+use Inertia\Inertia;
+use Inertia\Response;
 
+/**
+ * Changing what is on an order (items, quantities, discount, tax) while it is still unpaid.
+ */
 final class OrderItemController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
+    public function edit(Order $order, ListOrderableProducts $listProducts): Response|RedirectResponse
     {
-        //
+        $this->authorize('update', $order);
+
+        if ($order->status->isFinal() || $order->isPaid()) {
+            Inertia::flash('toast', ['type' => 'error', 'message' => __('Only unpaid orders can be changed.')]);
+
+            return to_route('orders.show', $order);
+        }
+
+        $order->load(['items', 'business', 'customer:id,name,phone', 'coupon']);
+
+        return Inertia::render('orders/edit-items', [
+            'order' => [
+                ...$order->only(['id', 'order_number', 'discount', 'tax']),
+                'customer' => $order->customer?->only(['name', 'phone']),
+                'coupon' => $order->coupon === null ? null : [
+                    'code' => $order->coupon->code,
+                    'summary' => $order->coupon->summary($order->business->currency ?? 'GHS'),
+                ],
+                'items' => $order->items->map(fn (OrderItem $item): array => [
+                    ...$item->only(['product_id', 'product_variation_id', 'product_name', 'variation_name', 'quantity', 'unit_price']),
+                ]),
+            ],
+            'products' => $listProducts->handle($order->business, $order->items->pluck('product_variation_id')->all()),
+        ]);
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
+    public function update(UpdateOrderItemRequest $request, Order $order, UpdateOrderItems $updateItems): RedirectResponse
     {
-        //
-    }
+        $updateItems->handle($order, $request->orderItems(), $request->amounts(), $request->user());
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(StoreOrderItemRequest $request)
-    {
-        //
-    }
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Order updated. Send the customer the link again if the total changed.')]);
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(OrderItem $orderItem)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(OrderItem $orderItem)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(UpdateOrderItemRequest $request, OrderItem $orderItem)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(OrderItem $orderItem)
-    {
-        //
+        return to_route('orders.show', $order);
     }
 }

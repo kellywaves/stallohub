@@ -15,6 +15,12 @@ enum PaymentMethod: string
     case Card = 'card';
 
     /**
+     * The customer pays through Paystack from their order link. Once Paystack confirms the charge
+     * the order records the real channel (mobile money, card or bank) instead.
+     */
+    case Online = 'online';
+
+    /**
      * @return list<array{value: string, label: string}>
      */
     public static function options(): array
@@ -25,6 +31,19 @@ enum PaymentMethod: string
         ], self::cases());
     }
 
+    /**
+     * The ways money actually moves, for recording a payment taken directly or filtering payments.
+     *
+     * @return list<array{value: string, label: string}>
+     */
+    public static function channelOptions(): array
+    {
+        return array_values(array_filter(
+            self::options(),
+            fn (array $option): bool => $option['value'] !== self::Online->value,
+        ));
+    }
+
     public function label(): string
     {
         return match ($this) {
@@ -32,6 +51,7 @@ enum PaymentMethod: string
             self::MobileMoney => 'Mobile money',
             self::BankTransfer => 'Bank transfer',
             self::Card => 'Card',
+            self::Online => 'Online (Paystack)',
         };
     }
 }

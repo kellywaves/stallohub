@@ -17,7 +17,7 @@ use Database\Seeders\RoleSeeder;
 use Inertia\Testing\AssertableInertia as Assert;
 
 beforeEach(function (): void {
-    $this->business = Business::factory()->create(['name' => 'Kofi Threads', 'currency' => 'GHS']);
+    $this->business = Business::factory()->create(['name' => 'Kofi Threads', 'country' => 'GH', 'currency' => 'GHS']);
     $product = Product::factory()->for($this->business)->create(['name' => 'Black Tee', 'price' => '150.00']);
 
     $this->order = app(CreateOrder::class)->handle(
@@ -57,6 +57,9 @@ test('the customer can confirm their delivery details', function (): void {
     $this->put(route('public-orders.delivery.update', $this->order->public_token), [
         'delivery_address' => '4 Ring Road',
         'delivery_city' => 'Osu',
+        'delivery_latitude' => 5.5563,
+        'delivery_longitude' => -0.1822,
+        'delivery_mapbox_id' => 'ring-road-mapbox-id',
         'delivery_landmark' => 'Behind the Total station',
         'notes' => 'trying to change notes',
     ])->assertRedirect();
@@ -64,6 +67,8 @@ test('the customer can confirm their delivery details', function (): void {
     $this->order->refresh();
 
     expect($this->order->delivery_address)->toBe('4 Ring Road')
+        ->and($this->order->delivery_latitude)->toBe(5.5563)
+        ->and($this->order->delivery_mapbox_id)->toBe('ring-road-mapbox-id')
         ->and($this->order->delivery_landmark)->toBe('Behind the Total station')
         ->and($this->order->notes)->toBe('Internal: VIP customer');
 });
@@ -76,7 +81,12 @@ test('an address is required', function (): void {
 test('delivery details are locked once the order is being prepared or closed', function (Closure $prepare): void {
     $prepare($this->order);
 
-    $this->put(route('public-orders.delivery.update', $this->order->public_token), ['delivery_address' => 'Somewhere else'])
+    $this->put(route('public-orders.delivery.update', $this->order->public_token), [
+        'delivery_address' => 'Somewhere else',
+        'delivery_latitude' => 5.6,
+        'delivery_longitude' => -0.2,
+        'delivery_mapbox_id' => 'somewhere-else',
+    ])
         ->assertRedirect();
 
     expect($this->order->refresh()->delivery_address)->toBe('12 Oxford St')
@@ -116,4 +126,32 @@ test('the merchant order page offers the WhatsApp and copy links', function (): 
         ->assertInertia(fn (Assert $page): Assert => $page
             ->where('share.url', route('public-orders.show', $this->order->public_token))
             ->where('share.whatsapp_url', fn (string $url): bool => str_starts_with($url, 'https://wa.me/233241234567?text=')));
+});
+
+test('the confirmed location is saved to the customer and used for their next order', function (): void {
+    $this->put(route('public-orders.delivery.update', $this->order->public_token), [
+        'delivery_address' => '4 Ring Road',
+        'delivery_city' => 'Osu',
+        'delivery_latitude' => 5.5563,
+        'delivery_longitude' => -0.1822,
+        'delivery_mapbox_id' => 'ring-road-mapbox-id',
+        'delivery_landmark' => 'Behind the Total station',
+    ])->assertSessionHasNoErrors();
+
+    $customer = $this->order->customer->refresh();
+
+    expect($customer->address)->toBe('4 Ring Road')
+        ->and($customer->mapbox_id)->toBe('ring-road-mapbox-id')
+        ->and($customer->landmark)->toBe('Behind the Total station');
+
+    $nextOrder = app(CreateOrder::class)->handle(
+        $this->business,
+        $customer,
+        [['product_variation_id' => $this->order->items->first()->product_variation_id, 'quantity' => 1]],
+        [],
+        PaymentMethod::Cash,
+    );
+
+    expect($nextOrder->delivery_address)->toBe('4 Ring Road')
+        ->and($nextOrder->delivery_landmark)->toBe('Behind the Total station');
 });

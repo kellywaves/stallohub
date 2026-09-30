@@ -1,8 +1,13 @@
-import { Form } from "@inertiajs/react";
-import { useState } from "react";
-import type { ReactNode } from "react";
-import InputError from "@/components/input-error";
-import { Button } from "@/components/ui/button";
+import { Form } from '@inertiajs/react';
+import { useState } from 'react';
+import type { ReactNode } from 'react';
+import AddressPicker, {
+    addressFromRecord,
+    emptyAddress,
+    keepOpenForAddressSuggestions,
+} from '@/components/address-picker';
+import InputError from '@/components/input-error';
+import { Button } from '@/components/ui/button';
 import {
     Dialog,
     DialogContent,
@@ -11,13 +16,13 @@ import {
     DialogHeader,
     DialogTitle,
     DialogTrigger,
-} from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Spinner } from "@/components/ui/spinner";
-import { Textarea } from "@/components/ui/textarea";
-import { store, update } from "@/routes/customers";
-import type { Customer } from "./types";
+} from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Spinner } from '@/components/ui/spinner';
+import { Textarea } from '@/components/ui/textarea';
+import { store, update } from '@/routes/customers';
+import type { Customer } from './types';
 
 const fields: Array<{
     name: keyof Customer;
@@ -26,17 +31,14 @@ const fields: Array<{
     optional?: boolean;
     placeholder?: string;
 }> = [
-    { name: "name", label: "Name", placeholder: "Ama Mensah" },
-    { name: "phone", label: "Phone", type: "tel", placeholder: "024 123 4567" },
-    { name: "email", label: "Email", type: "email", optional: true },
-    { name: "address", label: "Address", optional: true },
-    { name: "city", label: "City", optional: true, placeholder: "Accra" },
-    { name: "region", label: "Region", optional: true },
+    { name: 'name', label: 'Name', placeholder: 'Ama Mensah' },
+    { name: 'phone', label: 'Phone', type: 'tel', placeholder: '024 123 4567' },
+    { name: 'email', label: 'Email', type: 'email', optional: true },
     {
-        name: "landmark",
-        label: "Landmark",
+        name: 'landmark',
+        label: 'Landmark',
         optional: true,
-        placeholder: "Near the Total filling station",
+        placeholder: 'Near the Total filling station',
     },
 ];
 
@@ -50,15 +52,27 @@ export default function CustomerFormDialog({
     children,
 }: CustomerFormDialogProps) {
     const [open, setOpen] = useState(false);
+    const [location, setLocation] = useState(() => addressFromRecord(customer));
     const isEditing = customer !== undefined;
 
+    const changeOpen = (isOpen: boolean) => {
+        if (isOpen) {
+            setLocation(addressFromRecord(customer));
+        }
+
+        setOpen(isOpen);
+    };
+
     return (
-        <Dialog open={open} onOpenChange={setOpen}>
+        <Dialog open={open} onOpenChange={changeOpen}>
             <DialogTrigger asChild>{children}</DialogTrigger>
-            <DialogContent className="max-h-[90vh] overflow-y-auto">
+            <DialogContent
+                className="max-h-[90vh] overflow-y-auto sm:max-w-2xl"
+                onInteractOutside={keepOpenForAddressSuggestions}
+            >
                 <DialogHeader>
                     <DialogTitle>
-                        {isEditing ? "Edit customer" : "New customer"}
+                        {isEditing ? 'Edit customer' : 'New customer'}
                     </DialogTitle>
                     <DialogDescription>
                         Customers are recognised by phone number.
@@ -68,7 +82,13 @@ export default function CustomerFormDialog({
                 <Form
                     {...(isEditing ? update.form(customer.id) : store.form())}
                     options={{ preserveScroll: true }}
-                    onSuccess={() => setOpen(false)}
+                    onSuccess={() => {
+                        setOpen(false);
+
+                        if (!isEditing) {
+                            setLocation(emptyAddress);
+                        }
+                    }}
                     resetOnSuccess={!isEditing}
                     disableWhileProcessing
                     className="grid gap-4 sm:grid-cols-2"
@@ -81,7 +101,7 @@ export default function CustomerFormDialog({
                                         {field.label}
                                         {field.optional && (
                                             <span className="font-normal text-muted-foreground">
-                                                {" "}
+                                                {' '}
                                                 (optional)
                                             </span>
                                         )}
@@ -89,21 +109,31 @@ export default function CustomerFormDialog({
                                     <Input
                                         id={`customer-${field.name}`}
                                         name={field.name}
-                                        type={field.type ?? "text"}
+                                        type={field.type ?? 'text'}
                                         required={!field.optional}
                                         placeholder={field.placeholder}
                                         defaultValue={
                                             (customer?.[field.name] as
-                                                string | null) ?? ""
+                                                | string
+                                                | null) ?? ''
                                         }
                                     />
                                     <InputError message={errors[field.name]} />
                                 </div>
                             ))}
 
+                            <AddressPicker
+                                className="sm:col-span-2"
+                                label="Address (optional)"
+                                value={location}
+                                onChange={setLocation}
+                                errors={errors}
+                                withHiddenInputs
+                            />
+
                             <div className="grid gap-2 sm:col-span-2">
                                 <Label htmlFor="customer-notes">
-                                    Notes{" "}
+                                    Notes{' '}
                                     <span className="font-normal text-muted-foreground">
                                         (optional)
                                     </span>
@@ -112,7 +142,7 @@ export default function CustomerFormDialog({
                                     id="customer-notes"
                                     name="notes"
                                     rows={2}
-                                    defaultValue={customer?.notes ?? ""}
+                                    defaultValue={customer?.notes ?? ''}
                                 />
                                 <InputError message={errors.notes} />
                             </div>
@@ -121,8 +151,8 @@ export default function CustomerFormDialog({
                                 <Button type="submit" disabled={processing}>
                                     {processing && <Spinner />}
                                     {isEditing
-                                        ? "Save changes"
-                                        : "Create customer"}
+                                        ? 'Save changes'
+                                        : 'Create customer'}
                                 </Button>
                             </DialogFooter>
                         </>

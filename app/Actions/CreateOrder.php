@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Actions;
 
+use App\Concerns\CalculatesMoney;
 use App\Enums\FulfillmentStatus;
 use App\Enums\InventoryTransactionType;
 use App\Enums\OrderSource;
@@ -22,10 +23,14 @@ use Illuminate\Validation\ValidationException;
 
 final readonly class CreateOrder
 {
+    use CalculatesMoney;
+
     public function __construct(
         private FindOrCreateCustomer $findOrCreateCustomer,
+        private ResolveOrderLines $resolveLines,
         private RecordInventoryTransaction $recordTransaction,
         private MarkOrderPaid $markPaid,
+        private ApplyCoupon $applyCoupon,
     ) {
         //
     }
@@ -37,11 +42,13 @@ final readonly class CreateOrder
      * Every order starts pending and is confirmed once paid. One that is neither paid nor being
      * worked on expires after the hold period. Every item's stock is reserved against the order.
      *
-     * @param  Customer|array{name: string, phone: string, email?: string|null, address?: string|null, city?: string|null, region?: string|null, landmark?: string|null}  $customer
+     * @param  Customer|array{name: string, phone: string, email?: string|null, address?: string|null, city?: string|null, region?: string|null, country?: string|null, latitude?: float|null, longitude?: float|null, mapbox_id?: string|null, landmark?: string|null}  $customer
      * @param  list<array{product_variation_id: string, quantity: int}>  $items
-     * @param  array{delivery_address?: string|null, delivery_city?: string|null, delivery_region?: string|null, delivery_landmark?: string|null, notes?: string|null, discount?: string|null, tax?: string|null}  $details
+     * @param  array{delivery_address?: string|null, delivery_city?: string|null, delivery_region?: string|null, delivery_country?: string|null, delivery_latitude?: float|null, delivery_longitude?: float|null, delivery_mapbox_id?: string|null, delivery_landmark?: string|null, notes?: string|null, discount?: string|null, tax?: string|null}  $details
      *
-     * @throws ValidationException when an item is unavailable or the discount is larger than the order.
+     * A coupon comes off after the manual discount (see RepriceOrder).
+     *
+     * @throws ValidationException when an item is unavailable, the discount is larger than the order, or the coupon cannot be used.
      */
     public function handle(
         Business $business,
@@ -52,12 +59,13 @@ final readonly class CreateOrder
         bool $alreadyPaid = false,
         ?User $createdBy = null,
         OrderSource $source = OrderSource::Business,
+        ?string $couponCode = null,
     ): Order {
-        return DB::transaction(function () use ($business, $customer, $items, $details, $paymentMethod, $alreadyPaid, $createdBy, $source): Order {
+        return DB::transaction(function () use ($business, $customer, $items, $details, $paymentMethod, $alreadyPaid, $createdBy, $source, $couponCode): Order {
             $customer = $customer instanceof Customer ? $customer : $this->findOrCreateCustomer->handle($business, $customer);
-            $lines = $this->buildLines($business, $items);
+            $lines = $this->resolveLines->handle($business, $items);
 
-            $subtotal = array_sum(array_column($lines, 'total_minor'));
+            $subtotal = array_sum(array_map(fn (array $line): int => $line['unit_minor'] * $line['quantity'], $lines));
             $discount = self::toMinor($details['discount'] ?? null);
             $tax = self::toMinor($details['tax'] ?? null);
 
@@ -78,16 +86,14 @@ final readonly class CreateOrder
                 'tax' => self::fromMinor($tax),
                 'total' => self::fromMinor($subtotal + $tax - $discount),
                 'payment_method' => $paymentMethod,
-                'delivery_address' => $details['delivery_address'] ?? $customer->address,
-                'delivery_city' => $details['delivery_city'] ?? $customer->city,
-                'delivery_region' => $details['delivery_region'] ?? $customer->region,
+                ...self::deliveryLocation($details, $customer),
                 'delivery_landmark' => $details['delivery_landmark'] ?? $customer->landmark,
                 'notes' => $details['notes'] ?? null,
                 'source' => $source,
                 'expires_at' => now()->addHours(Order::UNTOUCHED_HOLD_HOURS),
             ]);
 
-            foreach ($lines as $index => $line) {
+            foreach ($lines as $line) {
                 $order->items()->create([
                     'product_id' => $line['variation']->product_id,
                     'product_variation_id' => $line['variation']->id,
@@ -95,10 +101,14 @@ final readonly class CreateOrder
                     'variation_name' => $line['variation']->product->has_variations ? $line['variation']->name : null,
                     'quantity' => $line['quantity'],
                     'unit_price' => self::fromMinor($line['unit_minor']),
-                    'total' => self::fromMinor($line['total_minor']),
+                    'total' => self::fromMinor($line['unit_minor'] * $line['quantity']),
                 ]);
 
-                $this->reserve($order, $line['variation'], $line['quantity'], $index, $createdBy);
+                $this->reserve($order, $line['variation'], $line['quantity'], $line['index'], $createdBy);
+            }
+
+            if ($couponCode !== null && mb_trim($couponCode) !== '') {
+                $this->applyCoupon->handle($order, $couponCode);
             }
 
             if ($alreadyPaid) {
@@ -110,65 +120,20 @@ final readonly class CreateOrder
     }
 
     /**
-     * Money is added up in whole pesewas to avoid floating-point rounding.
-     */
-    private static function toMinor(?string $amount): int
-    {
-        if ($amount === null || $amount === '') {
-            return 0;
-        }
-
-        [$whole, $fraction] = array_pad(explode('.', mb_ltrim($amount, '+')), 2, '0');
-
-        return ((int) $whole * 100) + (int) mb_str_pad(mb_substr($fraction, 0, 2), 2, '0');
-    }
-
-    private static function fromMinor(int $minor): string
-    {
-        return sprintf('%d.%02d', intdiv($minor, 100), $minor % 100);
-    }
-
-    /**
-     * Same variation listed twice becomes one line; prices are snapshotted from the product now.
+     * The order's own delivery address wins; otherwise the customer's saved one is used whole,
+     * never field by field.
      *
-     * @param  list<array{product_variation_id: string, quantity: int}>  $items
-     * @return list<array{variation: ProductVariation, quantity: int, unit_minor: int, total_minor: int}>
+     * @param  array<string, mixed>  $details
+     * @return array{delivery_address: string|null, delivery_city: string|null, delivery_region: string|null, delivery_country: string|null, delivery_latitude: float|null, delivery_longitude: float|null, delivery_mapbox_id: string|null}
      */
-    private function buildLines(Business $business, array $items): array
+    private static function deliveryLocation(array $details, Customer $customer): array
     {
-        $quantities = [];
+        $fields = ['address', 'city', 'region', 'country', 'latitude', 'longitude', 'mapbox_id'];
+        $useDetails = filled($details['delivery_address'] ?? null);
 
-        foreach ($items as $item) {
-            $quantities[$item['product_variation_id']] = ($quantities[$item['product_variation_id']] ?? 0) + (int) $item['quantity'];
-        }
-
-        $variations = ProductVariation::query()
-            ->with('product')
-            ->whereKey(array_keys($quantities))
-            ->whereHas('product', fn ($query) => $query->where('business_id', $business->id))
-            ->get()
-            ->keyBy('id');
-
-        $lines = [];
-
-        foreach (array_keys($quantities) as $index => $variationId) {
-            $variation = $variations->get($variationId);
-
-            if ($variation === null || ! $variation->status || ! $variation->product->status || $variation->product->trashed()) {
-                throw ValidationException::withMessages(["items.{$index}.product_variation_id" => __('This product is not available.')]);
-            }
-
-            $unit = self::toMinor($variation->effectivePrice());
-
-            $lines[] = [
-                'variation' => $variation,
-                'quantity' => $quantities[$variationId],
-                'unit_minor' => $unit,
-                'total_minor' => $unit * $quantities[$variationId],
-            ];
-        }
-
-        return $lines;
+        return collect($fields)->mapWithKeys(fn (string $field): array => [
+            "delivery_{$field}" => $useDetails ? ($details["delivery_{$field}"] ?? null) : $customer->{$field},
+        ])->all();
     }
 
     private function reserve(Order $order, ProductVariation $variation, int $quantity, int $index, ?User $createdBy): void

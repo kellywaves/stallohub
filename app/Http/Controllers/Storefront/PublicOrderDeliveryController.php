@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Storefront;
 
-use App\Exceptions\InvalidOrderTransition;
+use App\Actions\ConfirmOrderDelivery;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\UpdatePublicOrderDeliveryRequest;
 use App\Models\Order;
@@ -16,13 +16,9 @@ final class PublicOrderDeliveryController extends Controller
     /**
      * The customer confirms or corrects where the rider should bring the order.
      */
-    public function update(UpdatePublicOrderDeliveryRequest $request, Order $order): RedirectResponse
+    public function update(UpdatePublicOrderDeliveryRequest $request, Order $order, ConfirmOrderDelivery $confirmDelivery): RedirectResponse
     {
-        if (! $order->acceptsDeliveryChanges()) {
-            throw new InvalidOrderTransition(__('This order is already being prepared. Message the shop to change the delivery details.'));
-        }
-
-        $order->update($request->validated());
+        $confirmDelivery->handle($order, $request->validated());
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Delivery details saved.')]);
 

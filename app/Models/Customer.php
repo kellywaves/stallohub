@@ -26,6 +26,10 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property string|null $address
  * @property string|null $city
  * @property string|null $region
+ * @property string|null $country
+ * @property float|null $latitude
+ * @property float|null $longitude
+ * @property string|null $mapbox_id
  * @property string|null $landmark
  * @property string|null $notes
  * @property CarbonImmutable|null $created_at
@@ -36,7 +40,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  *
  * @method static CustomerFactory factory($count = null, $state = [])
  */
-#[Fillable(['business_id', 'name', 'phone', 'email', 'address', 'city', 'region', 'landmark', 'notes'])]
+#[Fillable(['business_id', 'name', 'phone', 'email', 'address', 'city', 'region', 'country', 'latitude', 'longitude', 'mapbox_id', 'landmark', 'notes'])]
 final class Customer extends Model
 {
     /** @use HasFactory<CustomerFactory> */
@@ -59,5 +63,16 @@ final class Customer extends Model
     public function orders(): HasMany
     {
         return $this->hasMany(Order::class);
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'latitude' => 'float',
+            'longitude' => 'float',
+        ];
     }
 }

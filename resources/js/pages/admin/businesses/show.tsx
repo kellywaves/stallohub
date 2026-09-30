@@ -1,26 +1,29 @@
-import { Head, Link } from "@inertiajs/react";
-import { Mail, RotateCw, UserRoundPen, X } from "lucide-react";
-import BusinessStatusBadge from "@/components/admin/businesses/business-status-badge";
-import ChangeOwnerDialog from "@/components/admin/businesses/change-owner-dialog";
+import { Head, Link } from '@inertiajs/react';
+import { Mail, Pencil, RotateCw, UserRoundPen, X } from 'lucide-react';
+import BusinessStatusBadge from '@/components/admin/businesses/business-status-badge';
+import ChangeOwnerDialog from '@/components/admin/businesses/change-owner-dialog';
 import type {
     BusinessDetails,
     BusinessInvitation,
-} from "@/components/admin/businesses/types";
-import Heading from "@/components/heading";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+} from '@/components/admin/businesses/types';
+import Heading from '@/components/heading';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import {
     Card,
     CardContent,
     CardDescription,
     CardHeader,
     CardTitle,
-} from "@/components/ui/card";
-import { index as businessesIndex } from "@/routes/admin/businesses";
+} from '@/components/ui/card';
+import {
+    edit as businessesEdit,
+    index as businessesIndex,
+} from '@/routes/admin/businesses';
 import {
     resend as resendInvitation,
     revoke as revokeInvitation,
-} from "@/routes/admin/businesses/invitations";
+} from '@/routes/admin/businesses/invitations';
 
 interface Props {
     business: BusinessDetails;
@@ -29,14 +32,14 @@ interface Props {
 
 function invitationState(invitation: BusinessInvitation): string {
     if (invitation.accepted_at) {
-        return "Accepted";
+        return 'Accepted';
     }
 
     if (invitation.revoked_at) {
-        return "Revoked";
+        return 'Revoked';
     }
 
-    return invitation.is_pending ? "Pending" : "Expired";
+    return invitation.is_pending ? 'Pending' : 'Expired';
 }
 
 export default function ShowBusiness({ business, invitations }: Props) {
@@ -58,14 +61,23 @@ export default function ShowBusiness({ business, invitations }: Props) {
                         <BusinessStatusBadge status={business.status} />
                     </div>
 
-                    {business.is_pending && (
-                        <ChangeOwnerDialog businessSlug={business.slug}>
-                            <Button variant="outline">
-                                <UserRoundPen className="mr-2 size-4" />
-                                Change owner
-                            </Button>
-                        </ChangeOwnerDialog>
-                    )}
+                    <div className="flex flex-wrap gap-2">
+                        <Button variant="outline" asChild>
+                            <Link href={businessesEdit(business.slug)}>
+                                <Pencil className="mr-2 size-4" />
+                                Edit details
+                            </Link>
+                        </Button>
+
+                        {business.is_pending && (
+                            <ChangeOwnerDialog businessSlug={business.slug}>
+                                <Button variant="outline">
+                                    <UserRoundPen className="mr-2 size-4" />
+                                    Change owner
+                                </Button>
+                            </ChangeOwnerDialog>
+                        )}
+                    </div>
                 </div>
 
                 <div className="grid gap-6 lg:grid-cols-2">
@@ -86,7 +98,7 @@ export default function ShowBusiness({ business, invitations }: Props) {
                                         business.country,
                                     ]
                                         .filter(Boolean)
-                                        .join(", ")}
+                                        .join(', ')}
                                 />
                                 <Detail
                                     label="Currency"
@@ -107,7 +119,7 @@ export default function ShowBusiness({ business, invitations }: Props) {
                             <CardTitle>Members</CardTitle>
                             <CardDescription>
                                 {business.members.length === 0
-                                    ? "Nobody has joined yet."
+                                    ? 'Nobody has joined yet.'
                                     : `${business.members.length} joined`}
                             </CardDescription>
                         </CardHeader>
@@ -152,7 +164,7 @@ export default function ShowBusiness({ business, invitations }: Props) {
                                                 invitation.email}
                                         </p>
                                         <p className="truncate text-muted-foreground">
-                                            {invitation.email} ·{" "}
+                                            {invitation.email} ·{' '}
                                             {invitation.role}
                                             {invitation.inviter &&
                                                 ` · by ${invitation.inviter}`}
@@ -161,8 +173,8 @@ export default function ShowBusiness({ business, invitations }: Props) {
                                     <Badge
                                         variant={
                                             invitation.is_pending
-                                                ? "secondary"
-                                                : "outline"
+                                                ? 'secondary'
+                                                : 'outline'
                                         }
                                     >
                                         {invitationState(invitation)}
@@ -202,7 +214,7 @@ export default function ShowBusiness({ business, invitations }: Props) {
                                                 preserveScroll
                                                 onBefore={() =>
                                                     confirm(
-                                                        "Revoke this invitation? The link will stop working.",
+                                                        'Revoke this invitation? The link will stop working.',
                                                     )
                                                 }
                                             >
@@ -225,11 +237,11 @@ function Detail({ label, value }: { label: string; value: string | null }) {
     return (
         <div className="grid grid-cols-3 gap-2">
             <dt className="text-muted-foreground">{label}</dt>
-            <dd className="col-span-2 break-words">{value || "—"}</dd>
+            <dd className="col-span-2 break-words">{value || '—'}</dd>
         </div>
     );
 }
 
 ShowBusiness.layout = {
-    breadcrumbs: [{ title: "Businesses", href: businessesIndex() }],
+    breadcrumbs: [{ title: 'Businesses', href: businessesIndex() }],
 };

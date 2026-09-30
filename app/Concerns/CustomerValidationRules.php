@@ -15,6 +15,8 @@ use Illuminate\Validation\Rules\Unique;
  */
 trait CustomerValidationRules
 {
+    use LocationValidationRules;
+
     /**
      * @return array<string, string>
      */
@@ -35,9 +37,7 @@ trait CustomerValidationRules
             'name' => ['required', 'string', 'max:255'],
             'phone' => ['required', 'string', 'regex:/^\+\d{9,15}$/', $uniquePhone],
             'email' => ['nullable', 'string', 'email', 'max:255'],
-            'address' => ['nullable', 'string', 'max:255'],
-            'city' => ['nullable', 'string', 'max:255'],
-            'region' => ['nullable', 'string', 'max:255'],
+            ...self::locationRules(),
             'landmark' => ['nullable', 'string', 'max:255'],
             'notes' => ['nullable', 'string', 'max:2000'],
         ];

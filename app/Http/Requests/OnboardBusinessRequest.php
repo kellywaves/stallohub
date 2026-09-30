@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests;
 
+use App\Concerns\LocationValidationRules;
 use App\Enums\BusinessType;
 use App\Models\Business;
 use Illuminate\Contracts\Validation\ValidationRule;
@@ -12,6 +13,8 @@ use Illuminate\Validation\Rule;
 
 final class OnboardBusinessRequest extends FormRequest
 {
+    use LocationValidationRules;
+
     /**
      * @return array<string, array<int, string>>
      */
@@ -45,9 +48,8 @@ final class OnboardBusinessRequest extends FormRequest
             'description' => ['nullable', 'string', 'max:1000'],
             'email' => ['required', 'string', 'email', 'max:255', Rule::unique('businesses', 'email')],
             'phone' => ['nullable', 'string', 'max:20', Rule::unique('businesses', 'phone')],
-            'address' => ['nullable', 'string', 'max:255'],
+            ...self::locationRules(required: true),
             'city' => ['required', 'string', 'max:255'],
-            'region' => ['nullable', 'string', 'max:255'],
             'country' => ['required', 'string', 'size:2'],
             'currency' => ['required', 'string', 'size:3'],
             ...self::ownerRules(),

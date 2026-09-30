@@ -1,37 +1,51 @@
-import { Head, Link, router, setLayoutProps } from "@inertiajs/react";
-import { Ban, CircleCheck, CircleX } from "lucide-react";
-import Heading from "@/components/heading";
-import EditDeliveryDialog from "@/components/orders/edit-delivery-dialog";
-import FulfillmentProgress from "@/components/orders/fulfillment-progress";
-import { OrderBadges } from "@/components/orders/order-status-badges";
-import ShareOrderButtons from "@/components/orders/share-order-buttons";
-import type { Option } from "@/components/orders/types";
-import { Button } from "@/components/ui/button";
+import { Head, Link, router, setLayoutProps } from '@inertiajs/react';
+import { Ban, CircleCheck, CircleX, Pencil } from 'lucide-react';
+import CouponField from '@/components/coupons/coupon-field';
+import Heading from '@/components/heading';
+import EditDeliveryDialog from '@/components/orders/edit-delivery-dialog';
+import FulfillmentProgress from '@/components/orders/fulfillment-progress';
+import OrderPayments from '@/components/orders/order-payments';
+import type { OrderPayment } from '@/components/orders/order-payments';
+import { OrderBadges } from '@/components/orders/order-status-badges';
+import ShareOrderButtons from '@/components/orders/share-order-buttons';
+import type { Option } from '@/components/orders/types';
+import { Button } from '@/components/ui/button';
 import {
     Card,
     CardContent,
     CardDescription,
     CardHeader,
     CardTitle,
-} from "@/components/ui/card";
-import { useMoney } from "@/lib/money";
-import { cn } from "@/lib/utils";
-import { show as customersShow } from "@/routes/customers";
-import { index as ordersIndex, show as ordersShow } from "@/routes/orders";
-import { store as cancelOrder } from "@/routes/orders/cancellation";
-import { update as updateFulfillment } from "@/routes/orders/fulfillment";
-import { update as updatePayment } from "@/routes/orders/payment";
+} from '@/components/ui/card';
+import { useMoney } from '@/lib/money';
+import { cn } from '@/lib/utils';
+import { show as customersShow } from '@/routes/customers';
+import { index as ordersIndex, show as ordersShow } from '@/routes/orders';
+import { store as cancelOrder } from '@/routes/orders/cancellation';
+import {
+    destroy as destroyOrderCoupon,
+    store as storeOrderCoupon,
+} from '@/routes/orders/coupon';
+import { edit as editOrderItems } from '@/routes/orders/items';
+import { update as updateFulfillment } from '@/routes/orders/fulfillment';
+import { update as updatePayment } from '@/routes/orders/payment';
 
 type OrderDetails = {
     id: string;
     order_number: number;
     subtotal: string;
     discount: string;
+    coupon_discount: string;
+    coupon: { code: string; summary: string } | null;
     tax: string;
     total: string;
     delivery_address: string | null;
     delivery_city: string | null;
     delivery_region: string | null;
+    delivery_country: string | null;
+    delivery_latitude: number | string | null;
+    delivery_longitude: number | string | null;
+    delivery_mapbox_id: string | null;
     delivery_landmark: string | null;
     notes: string | null;
     expires_at: string | null;
@@ -70,12 +84,15 @@ type StockMovement = {
 interface Props {
     order: OrderDetails;
     stockMovements: StockMovement[];
+    payments: OrderPayment[];
     share: { url: string; whatsapp_url: string | null };
     actions: {
         can_update: boolean;
         can_mark_paid: boolean;
         can_mark_failed: boolean;
         can_cancel: boolean;
+        can_edit_items: boolean;
+        can_change_coupon: boolean;
         next_fulfillment_step: Option | null;
     };
 }
@@ -83,6 +100,7 @@ interface Props {
 export default function ShowOrder({
     order,
     stockMovements,
+    payments,
     share,
     actions,
 }: Props) {
@@ -90,16 +108,16 @@ export default function ShowOrder({
 
     setLayoutProps({
         breadcrumbs: [
-            { title: "Orders", href: ordersIndex() },
+            { title: 'Orders', href: ordersIndex() },
             { title: `#${order.order_number}`, href: ordersShow(order.id) },
         ],
     });
 
     const awaitingPayment =
-        order.payment_status !== "paid" &&
-        !["completed", "cancelled", "expired"].includes(order.status);
+        order.payment_status !== 'paid' &&
+        !['completed', 'cancelled', 'expired'].includes(order.status);
 
-    const recordPayment = (outcome: "paid" | "failed") =>
+    const recordPayment = (outcome: 'paid' | 'failed') =>
         router.put(
             updatePayment.url(order.id),
             { payment_status: outcome },
@@ -136,7 +154,7 @@ export default function ShowOrder({
                     <div className="grid gap-2">
                         <Heading
                             title={`Order #${order.order_number}`}
-                            description={`Placed ${new Date(order.created_at).toLocaleString()}${order.created_by ? ` by ${order.created_by}` : ""}`}
+                            description={`Placed ${new Date(order.created_at).toLocaleString()}${order.created_by ? ` by ${order.created_by}` : ''}`}
                         />
                         <OrderBadges
                             status={order.status}
@@ -150,8 +168,16 @@ export default function ShowOrder({
                             url={share.url}
                             whatsappUrl={share.whatsapp_url}
                         />
+                        {actions.can_edit_items && (
+                            <Button variant="outline" asChild>
+                                <Link href={editOrderItems(order.id)}>
+                                    <Pencil className="mr-2 size-4" />
+                                    Edit items
+                                </Link>
+                            </Button>
+                        )}
                         {actions.can_mark_paid && (
-                            <Button onClick={() => recordPayment("paid")}>
+                            <Button onClick={() => recordPayment('paid')}>
                                 <CircleCheck className="mr-2 size-4" />
                                 Mark as paid
                             </Button>
@@ -159,7 +185,7 @@ export default function ShowOrder({
                         {actions.can_mark_failed && (
                             <Button
                                 variant="outline"
-                                onClick={() => recordPayment("failed")}
+                                onClick={() => recordPayment('failed')}
                             >
                                 <CircleX className="mr-2 size-4" />
                                 Payment failed
@@ -174,9 +200,9 @@ export default function ShowOrder({
                     </div>
                 </div>
 
-                {order.status === "pending" && order.expires_at && (
+                {order.status === 'pending' && order.expires_at && (
                     <p className="rounded-md border bg-muted/40 p-3 text-sm">
-                        Waiting for payment. If it is not paid by{" "}
+                        Waiting for payment. If it is not paid by{' '}
                         {new Date(order.expires_at).toLocaleString()}, this
                         order is cancelled automatically and its stock released.
                     </p>
@@ -186,9 +212,9 @@ export default function ShowOrder({
                     <CardHeader>
                         <CardTitle>Fulfillment</CardTitle>
                         <CardDescription>
-                            {order.payment_status === "paid"
-                                ? "Paid. Move it along one step at a time; it completes when delivered."
-                                : "Fulfillment starts once the order is paid."}
+                            {order.payment_status === 'paid'
+                                ? 'Paid. Move it along one step at a time; it completes when delivered.'
+                                : 'Fulfillment starts once the order is paid.'}
                         </CardDescription>
                     </CardHeader>
                     <CardContent className="grid gap-4">
@@ -199,7 +225,7 @@ export default function ShowOrder({
                             <p className="text-sm text-muted-foreground">
                                 {actions.can_mark_paid
                                     ? 'Use "Mark as paid" above when the customer pays, then you can start preparing it.'
-                                    : "This order has not been paid yet."}
+                                    : 'This order has not been paid yet.'}
                             </p>
                         )}
                         {actions.next_fulfillment_step && (
@@ -211,12 +237,14 @@ export default function ShowOrder({
                                     )
                                 }
                             >
-                                Mark as{" "}
+                                Mark as{' '}
                                 {actions.next_fulfillment_step.label.toLowerCase()}
                             </Button>
                         )}
                     </CardContent>
                 </Card>
+
+                <OrderPayments payments={payments} />
 
                 <div className="grid gap-6 lg:grid-cols-3">
                     <Card className="lg:col-span-2">
@@ -240,7 +268,7 @@ export default function ShowOrder({
                                             <p className="text-muted-foreground">
                                                 {item.variation_name &&
                                                     `${item.variation_name} · `}
-                                                {item.quantity} ×{" "}
+                                                {item.quantity} ×{' '}
                                                 {money(item.unit_price)}
                                             </p>
                                         </div>
@@ -259,6 +287,11 @@ export default function ShowOrder({
                                         −{money(order.discount)}
                                     </Row>
                                 )}
+                                {order.coupon && (
+                                    <Row label={`Coupon ${order.coupon.code}`}>
+                                        −{money(order.coupon_discount)}
+                                    </Row>
+                                )}
                                 {Number(order.tax) > 0 && (
                                     <Row label="Tax">{money(order.tax)}</Row>
                                 )}
@@ -267,6 +300,19 @@ export default function ShowOrder({
                                     <span>{money(order.total)}</span>
                                 </div>
                             </div>
+                            {(order.coupon || actions.can_change_coupon) && (
+                                <CouponField
+                                    appliedCode={order.coupon?.code ?? null}
+                                    discount={money(order.coupon_discount)}
+                                    applyAction={storeOrderCoupon.form(
+                                        order.id,
+                                    )}
+                                    removeAction={destroyOrderCoupon.form(
+                                        order.id,
+                                    )}
+                                    canChange={actions.can_change_coupon}
+                                />
+                            )}
                         </CardContent>
                     </Card>
 
@@ -302,28 +348,19 @@ export default function ShowOrder({
                                 {actions.can_update && (
                                     <EditDeliveryDialog
                                         orderId={order.id}
-                                        delivery={{
-                                            delivery_address:
-                                                order.delivery_address,
-                                            delivery_city: order.delivery_city,
-                                            delivery_region:
-                                                order.delivery_region,
-                                            delivery_landmark:
-                                                order.delivery_landmark,
-                                            notes: order.notes,
-                                        }}
+                                        delivery={order}
                                     />
                                 )}
                             </CardHeader>
                             <CardContent className="grid gap-1 text-sm">
-                                <p>{order.delivery_address || "—"}</p>
+                                <p>{order.delivery_address || '—'}</p>
                                 <p className="text-muted-foreground">
                                     {[
                                         order.delivery_city,
                                         order.delivery_region,
                                     ]
                                         .filter(Boolean)
-                                        .join(", ")}
+                                        .join(', ')}
                                 </p>
                                 {order.delivery_landmark && (
                                     <p className="text-muted-foreground">
@@ -344,7 +381,7 @@ export default function ShowOrder({
                                 <p>{order.payment_method}</p>
                                 {order.paid_at && (
                                     <p className="text-muted-foreground">
-                                        Paid{" "}
+                                        Paid{' '}
                                         {new Date(
                                             order.paid_at,
                                         ).toLocaleString()}
@@ -352,7 +389,7 @@ export default function ShowOrder({
                                 )}
                                 {order.completed_at && (
                                     <p className="text-muted-foreground">
-                                        Completed{" "}
+                                        Completed{' '}
                                         {new Date(
                                             order.completed_at,
                                         ).toLocaleString()}
@@ -375,16 +412,16 @@ export default function ShowOrder({
                                             <span>
                                                 {movement.type}
                                                 <span className="text-muted-foreground">
-                                                    {" "}
+                                                    {' '}
                                                     · {movement.product}
                                                 </span>
                                             </span>
                                             <span
                                                 className={cn(
-                                                    "tabular-nums",
+                                                    'tabular-nums',
                                                     movement.quantity > 0
-                                                        ? "text-emerald-600 dark:text-emerald-400"
-                                                        : "text-destructive",
+                                                        ? 'text-emerald-600 dark:text-emerald-400'
+                                                        : 'text-destructive',
                                                 )}
                                             >
                                                 {movement.quantity > 0

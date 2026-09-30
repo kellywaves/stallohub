@@ -47,6 +47,7 @@ final readonly class BuildOrderWhatsAppLink
             "Here is your order #{$order->order_number} from {$order->business->name}:",
             $lines,
             (float) $order->discount > 0 ? 'Discount: −'.$this->money($order->discount, $currency) : null,
+            (float) $order->coupon_discount > 0 ? "Coupon {$order->coupon?->code}: −".$this->money($order->coupon_discount, $currency) : null,
             "*Total: {$this->money($order->total, $currency)}*",
             '',
             'Confirm your delivery details and pay here:',

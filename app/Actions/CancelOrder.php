@@ -15,6 +15,7 @@ final readonly class CancelOrder
     public function __construct(
         private LockOrder $lockOrder,
         private ReleaseOrderReservation $releaseReservation,
+        private ReleaseOrderCoupon $releaseCoupon,
     ) {
         //
     }
@@ -36,6 +37,7 @@ final readonly class CancelOrder
             }
 
             $this->releaseReservation->handle($order, __('Order cancelled'), $actingUser);
+            $this->releaseCoupon->handle($order);
 
             $order->update(['status' => OrderStatus::Cancelled, 'expires_at' => null]);
 

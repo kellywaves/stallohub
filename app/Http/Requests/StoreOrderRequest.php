@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace App\Http\Requests;
 
 use App\Enums\PaymentMethod;
+use App\Models\Business;
 use App\Models\Order;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
 final class StoreOrderRequest extends FormRequest
 {
@@ -43,14 +45,11 @@ final class StoreOrderRequest extends FormRequest
             'items.*.product_variation_id' => ['required', 'string'],
             'items.*.quantity' => ['required', 'integer', 'min:1', 'max:10000'],
 
-            'delivery_address' => ['nullable', 'string', 'max:255'],
-            'delivery_city' => ['nullable', 'string', 'max:255'],
-            'delivery_region' => ['nullable', 'string', 'max:255'],
-            'delivery_landmark' => ['nullable', 'string', 'max:255'],
             'notes' => ['nullable', 'string', 'max:2000'],
 
             'discount' => $money,
             'tax' => $money,
+            'coupon_code' => ['nullable', 'string', 'max:50'],
 
             'payment_method' => ['required', Rule::enum(PaymentMethod::class)],
             'already_paid' => ['boolean'],
@@ -58,7 +57,30 @@ final class StoreOrderRequest extends FormRequest
     }
 
     /**
-     * @return array{name: string, phone: string, email: string|null, address: string|null, city: string|null, region: string|null, landmark: string|null}
+     * "Online" means the customer pays through Paystack from their order link, so the business
+     * must be able to take online payments and the order cannot already be paid.
+     *
+     * @return array<int, callable(Validator): void>
+     */
+    public function after(): array
+    {
+        return [
+            function (Validator $validator): void {
+                if ($this->input('payment_method') !== PaymentMethod::Online->value) {
+                    return;
+                }
+
+                if ($this->boolean('already_paid')) {
+                    $validator->errors()->add('payment_method', __('Choose how the customer paid.'));
+                } elseif (Business::query()->find(getPermissionsTeamId())?->acceptsOnlinePayments() !== true) {
+                    $validator->errors()->add('payment_method', __('Set up payouts before taking online payments.'));
+                }
+            },
+        ];
+    }
+
+    /**
+     * @return array{name: string, phone: string, email: string|null}
      */
     public function newCustomer(): array
     {
@@ -66,10 +88,6 @@ final class StoreOrderRequest extends FormRequest
             'name' => $this->string('customer.name')->trim()->toString(),
             'phone' => $this->string('customer.phone')->toString(),
             'email' => $this->input('customer.email'),
-            'address' => $this->input('delivery_address'),
-            'city' => $this->input('delivery_city'),
-            'region' => $this->input('delivery_region'),
-            'landmark' => $this->input('delivery_landmark'),
         ];
     }
 
@@ -88,13 +106,10 @@ final class StoreOrderRequest extends FormRequest
     }
 
     /**
-     * @return array<string, string|null>
+     * @return array<string, string|float|null>
      */
     public function orderDetails(): array
     {
-        return $this->safe()->only([
-            'delivery_address', 'delivery_city', 'delivery_region', 'delivery_landmark', 'notes',
-            'discount', 'tax',
-        ]);
+        return $this->safe()->only(['notes', 'discount', 'tax']);
     }
 }

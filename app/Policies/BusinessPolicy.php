@@ -6,6 +6,7 @@ namespace App\Policies;
 
 use App\Models\Business;
 use App\Models\User;
+use Illuminate\Auth\Access\Response;
 
 final class BusinessPolicy
 {
@@ -34,11 +35,15 @@ final class BusinessPolicy
     }
 
     /**
-     * Determine whether the user can update the model.
+     * Members edit only the business they are working in; super-admins pass through Gate::before.
      */
-    public function update(User $user, Business $business): bool
+    public function update(User $user, Business $business): Response
     {
-        return false;
+        if ($business->id !== getPermissionsTeamId()) {
+            return Response::denyAsNotFound();
+        }
+
+        return $user->can('business:update') ? Response::allow() : Response::deny();
     }
 
     /**

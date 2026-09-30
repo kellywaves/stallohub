@@ -1,5 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../wayfinder'
 import delivery from './delivery'
+import coupon from './coupon'
+import payments from './payments'
 /**
 * @see \App\Http\Controllers\Storefront\PublicOrderController::show
 * @see app/Http/Controllers/Storefront/PublicOrderController.php:19
@@ -108,6 +110,8 @@ show.form = showForm
 const publicOrders = {
     show: Object.assign(show, show),
     delivery: Object.assign(delivery, delivery),
+    coupon: Object.assign(coupon, coupon),
+    payments: Object.assign(payments, payments),
 }
 
 export default publicOrders

@@ -293,3 +293,8 @@
     --radius-4xl:
         calc(var(--radius) * 2.6);
 }
+
+/* Radix dialogs disable pointer events on <body>; Mapbox mounts its suggestions there. */
+mapbox-search-listbox {
+    pointer-events: auto;
+}
