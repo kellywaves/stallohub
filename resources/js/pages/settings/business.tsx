@@ -1,6 +1,7 @@
 import { Head } from '@inertiajs/react';
 import type { Option } from '@/components/admin/businesses/types';
 import BusinessForm from '@/components/businesses/business-form';
+import StoreLinkCard from '@/components/businesses/store-link-card';
 import type { EditableBusiness } from '@/components/businesses/business-form';
 import Heading from '@/components/heading';
 import { edit, update } from '@/routes/business';
@@ -8,9 +9,11 @@ import { edit, update } from '@/routes/business';
 export default function BusinessSettings({
     business,
     businessTypes,
+    storeUrl,
 }: {
     business: EditableBusiness;
     businessTypes: Option[];
+    storeUrl: string;
 }) {
     return (
         <>
@@ -24,6 +27,8 @@ export default function BusinessSettings({
                     title="Business"
                     description="Update how your business appears to customers and where it is located"
                 />
+
+                <StoreLinkCard url={storeUrl} businessName={business.name} />
 
                 <BusinessForm
                     business={business}

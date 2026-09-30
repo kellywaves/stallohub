@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Actions\AdvanceFulfillment;
 use App\Actions\CancelOrder;
+use App\Actions\ConfirmOrder;
 use App\Actions\CreateOrder;
 use App\Actions\ExpireOrder;
 use App\Actions\MarkOrderPaid;
@@ -225,13 +226,13 @@ test('fulfillment moves one step at a time', function (): void {
         ->toThrow(InvalidOrderTransition::class, 'This order is already completed.');
 });
 
-test('fulfillment is blocked until the order is paid', function (Closure $prepare): void {
+test('fulfillment is blocked until the order is paid or confirmed', function (Closure $prepare): void {
     $order = placeOrder($this->business, $this->variation);
     $prepare($order);
 
     expect($order->nextFulfillmentStep())->toBeNull()
         ->and(fn () => app(AdvanceFulfillment::class)->handle($order, FulfillmentStatus::Preparing))
-        ->toThrow(InvalidOrderTransition::class, 'Mark this order as paid before preparing it.');
+        ->toThrow(InvalidOrderTransition::class, 'Confirm this order or mark it as paid before preparing it.');
 
     expect($order->refresh()->fulfillment_status)->toBe(FulfillmentStatus::Unfulfilled);
 
@@ -242,6 +243,42 @@ test('fulfillment is blocked until the order is paid', function (Closure $prepar
 })->with([
     'payment pending' => fn (Order $order) => null,
     'payment failed' => fn (Order $order) => app(MarkOrderPaymentFailed::class)->handle($order),
+]);
+
+test('the merchant confirms a pay on delivery order, which stops expiry and completes once delivered and paid', function (): void {
+    $order = placeOrder($this->business, $this->variation, 2, PaymentMethod::Cash);
+
+    app(ConfirmOrder::class)->handle($order);
+
+    expect($order->refresh()->status)->toBe(OrderStatus::Confirmed)
+        ->and($order->expires_at)->toBeNull()
+        ->and($order->isPaid())->toBeFalse();
+
+    $this->travel(Order::UNTOUCHED_HOLD_HOURS + 1)->hours();
+    expect(app(ExpireOrder::class)->handle($order))->toBeFalse();
+
+    advanceTo($order, FulfillmentStatus::Delivered);
+
+    expect($order->refresh()->status)->toBe(OrderStatus::Confirmed)
+        ->and($order->fulfillment_status)->toBe(FulfillmentStatus::Delivered);
+
+    app(MarkOrderPaid::class)->handle($order);
+
+    expect($order->refresh()->status)->toBe(OrderStatus::Completed)
+        ->and($this->variation->refresh()->stock_quantity)->toBe(3)
+        ->and(ledgerFor($order))->toBe([['reservation', -2], ['release', 2], ['sale', -2]]);
+});
+
+test('only pending orders can be confirmed', function (Closure $prepare): void {
+    $order = placeOrder($this->business, $this->variation);
+    $prepare($order);
+
+    expect(fn () => app(ConfirmOrder::class)->handle($order))
+        ->toThrow(InvalidOrderTransition::class, 'Only pending orders can be confirmed.');
+})->with([
+    'already confirmed' => fn (Order $order) => app(ConfirmOrder::class)->handle($order),
+    'paid' => fn (Order $order) => app(MarkOrderPaid::class)->handle($order),
+    'cancelled' => fn (Order $order) => app(CancelOrder::class)->handle($order),
 ]);
 
 test('closed orders cannot move in fulfillment', function (): void {

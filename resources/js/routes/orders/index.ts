@@ -4,6 +4,7 @@ import coupon from './coupon'
 import payment from './payment'
 import fulfillment from './fulfillment'
 import cancellation from './cancellation'
+import confirmation from './confirmation'
 /**
 * @see \App\Http\Controllers\OrderController::index
 * @see app/Http/Controllers/OrderController.php:36
@@ -510,6 +511,7 @@ const orders = {
     payment: Object.assign(payment, payment),
     fulfillment: Object.assign(fulfillment, fulfillment),
     cancellation: Object.assign(cancellation, cancellation),
+    confirmation: Object.assign(confirmation, confirmation),
 }
 
 export default orders

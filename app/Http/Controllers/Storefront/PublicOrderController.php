@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Storefront;
 
+use App\Enums\BusinessStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Models\OrderItem;
@@ -18,7 +19,7 @@ final class PublicOrderController extends Controller
 {
     public function show(Order $order): Response
     {
-        $order->load(['business:id,name,currency,paystack_subaccount_code', 'business.media', 'items', 'customer:id,name', 'coupon:id,code']);
+        $order->load(['business:id,name,slug,status,currency,paystack_subaccount_code', 'business.media', 'items', 'customer:id,name', 'coupon:id,code']);
 
         return Inertia::render('public/order', [
             'order' => [
@@ -49,6 +50,7 @@ final class PublicOrderController extends Controller
             'business' => [
                 'name' => $order->business->name,
                 'logo_url' => $order->business->logoUrl('thumb') ?: null,
+                'store_url' => $order->business->status === BusinessStatus::Active ? route('storefront.show', $order->business) : null,
             ],
         ]);
     }

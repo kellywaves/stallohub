@@ -29,6 +29,7 @@ final class BusinessController extends Controller
         return Inertia::render('settings/business', [
             'business' => $business->editableDetails(),
             'businessTypes' => BusinessType::options(),
+            'storeUrl' => route('storefront.show', $business),
         ]);
     }
 
