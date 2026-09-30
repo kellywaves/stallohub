@@ -27,3 +27,5 @@ export function isWithinBounds(shop: Shop, bounds: MapBounds): boolean {
         shop.longitude <= bounds.east
     );
 }
+
+export type ShopTypeOption = { value: string; label: string };
