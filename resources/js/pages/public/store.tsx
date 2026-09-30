@@ -28,6 +28,7 @@ import { Spinner } from '@/components/ui/spinner';
 import { Textarea } from '@/components/ui/textarea';
 import { formatMoney } from '@/lib/money';
 import { cn } from '@/lib/utils';
+import { index as shopsIndex } from '@/routes/shops';
 import { store as placeOrder } from '@/routes/storefront/orders';
 
 type Variation = {
@@ -287,6 +288,13 @@ export default function Storefront({ business, categories, products }: Props) {
                             ))}
                         </ul>
                     )}
+
+                    <a
+                        href={shopsIndex.url()}
+                        className="text-center text-sm font-medium text-primary underline-offset-4 hover:underline"
+                    >
+                        Discover more shops near you
+                    </a>
                 </div>
             </div>
 

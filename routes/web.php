@@ -36,6 +36,7 @@ use App\Http\Controllers\Storefront\PublicOrderController;
 use App\Http\Controllers\Storefront\PublicOrderCouponController;
 use App\Http\Controllers\Storefront\PublicOrderDeliveryController;
 use App\Http\Controllers\Storefront\PublicOrderPaymentController;
+use App\Http\Controllers\Storefront\ShopDirectoryController;
 use App\Http\Controllers\Storefront\StorefrontController;
 use App\Http\Controllers\Storefront\StorefrontOrderController;
 use App\Http\Controllers\TeamInvitationController;
@@ -110,6 +111,8 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
             ->name('businesses.owner.update');
     });
 });
+
+Route::get('shops', [ShopDirectoryController::class, 'index'])->middleware('throttle:60,1')->name('shops.index');
 
 Route::middleware('throttle:60,1')->prefix('s/{business:slug}')->name('storefront.')->group(function (): void {
     Route::get('/', [StorefrontController::class, 'show'])->name('show');
