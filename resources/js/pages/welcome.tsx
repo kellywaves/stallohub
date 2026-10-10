@@ -10,7 +10,16 @@ import {
 } from 'lucide-react';
 import type { ReactNode } from 'react';
 import AppLogoIcon from '@/components/app-logo-icon';
+import StorePreview from '@/components/storefront/store-preview';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import {
+    Card,
+    CardContent,
+    CardDescription,
+    CardHeader,
+    CardTitle,
+} from '@/components/ui/card';
 import { dashboard, login, register } from '@/routes';
 import { show as onboardingShow } from '@/routes/onboarding';
 import { index as shopsIndex } from '@/routes/shops';
@@ -90,9 +99,9 @@ export default function Welcome() {
                 <main>
                     <section className="mx-auto grid max-w-6xl gap-8 px-4 pt-10 pb-16 lg:grid-cols-2 lg:items-center lg:pt-20">
                         <div className="grid gap-6">
-                            <p className="w-fit rounded-full border px-3 py-1 text-xs font-medium text-muted-foreground">
+                            <Badge variant="secondary">
                                 For small businesses in Ghana and beyond
-                            </p>
+                            </Badge>
                             <h1 className="text-4xl leading-tight font-bold tracking-tight sm:text-5xl">
                                 Your shop online.
                                 <br />
@@ -120,40 +129,7 @@ export default function Welcome() {
                             </div>
                         </div>
 
-                        <div className="rounded-2xl border bg-muted/40 p-4 shadow-sm">
-                            <div className="grid gap-3 rounded-xl border bg-background p-4">
-                                <div className="aspect-[3/1] rounded-lg bg-gradient-to-br from-violet-500 to-fuchsia-400" />
-                                <div className="flex items-center gap-3">
-                                    <div className="-mt-10 size-14 rounded-xl border-4 border-background bg-amber-400" />
-                                    <div>
-                                        <p className="font-semibold">
-                                            Kofi Threads
-                                        </p>
-                                        <p className="text-xs text-muted-foreground">
-                                            stallohub.com/s/kofi-threads
-                                        </p>
-                                    </div>
-                                </div>
-                                <div className="grid grid-cols-3 gap-2">
-                                    {['GHS 150', 'GHS 220', 'GHS 95'].map(
-                                        (price) => (
-                                            <div
-                                                key={price}
-                                                className="grid gap-1 rounded-lg border p-2"
-                                            >
-                                                <div className="aspect-square rounded bg-muted" />
-                                                <p className="text-xs font-medium">
-                                                    {price}
-                                                </p>
-                                            </div>
-                                        ),
-                                    )}
-                                </div>
-                                <div className="rounded-lg bg-primary px-3 py-2 text-center text-sm font-medium text-primary-foreground">
-                                    View cart · 2 items
-                                </div>
-                            </div>
-                        </div>
+                        <StorePreview />
                     </section>
 
                     <section className="border-y bg-muted/40">
@@ -190,17 +166,22 @@ export default function Welcome() {
                                 </Tile>
                             ))}
                         </ul>
-                        <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-primary p-6 text-primary-foreground">
-                            <p className="text-lg font-semibold">
-                                Ready to open your shop?
-                            </p>
-                            <Button size="lg" variant="secondary" asChild>
-                                <Link href={startSelling}>
-                                    Start selling
-                                    <ArrowRight className="ml-2 size-4" />
-                                </Link>
-                            </Button>
-                        </div>
+                        <Card
+                            size="sm"
+                            className="bg-primary text-primary-foreground ring-0"
+                        >
+                            <CardContent className="flex flex-wrap items-center justify-between gap-4">
+                                <p className="text-lg font-semibold">
+                                    Ready to open your shop?
+                                </p>
+                                <Button size="lg" variant="secondary" asChild>
+                                    <Link href={startSelling}>
+                                        Start selling
+                                        <ArrowRight className="ml-2 size-4" />
+                                    </Link>
+                                </Button>
+                            </CardContent>
+                        </Card>
                     </section>
                 </main>
 
@@ -232,12 +213,16 @@ function Tile({
     children: ReactNode;
 }) {
     return (
-        <li className="grid gap-2 rounded-xl border bg-background p-5">
-            <span className="flex size-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                {icon}
-            </span>
-            <p className="font-semibold">{title}</p>
-            <p className="text-sm text-muted-foreground">{children}</p>
+        <li>
+            <Card size="sm" className="h-full">
+                <CardHeader>
+                    <span className="mb-2 flex size-10 items-center justify-center bg-primary/10 text-primary">
+                        {icon}
+                    </span>
+                    <CardTitle className="text-sm">{title}</CardTitle>
+                    <CardDescription>{children}</CardDescription>
+                </CardHeader>
+            </Card>
         </li>
     );
 }

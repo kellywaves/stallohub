@@ -22,7 +22,7 @@ export default function StoreHeader({ business }: { business: Business }) {
     const isLong = (description?.length ?? 0) > LONG_DESCRIPTION;
 
     return (
-        <header className="overflow-hidden  border bg-background">
+        <header className="overflow-hidden border bg-background">
             {coverUrl ? (
                 <img
                     src={coverUrl}
@@ -37,7 +37,7 @@ export default function StoreHeader({ business }: { business: Business }) {
             )}
 
             <div className="px-4 pb-4 sm:px-5 sm:pb-5">
-                <div className="relative -mt-10 flex size-20 items-center justify-center overflow-hidden  border-4 border-background bg-background shadow-sm sm:-mt-12 sm:size-24">
+                <div className="relative -mt-10 flex size-20 items-center justify-center overflow-hidden border-4 border-background bg-background shadow-sm sm:-mt-12 sm:size-24">
                     {logoUrl ? (
                         <img
                             src={logoUrl}
