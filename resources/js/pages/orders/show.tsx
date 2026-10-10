@@ -35,6 +35,7 @@ import { update as updatePayment } from '@/routes/orders/payment';
 type OrderDetails = {
     id: string;
     order_number: number;
+    tracking_code: string | null;
     subtotal: string;
     discount: string;
     coupon_discount: string;
@@ -161,7 +162,7 @@ export default function ShowOrder({
                     <div className="grid gap-2">
                         <Heading
                             title={`Order #${order.order_number}`}
-                            description={`Placed ${new Date(order.created_at).toLocaleString()}${order.created_by ? ` by ${order.created_by}` : ` via ${order.source.toLowerCase()}`}`}
+                            description={`${order.tracking_code ? `${order.tracking_code} · ` : ''}Placed ${new Date(order.created_at).toLocaleString()}${order.created_by ? ` by ${order.created_by}` : ` via ${order.source.toLowerCase()}`}`}
                         />
                         <OrderBadges
                             status={order.status}

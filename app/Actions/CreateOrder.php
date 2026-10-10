@@ -31,6 +31,7 @@ final readonly class CreateOrder
         private RecordInventoryTransaction $recordTransaction,
         private MarkOrderPaid $markPaid,
         private ApplyCoupon $applyCoupon,
+        private AssignOrderTrackingCode $assignTrackingCode,
     ) {
         //
     }
@@ -106,6 +107,8 @@ final readonly class CreateOrder
 
                 $this->reserve($order, $line['variation'], $line['quantity'], $line['index'], $createdBy);
             }
+
+            $this->assignTrackingCode->handle($order);
 
             if ($couponCode !== null && mb_trim($couponCode) !== '') {
                 $this->applyCoupon->handle($order, $couponCode);

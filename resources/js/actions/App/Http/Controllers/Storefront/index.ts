@@ -1,4 +1,5 @@
 import ShopDirectoryController from './ShopDirectoryController'
+import OrderTrackingController from './OrderTrackingController'
 import StorefrontController from './StorefrontController'
 import StorefrontOrderController from './StorefrontOrderController'
 import StorefrontCouponCheckController from './StorefrontCouponCheckController'
@@ -10,6 +11,7 @@ import PaystackCallbackController from './PaystackCallbackController'
 
 const Storefront = {
     ShopDirectoryController: Object.assign(ShopDirectoryController, ShopDirectoryController),
+    OrderTrackingController: Object.assign(OrderTrackingController, OrderTrackingController),
     StorefrontController: Object.assign(StorefrontController, StorefrontController),
     StorefrontOrderController: Object.assign(StorefrontOrderController, StorefrontOrderController),
     StorefrontCouponCheckController: Object.assign(StorefrontCouponCheckController, StorefrontCouponCheckController),

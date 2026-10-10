@@ -1,0 +1,2 @@
+[     112ms] [LOG] 🔍 Browser logger active (MCP server detected). Posting to: http://localhost:8000/_boost/browser-logs @ http://localhost:8000/track?codes[]=qwam-ken-1002&codes[]=QWAM-XYZ-0001:116
+[     148ms] [INFO] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold @ http://localhost:8000/track?codes[]=qwam-ken-1002&codes[]=QWAM-XYZ-0001:203

@@ -10,6 +10,7 @@ declare(strict_types=1);
 use App\Http\Controllers\BusinessInvitationController;
 use App\Http\Controllers\InvitationAcceptanceController;
 use App\Http\Controllers\InvitationRegistrationController;
+use App\Http\Controllers\Storefront\OrderTrackingController;
 use App\Http\Controllers\Storefront\PaystackCallbackController;
 use App\Http\Controllers\Storefront\PublicOrderController;
 use App\Http\Controllers\Storefront\PublicOrderCouponController;
@@ -24,17 +25,20 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('shops', [ShopDirectoryController::class, 'index'])->middleware('throttle:60,1')->name('shops.index');
 
+// Tracking codes are sequential per shop, so looking them up must be slow.
+Route::get('track', [OrderTrackingController::class, 'show'])->middleware('throttle:10,1')->name('order-tracking.show');
+
 Route::middleware('throttle:60,1')->prefix('s/{business:slug}')->name('storefront.')->group(function (): void {
     Route::get('/', [StorefrontController::class, 'show'])->name('show');
     Route::post('orders', [StorefrontOrderController::class, 'store'])->middleware('throttle:10,1')->name('orders.store');
-    // Tight limit: codes are short and guessable, so trying many must be slow.
+
     Route::post('coupon-check', StorefrontCouponCheckController::class)->middleware('throttle:5,1')->name('coupon-check');
 });
 
 Route::middleware('throttle:60,1')->prefix('o/{order:public_token}')->name('public-orders.')->group(function (): void {
     Route::get('/', [PublicOrderController::class, 'show'])->name('show');
     Route::put('delivery', [PublicOrderDeliveryController::class, 'update'])->middleware('throttle:10,1')->name('delivery.update');
-    // Tight limits: codes are short and guessable, so trying many must be slow.
+
     Route::post('coupon', [PublicOrderCouponController::class, 'store'])->middleware('throttle:5,1')->name('coupon.store');
     Route::delete('coupon', [PublicOrderCouponController::class, 'destroy'])->middleware('throttle:10,1')->name('coupon.destroy');
     Route::post('payments', [PublicOrderPaymentController::class, 'store'])->middleware('throttle:10,1')->name('payments.store');

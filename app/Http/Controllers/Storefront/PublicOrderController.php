@@ -25,6 +25,7 @@ final class PublicOrderController extends Controller
             'order' => [
                 'token' => $order->public_token,
                 'order_number' => $order->order_number,
+                'tracking_code' => $order->tracking_code,
                 'status' => $order->status->value,
                 'payment_status' => $order->payment_status->value,
                 'fulfillment_status' => $order->fulfillment_status->value,

@@ -1,0 +1,46 @@
+[      98ms] [LOG] 🔍 Browser logger active (MCP server detected). Posting to: http://localhost:8000/_boost/browser-logs @ http://localhost:8000/track?codes[]=qwam-ken-1002&codes[]=QWAM-XYZ-0001:116
+[     227ms] [INFO] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold @ http://localhost:8000/track?codes[]=qwam-ken-1002&codes[]=QWAM-XYZ-0001:203
+[     290ms] Error: Hydration failed because the server rendered text didn't match the client. As a result this tree will be regenerated on the client. This can happen if a SSR-ed Client Component used:
+
+- A server/client branch `if (typeof window !== 'undefined')`.
+- Variable input such as `Date.now()` or `Math.random()` which changes each time it's called.
+- Date formatting in a user's locale which doesn't match the server.
+- External changing data without sending a snapshot of it along with the HTML.
+- Invalid HTML tag nesting.
+
+It can also happen if the client has a browser extension installed which messes with the HTML before React loaded.
+
+https://react.dev/link/hydration-mismatch
+
+  <TooltipProvider delayDuration={0}>
+    <TooltipProvider data-slot="tooltip-pr..." delayDuration={0}>
+      <TooltipProviderProvider scope={undefined} isOpenDelayedRef={{current:true}} delayDuration={0} onOpen={function} ...>
+        <Inertia initialPage={{...}} initialComponent={function TrackOrders} resolveComponent={function resolveComponent} ...>
+          <TrackOrders errors={{}} name="Laravel" auth={{user:null, ...}} pendingInvitations={[...]} sidebarOpen={true} ...>
+            <Head>
+            <div className="min-h-svh ...">
+              <div className="mx-auto fl...">
+                <header>
+                <form>
+                <section className="flex flex-..." aria-live="polite">
+                  <TrackingCard result={{code:"QWAM...", ...}}>
+                    <article className="flex flex-...">
+                      <div>
+                      <OrderBadges>
+                      <p className="text-sm te...">
++                       {" · placed 30 Sept 2026"}
+-                       {" · placed Sep 30, 2026"}
+                      ...
+                  ...
+        ...
+
+    at throwOnHydrationMismatch (https://stallohub.test:5173/node_modules/.vite/deps/@inertiajs_react.js?v=58d31ce7:9886:51)
+    at completeWork (https://stallohub.test:5173/node_modules/.vite/deps/@inertiajs_react.js?v=58d31ce7:13447:19)
+    at runWithFiberInDEV (https://stallohub.test:5173/node_modules/.vite/deps/@inertiajs_react.js?v=58d31ce7:7707:66)
+    at completeUnitOfWork (https://stallohub.test:5173/node_modules/.vite/deps/@inertiajs_react.js?v=58d31ce7:15977:15)
+    at performUnitOfWork (https://stallohub.test:5173/node_modules/.vite/deps/@inertiajs_react.js?v=58d31ce7:15913:23)
+    at workLoopSync (https://stallohub.test:5173/node_modules/.vite/deps/@inertiajs_react.js?v=58d31ce7:15807:37)
+    at renderRootSync (https://stallohub.test:5173/node_modules/.vite/deps/@inertiajs_react.js?v=58d31ce7:15791:6)
+    at performWorkOnRoot (https://stallohub.test:5173/node_modules/.vite/deps/@inertiajs_react.js?v=58d31ce7:15441:181)
+    at performWorkOnRootViaSchedulerTask (https://stallohub.test:5173/node_modules/.vite/deps/@inertiajs_react.js?v=58d31ce7:16597:4)
+    at MessagePort.performWorkUntilDeadline (https://stallohub.test:5173/node_modules/.vite/deps/@inertiajs_react.js?v=58d31ce7:6799:38)

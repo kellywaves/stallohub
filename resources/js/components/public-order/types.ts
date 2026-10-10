@@ -1,6 +1,7 @@
 export type PublicOrder = {
     token: string;
     order_number: number;
+    tracking_code: string | null;
     status: string;
     payment_status: string;
     fulfillment_status: string;

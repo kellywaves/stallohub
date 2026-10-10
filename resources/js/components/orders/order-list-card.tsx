@@ -23,7 +23,14 @@ export default function OrderListCard({
         >
             <div className="grid min-w-0 flex-1 gap-2">
                 <div className="flex items-baseline justify-between gap-3">
-                    <p className="font-semibold">#{order.order_number}</p>
+                    <p className="font-semibold">
+                        #{order.order_number}
+                        {order.tracking_code && (
+                            <span className="ml-2 font-mono text-xs font-normal text-muted-foreground">
+                                {order.tracking_code}
+                            </span>
+                        )}
+                    </p>
                     <p className="font-semibold tabular-nums">
                         {money(order.total)}
                     </p>

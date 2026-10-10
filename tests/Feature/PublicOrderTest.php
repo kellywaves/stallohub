@@ -111,7 +111,8 @@ test('the WhatsApp link opens a chat with the customer, prefilled with the order
         ->toContain('order #1001 from Kofi Threads')
         ->toContain('• 2 × Black Tee — GH₵300.00')
         ->toContain('*Total: GH₵300.00*')
-        ->toContain(route('public-orders.show', $this->order->public_token));
+        ->toContain(route('public-orders.show', $this->order->public_token))
+        ->toContain('Track it any time at '.route('order-tracking.show').' with code *'.$this->order->tracking_code.'*');
 });
 
 test('the merchant order page offers the WhatsApp and copy links', function (): void {

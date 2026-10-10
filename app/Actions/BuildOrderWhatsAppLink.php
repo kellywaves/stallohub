@@ -52,6 +52,8 @@ final readonly class BuildOrderWhatsAppLink
             '',
             'Confirm your delivery details and pay here:',
             route('public-orders.show', $order->public_token),
+            $order->tracking_code ? '' : null,
+            $order->tracking_code ? 'Track it any time at '.route('order-tracking.show')." with code *{$order->tracking_code}*" : null,
         ], fn (?string $line): bool => $line !== null));
     }
 

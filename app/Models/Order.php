@@ -34,6 +34,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property string|null $customer_id
  * @property string|null $created_by
  * @property int $order_number
+ * @property string|null $tracking_code The short code customers type into /track, e.g. KOFI-AMS-1042.
  * @property string $public_token
  * @property OrderStatus $status
  * @property PaymentStatus $payment_status
@@ -69,6 +70,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property-read Coupon|null $coupon
  * @property-read Collection<int, CouponRedemption> $couponRedemptions
  * @property-read Collection<int, InventoryTransaction> $inventoryTransactions
+ * @property-read Collection<int, OrderStatusEvent> $statusEvents
  *
  * @method static OrderFactory factory($count = null, $state = [])
  */
@@ -144,6 +146,16 @@ final class Order extends Model
     }
 
     /**
+     * Newest first, as the customer reads them.
+     *
+     * @return HasMany<OrderStatusEvent, $this>
+     */
+    public function statusEvents(): HasMany
+    {
+        return $this->hasMany(OrderStatusEvent::class)->latest()->orderByDesc('id');
+    }
+
+    /**
      * @return HasMany<Payment, $this>
      */
     public function payments(): HasMany
@@ -201,6 +213,25 @@ final class Order extends Model
         }
 
         return $this->fulfillment_status->next();
+    }
+
+    /**
+     * Every status change is recorded as it is saved, whichever action made it, so the
+     * tracking history cannot miss a step.
+     */
+    protected static function booted(): void
+    {
+        self::created(function (Order $order): void {
+            $order->statusEvents()->create(['field' => 'status', 'value' => $order->status->value]);
+        });
+
+        self::updated(function (Order $order): void {
+            foreach (OrderStatusEvent::TRACKED_FIELDS as $field) {
+                if ($order->wasChanged($field)) {
+                    $order->statusEvents()->create(['field' => $field, 'value' => $order->{$field}->value]);
+                }
+            }
+        });
     }
 
     /**

@@ -20,6 +20,7 @@ export type CustomerSummary = {
 export type OrderListItem = {
     id: string;
     order_number: number;
+    tracking_code: string | null;
     total: string;
     created_at: string;
     customer: { id: string; name: string; phone: string } | null;

@@ -4,9 +4,11 @@ import type { OrderBusiness } from '@/components/public-order/types';
 export default function OrderHeader({
     business,
     orderNumber,
+    trackingCode,
 }: {
     business: OrderBusiness;
     orderNumber: number;
+    trackingCode?: string | null;
 }) {
     return (
         <header className="flex items-center gap-3">
@@ -25,6 +27,12 @@ export default function OrderHeader({
                 <h1 className="font-semibold">{business.name}</h1>
                 <p className="text-sm text-muted-foreground">
                     Order #{orderNumber}
+                    {trackingCode && (
+                        <>
+                            {' · '}
+                            <span className="font-mono">{trackingCode}</span>
+                        </>
+                    )}
                 </p>
             </div>
         </header>

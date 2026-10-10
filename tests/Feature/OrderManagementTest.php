@@ -294,6 +294,10 @@ test('the order list filters by status and finds orders by number or phone', fun
         ->assertInertia(fn (Assert $page): Assert => $page->has('orders.data', 1)->where('orders.data.0.order_number', 1001));
     $this->actingAs($this->owner)->get(route('orders.index', ['search' => '999999']))
         ->assertInertia(fn (Assert $page): Assert => $page->has('orders.data', 1)->where('orders.data.0.customer.name', 'Kofi'));
+
+    $trackingCode = $this->business->orders()->where('order_number', 1002)->value('tracking_code');
+    $this->actingAs($this->owner)->get(route('orders.index', ['search' => mb_strtolower($trackingCode)]))
+        ->assertInertia(fn (Assert $page): Assert => $page->has('orders.data', 1)->where('orders.data.0.tracking_code', $trackingCode));
 });
 
 test('the create page offers active products and searches customers on demand', function (): void {

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Actions\GenerateBusinessOrderPrefix;
 use App\Enums\BusinessStatus;
 use App\Enums\BusinessType;
 use App\Enums\PayoutMethod;
@@ -30,6 +31,7 @@ use Spatie\Sluggable\SlugOptions;
  * @property string $id
  * @property string $name
  * @property string $slug
+ * @property string|null $order_prefix The start of every order's tracking code, unique across shops; never changes.
  * @property BusinessType|null $type
  * @property string|null $description
  * @property string|null $email
@@ -256,6 +258,17 @@ final class Business extends Model implements HasMedia
             'logo_url' => $this->logoUrl('thumb') ?: null,
             'cover_url' => $this->coverUrl('banner') ?: null,
         ];
+    }
+
+    /**
+     * Every new shop takes its tracking-code prefix from its name straight away, so it is fixed
+     * before the first order.
+     */
+    protected static function booted(): void
+    {
+        self::creating(function (Business $business): void {
+            $business->order_prefix ??= app(GenerateBusinessOrderPrefix::class)->handle($business->name);
+        });
     }
 
     /**
