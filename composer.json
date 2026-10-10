@@ -42,7 +42,8 @@
         "pestphp/pest-plugin-laravel": "^5.0",
         "pestphp/pest-plugin-rector": "^5.0",
         "pestphp/pest-plugin-type-coverage": "^5.0",
-        "rector/rector": "^2.6"
+        "rector/rector": "^2.6",
+        "redberry/mailbox-for-laravel": "^2.3"
     },
     "autoload": {
         "psr-4": {
