@@ -1,0 +1,58 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Actions;
+
+use RalphJSmit\Laravel\SEO\Support\SEOData;
+
+/**
+ * Search and sharing details for the public pages that aren't about one
+ * business. A business's store passes its own details instead. Order links
+ * and invitations are only for the person they were sent to, so they are
+ * kept out of search results.
+ */
+final readonly class PublicPageSeo
+{
+    /**
+     * @var array<string, array{title: string, description: string}>
+     */
+    private const array PAGES = [
+        'home' => [
+            'title' => 'Sell online from WhatsApp & Instagram',
+            'description' => 'Get your own store link, take mobile money and card payments, and manage every order from one dashboard. No website needed.',
+        ],
+        'shops.index' => [
+            'title' => 'Shops near you',
+            'description' => 'Find shops near you on the map and order straight from their Stallohub store.',
+        ],
+        'order-tracking.show' => [
+            'title' => 'Track your order',
+            'description' => 'Check on an order from a Stallohub shop with its tracking code.',
+        ],
+    ];
+
+    /**
+     * Pages only the person they were sent to needs.
+     *
+     * @var list<string>
+     */
+    private const array UNLISTED = [
+        'public-orders.show',
+        'public-orders.payments.callback',
+        'invitations.show',
+    ];
+
+    public function handle(?string $routeName): ?SEOData
+    {
+        if (isset(self::PAGES[$routeName])) {
+            return new SEOData(...self::PAGES[$routeName]);
+        }
+
+        if (in_array($routeName, self::UNLISTED, true)) {
+            return new SEOData()->markAsNoindex();
+        }
+
+        return null;
+    }
+}
