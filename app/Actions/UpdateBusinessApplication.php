@@ -26,8 +26,7 @@ final readonly class UpdateBusinessApplication
         ?UploadedFile $cover = null,
         bool $removeLogo = false,
         bool $removeCover = false,
-    ): Business
-    {
+    ): Business {
         throw_unless(
             $business->status->isEditableApplication(),
             InvalidApplicationTransition::class,

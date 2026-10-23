@@ -1,15 +1,18 @@
 import { ImageOff } from 'lucide-react';
 import type { FormatMoney, Product } from '@/components/storefront/types';
 import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 
 export default function ProductCard({
     product,
     money,
     onAdd,
+    className,
 }: {
     product: Product;
     money: FormatMoney;
     onAdd: () => void;
+    className?: string;
 }) {
     const prices = product.variations.map((variation) =>
         Number(variation.price),
@@ -18,7 +21,12 @@ export default function ProductCard({
     const hasRange = new Set(prices).size > 1;
 
     return (
-        <li className="flex flex-col overflow-hidden border bg-background">
+        <li
+            className={cn(
+                'flex flex-col overflow-hidden border bg-background',
+                className,
+            )}
+        >
             <div className="flex aspect-square items-center justify-center bg-muted">
                 {product.cover_url ? (
                     <img

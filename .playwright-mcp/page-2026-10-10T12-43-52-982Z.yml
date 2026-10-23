@@ -1,0 +1,50 @@
+- generic [ref=f1e2]:
+  - generic [ref=f1e4]:
+    - banner [ref=f1e5]:
+      - generic [ref=f1e13]:
+        - heading "Track your order" [level=1] [ref=f1e14]
+        - paragraph [ref=f1e15]: Enter the code from your order message, e.g. KOFI-AMS-1042.
+    - generic [ref=f1e16]:
+      - generic [ref=f1e17]:
+        - textbox "Tracking code 1" [ref=f1e18]:
+          - /placeholder: Tracking code
+          - text: QWAM-KEN-1002
+        - button "Remove code 1" [ref=f1e19]
+      - generic [ref=f1e20]:
+        - textbox "Tracking code 2" [ref=f1e21]:
+          - /placeholder: Tracking code
+          - text: QWAM-XYZ-0001
+        - button "Remove code 2" [ref=f1e22]
+      - generic [ref=f1e23]:
+        - button "Add another" [ref=f1e24]
+        - button "Track" [ref=f1e25]
+    - generic [ref=f1e26]:
+      - article [ref=f1e27]:
+        - generic [ref=f1e30]:
+          - paragraph [ref=f1e31]: Qwamtech GH
+          - paragraph [ref=f1e32]: QWAM-KEN-1002
+        - generic [ref=f1e33]:
+          - generic [ref=f1e34]: Completed
+          - generic [ref=f1e35]: Paid
+          - generic [ref=f1e36]: Delivered
+        - paragraph [ref=f1e37]: 1 item · placed 30 Sept 2026
+        - generic [ref=f1e38]:
+          - list [ref=f1e39]:
+            - listitem [ref=f1e40]:
+              - generic [ref=f1e43]:
+                - paragraph [ref=f1e44]: Order completed
+                - time [ref=f1e45]: 30 Sept 2026, 02:45
+            - listitem [ref=f1e57]:
+              - generic [ref=f1e61]:
+                - paragraph [ref=f1e62]: Payment received
+                - time [ref=f1e63]: 30 Sept 2026, 02:45
+            - listitem [ref=f1e64]:
+              - generic [ref=f1e67]:
+                - paragraph [ref=f1e68]: Order placed
+                - time [ref=f1e69]: 30 Sept 2026, 02:35
+          - button "Collapse track information" [expanded] [active] [ref=f1e70]
+      - article [ref=f1e47]:
+        - generic [ref=f1e53]:
+          - paragraph [ref=f1e54]: QWAM-XYZ-0001
+          - paragraph [ref=f1e55]: No order found. Check the code and try again.
+  - region "Notifications alt+T"

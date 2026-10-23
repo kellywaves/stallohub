@@ -253,11 +253,14 @@ export default function MapboxAddressPicker({
                             colorText: 'var(--foreground)',
                             colorPrimary: 'var(--primary)',
                             colorBackground: 'var(--popover)',
-                            colorBackgroundHover: 'var(--accent)',
+                            colorBackgroundHover: 'var(--primary)',
                             border: '1px solid var(--border)',
                             borderRadius: 'var(--radius)',
                             boxShadow: 'none',
                         },
+                        cssText:
+                            '.Input::placeholder { color: var(--muted-foreground); opacity: 1; }' +
+                            '.Input:focus { color: var(--muted-foreground); opacity: 1; }',
                     }}
                 />
                 <InputError

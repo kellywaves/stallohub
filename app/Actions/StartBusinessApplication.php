@@ -25,6 +25,18 @@ final readonly class StartBusinessApplication
     }
 
     /**
+     * The application the user has started and that has not been approved or rejected yet.
+     */
+    public static function openApplicationFor(User $user): ?Business
+    {
+        return Business::query()
+            ->where('created_by', $user->id)
+            ->whereIn('status', [BusinessStatus::Draft, BusinessStatus::UnderReview, BusinessStatus::ChangesRequested])
+            ->latest()
+            ->first();
+    }
+
+    /**
      * @param  array{name: string, type: string}  $details
      *
      * @throws ValidationException when the user already has an application that is not finished.
@@ -53,17 +65,5 @@ final readonly class StartBusinessApplication
 
             return $business;
         });
-    }
-
-    /**
-     * The application the user has started and that has not been approved or rejected yet.
-     */
-    public static function openApplicationFor(User $user): ?Business
-    {
-        return Business::query()
-            ->where('created_by', $user->id)
-            ->whereIn('status', [BusinessStatus::Draft, BusinessStatus::UnderReview, BusinessStatus::ChangesRequested])
-            ->latest()
-            ->first();
     }
 }

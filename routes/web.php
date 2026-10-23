@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\PendingInvitationAcceptanceController;
 use App\Http\Middleware\EnsureBusinessOnboarded;
 use Illuminate\Support\Facades\Route;
@@ -9,7 +10,7 @@ use Illuminate\Support\Facades\Route;
 Route::inertia('/', 'welcome')->name('home');
 
 Route::middleware(['auth', 'verified'])->group(function (): void {
-    Route::inertia('dashboard', 'dashboard')->middleware(EnsureBusinessOnboarded::class)->name('dashboard');
+    Route::get('dashboard', DashboardController::class)->middleware(EnsureBusinessOnboarded::class)->name('dashboard');
 
     Route::post('invitations/pending/{invitation}/accept', [PendingInvitationAcceptanceController::class, 'store'])
         ->name('invitations.pending.accept');

@@ -63,7 +63,14 @@ export default function OrdersIndex({
             header: 'Order',
             render: (order: OrderListItem) => (
                 <div className="min-w-0">
-                    <p className="font-medium">#{order.order_number}</p>
+                    <p className="font-medium">
+                        #{order.order_number}
+                        {order.tracking_code && (
+                            <span className="ml-2 font-mono text-xs font-normal text-muted-foreground">
+                                {order.tracking_code}
+                            </span>
+                        )}
+                    </p>
                     <p className="truncate text-xs text-muted-foreground">
                         {order.customer
                             ? `${order.customer.name} · ${order.customer.phone}`
@@ -163,7 +170,7 @@ export default function OrdersIndex({
                 <DataTableWithSearch
                     data={orders}
                     columns={columns}
-                    searchPlaceholder="Order number, customer name or phone..."
+                    searchPlaceholder="Order number, tracking code, customer name or phone..."
                     searchUrl={ordersIndex.url()}
                     itemLabel="orders"
                     renderMobileItem={(order: OrderListItem) => (

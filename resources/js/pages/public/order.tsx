@@ -31,6 +31,7 @@ export default function PublicOrderPage({ order, business }: Props) {
                     <OrderHeader
                         business={business}
                         orderNumber={order.order_number}
+                        trackingCode={order.tracking_code}
                     />
 
                     <OrderStatusPanel

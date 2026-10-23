@@ -1,5 +1,7 @@
-import { Search, Store } from 'lucide-react';
+import { Link } from '@inertiajs/react';
+import { Search } from 'lucide-react';
 import type { ReactNode } from 'react';
+import AppLogoIcon from '@/components/app-logo-icon';
 import type { ShopTypeOption } from '@/components/shops/types';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
@@ -20,8 +22,10 @@ export default function ShopsHeader({
     return (
         <header className="grid gap-3 border-b px-4 py-3">
             <div className="flex flex-wrap items-center gap-3">
+                <Link href="/" aria-label="Home" className="flex items-center">
+                    <AppLogoIcon className="h-8 w-auto" />
+                </Link>
                 <h1 className="flex items-center gap-2 text-lg font-semibold">
-                    <Store className="size-5" />
                     Shops near you
                 </h1>
                 <div className="relative min-w-0 flex-1 sm:max-w-sm">

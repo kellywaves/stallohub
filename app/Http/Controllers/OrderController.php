@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Actions\AssignOrderTrackingCode;
 use App\Actions\BuildOrderWhatsAppLink;
 use App\Actions\CreateOrder;
 use App\Actions\ListOrderableProducts;
@@ -56,7 +57,7 @@ final class OrderController extends Controller
             ->paginate((int) $request->input('per_page', 15))
             ->withQueryString()
             ->through(fn (Order $order): array => [
-                ...$order->only(['id', 'order_number', 'total', 'created_at']),
+                ...$order->only(['id', 'order_number', 'tracking_code', 'total', 'created_at']),
                 'customer' => $order->customer?->only(['id', 'name', 'phone']),
                 'status' => $order->status->value,
                 'payment_status' => $order->payment_status->value,
@@ -134,7 +135,7 @@ final class OrderController extends Controller
         return Inertia::render('orders/show', [
             'order' => [
                 ...$order->only([
-                    'id', 'order_number', 'subtotal', 'discount', 'coupon_discount', 'tax', 'total',
+                    'id', 'order_number', 'tracking_code', 'subtotal', 'discount', 'coupon_discount', 'tax', 'total',
                     'delivery_address', 'delivery_city', 'delivery_region', 'delivery_country',
                     'delivery_latitude', 'delivery_longitude', 'delivery_mapbox_id', 'delivery_landmark', 'notes',
                     'expires_at', 'paid_at', 'completed_at', 'created_at',
@@ -222,6 +223,12 @@ final class OrderController extends Controller
      */
     private function searchOrders(Builder $query, string $search): void
     {
+        if (preg_match('/^[A-Za-z0-9]+-[A-Za-z]+-\d+$/', $search) === 1) {
+            $query->where('tracking_code', AssignOrderTrackingCode::normalize($search));
+
+            return;
+        }
+
         if (str_starts_with($search, '#') && ctype_digit(mb_substr($search, 1))) {
             $query->where('order_number', (int) mb_substr($search, 1));
 

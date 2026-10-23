@@ -1,3 +1,4 @@
+import DashboardController from './DashboardController'
 import PendingInvitationAcceptanceController from './PendingInvitationAcceptanceController'
 import CategoryController from './CategoryController'
 import ProductController from './ProductController'
@@ -30,6 +31,7 @@ import InvitationRegistrationController from './InvitationRegistrationController
 import Settings from './Settings'
 
 const Controllers = {
+    DashboardController: Object.assign(DashboardController, DashboardController),
     PendingInvitationAcceptanceController: Object.assign(PendingInvitationAcceptanceController, PendingInvitationAcceptanceController),
     CategoryController: Object.assign(CategoryController, CategoryController),
     ProductController: Object.assign(ProductController, ProductController),

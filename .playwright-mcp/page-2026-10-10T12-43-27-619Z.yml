@@ -1,0 +1,42 @@
+- generic [ref=e2]:
+  - generic [ref=e4]:
+    - banner [ref=e5]:
+      - generic [ref=e13]:
+        - heading "Track your order" [level=1] [ref=e14]
+        - paragraph [ref=e15]: Enter the code from your order message, e.g. KOFI-AMS-1042.
+    - generic [ref=e16]:
+      - generic [ref=e17]:
+        - textbox "Tracking code 1" [ref=e18]:
+          - /placeholder: Tracking code
+          - text: QWAM-KEN-1002
+        - button "Remove code 1" [ref=e19]
+      - generic [ref=e20]:
+        - textbox "Tracking code 2" [ref=e21]:
+          - /placeholder: Tracking code
+          - text: QWAM-XYZ-0001
+        - button "Remove code 2" [ref=e22]
+      - generic [ref=e23]:
+        - button "Add another" [ref=e24]
+        - button "Track" [ref=e25]
+    - generic [ref=e26]:
+      - article [ref=e27]:
+        - generic [ref=e30]:
+          - paragraph [ref=e31]: Qwamtech GH
+          - paragraph [ref=e32]: QWAM-KEN-1002
+        - generic [ref=e33]:
+          - generic [ref=e34]: Completed
+          - generic [ref=e35]: Paid
+          - generic [ref=e36]: Delivered
+        - paragraph [ref=e37]: 1 item · placed 30 Sept 2026
+        - generic [ref=e38]:
+          - list [ref=e39]:
+            - listitem [ref=e40]:
+              - generic [ref=e43]:
+                - paragraph [ref=e44]: Order completed
+                - time [ref=e45]: 30 Sept 2026, 02:45
+          - button "More track information" [ref=e46]
+      - article [ref=e47]:
+        - generic [ref=e53]:
+          - paragraph [ref=e54]: QWAM-XYZ-0001
+          - paragraph [ref=e55]: No order found. Check the code and try again.
+  - region "Notifications alt+T"

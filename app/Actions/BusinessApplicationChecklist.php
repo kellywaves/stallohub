@@ -12,6 +12,15 @@ use App\Models\Business;
 final readonly class BusinessApplicationChecklist
 {
     /**
+     * A payout account can only be registered where Paystack is set up; elsewhere (such as local
+     * development) the step can be skipped.
+     */
+    public static function paymentRequired(): bool
+    {
+        return filled(config('services.paystack.secret_key'));
+    }
+
+    /**
      * @return array{details: bool, store: bool, payment: bool, payment_required: bool, product_count: int, complete: bool}
      */
     public function handle(Business $business): array
@@ -38,14 +47,5 @@ final readonly class BusinessApplicationChecklist
             'product_count' => $productCount,
             'complete' => $details && $store && $payment,
         ];
-    }
-
-    /**
-     * A payout account can only be registered where Paystack is set up; elsewhere (such as local
-     * development) the step can be skipped.
-     */
-    public static function paymentRequired(): bool
-    {
-        return filled(config('services.paystack.secret_key'));
     }
 }
