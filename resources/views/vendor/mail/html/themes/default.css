@@ -1,0 +1,350 @@
+/* Stallohub email theme, from the Figma "welcome" template. Laravel inlines these rules into
+   every markdown email; the dark mode and mobile rules live in layout.blade.php's <style>. */
+
+/* Base */
+
+body,
+body *:not(html):not(style):not(br):not(tr):not(code) {
+    box-sizing: border-box;
+    font-family: 'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    position: relative;
+}
+
+body {
+    -webkit-text-size-adjust: none;
+    background-color: #f7f8fa;
+    color: #191847;
+    height: 100%;
+    line-height: 1.4;
+    margin: 0;
+    padding: 0;
+    width: 100% !important;
+}
+
+a {
+    color: #bb4d00;
+}
+
+a img {
+    border: none;
+}
+
+img {
+    border: 0;
+    display: block;
+}
+
+/* Layout */
+
+.wrapper {
+    background-color: #f7f8fa;
+    margin: 0;
+    padding: 0;
+    width: 100%;
+}
+
+.content {
+    margin: 0 auto;
+    max-width: 648px;
+    padding: 0;
+    width: 648px;
+}
+
+/* Header: the hero photo with the logo and cart pill on top */
+
+.header {
+    background-color: #dee2e9;
+    background-position: center top;
+    background-repeat: no-repeat;
+    background-size: 648px 390px;
+    height: 296px;
+    padding: 40px 80px 0;
+}
+
+.logo {
+    height: 80px;
+    width: 77px;
+}
+
+.cart-pill {
+    background-color: #ffffff;
+    border-radius: 8px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1), 0 1px 3px rgba(0, 0, 0, 0.06);
+    padding: 7px 12px;
+}
+
+.cart-pill-text {
+    color: #191847;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 12px;
+    padding-right: 8px;
+}
+
+.cart-pill-icon {
+    height: 18px;
+    width: 18px;
+}
+
+.gutter {
+    background-color: #f7f8fa;
+    width: 40px;
+}
+
+.gutter-hero {
+    background-color: #dee2e9;
+    background-repeat: no-repeat;
+    background-size: 648px 390px;
+    font-size: 0;
+    height: 94px;
+    line-height: 94px;
+}
+
+/* Card */
+
+.content-cell {
+    background-color: #ffffff;
+    border-radius: 8px;
+    box-shadow: 0 10px 10px -5px rgba(0, 0, 0, 0.04), 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+    padding: 40px;
+}
+
+.content-cell h1 {
+    color: #191847;
+    font-size: 36px;
+    font-weight: 700;
+    letter-spacing: -0.36px;
+    line-height: 1;
+    margin: 0 0 24px;
+}
+
+.content-cell h2 {
+    color: #191847;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 28px;
+    margin: 0 0 16px;
+}
+
+.content-cell h3 {
+    color: #191847;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 24px;
+    margin: 0 0 12px;
+}
+
+.content-cell p,
+.content-cell ul,
+.content-cell ol {
+    color: #191847;
+    font-size: 16px;
+    line-height: 26px;
+    margin: 0 0 24px;
+}
+
+.content-cell li {
+    color: #191847;
+    font-size: 16px;
+    line-height: 26px;
+}
+
+.content-cell a {
+    color: #bb4d00;
+    font-weight: 700;
+}
+
+.break-all {
+    word-break: break-all;
+}
+
+/* Buttons */
+
+.action {
+    margin: 0 0 16px;
+    padding: 0;
+    width: 100%;
+}
+
+.button {
+    border-radius: 8px;
+    box-shadow: 0 2px 2px rgba(0, 0, 0, 0.06), 0 4px 3px rgba(0, 0, 0, 0.1);
+}
+
+.button-primary {
+    background-color: #bb4d00;
+}
+
+.button-success {
+    background-color: #15803d;
+}
+
+.button-error {
+    background-color: #dc2626;
+}
+
+.content-cell .button-text {
+    border-radius: 8px;
+    color: #fffbeb;
+    display: inline-block;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 24px;
+    padding: 12px 24px;
+    text-decoration: none;
+}
+
+/* Secondary text, as under the design's button */
+
+.note {
+    margin: 0;
+    width: 100%;
+}
+
+.content-cell .note p,
+.content-cell .note a {
+    color: #767e9d;
+    margin: 0;
+}
+
+/* Boxes: panels and label/value details such as sign-in details */
+
+.panel,
+.details {
+    background-color: #f7f8fa;
+    border-radius: 8px;
+    margin: 0 0 24px;
+    width: 100%;
+}
+
+.panel-content {
+    padding: 16px 20px;
+}
+
+.content-cell .panel p {
+    margin: 0 0 8px;
+}
+
+.details-item {
+    padding: 12px 20px;
+}
+
+.content-cell .details .details-label {
+    color: #767e9d;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 16px;
+    margin: 0 0 4px;
+}
+
+.content-cell .details .details-value {
+    color: #191847;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 24px;
+    margin: 0;
+}
+
+.content-cell .details .details-value-mono {
+    font-family: 'SFMono-Regular', Menlo, Consolas, monospace;
+}
+
+/* Tables written in markdown */
+
+.table table {
+    margin: 0 0 24px;
+    width: 100%;
+}
+
+.table th {
+    border-bottom: 1px solid #dee2e9;
+    color: #767e9d;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 0 0 8px;
+    text-align: left;
+}
+
+.table td {
+    border-bottom: 1px solid #dee2e9;
+    color: #191847;
+    font-size: 14px;
+    line-height: 20px;
+    padding: 8px 0;
+}
+
+/* Subcopy: the "trouble clicking the button" line at the bottom of the card */
+
+.subcopy {
+    border-top: 1px solid #dee2e9;
+    margin-top: 8px;
+    padding-top: 16px;
+}
+
+.content-cell .subcopy p {
+    color: #767e9d;
+    font-size: 12px;
+    line-height: 16px;
+    margin: 0;
+}
+
+/* Footer */
+
+.footer {
+    color: #767e9d;
+    font-size: 12px;
+    line-height: 16px;
+    padding: 64px 80px 40px;
+}
+
+.footer p {
+    color: #767e9d;
+    font-size: 12px;
+    line-height: 16px;
+    margin: 0 0 16px;
+}
+
+.footer a {
+    color: #767e9d;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.logo-light {
+    height: 56px;
+    margin-bottom: 16px;
+    width: 54px;
+}
+
+.logo-dark {
+    display: none;
+    height: 56px;
+    margin-bottom: 16px;
+    width: 54px;
+}
+
+.footer-link {
+    padding: 4px 12px 4px 0;
+}
+
+.footer-link.divider-edge {
+    border-left: 1px solid #dee2e9;
+    padding: 4px 12px;
+}
+
+.footer-links {
+    margin-bottom: 16px;
+}
+
+.divider-line {
+    background-color: #dee2e9;
+    font-size: 0;
+    height: 1px;
+    line-height: 1px;
+    margin: 12px 0 16px;
+}
+
+.footer .legal p {
+    color: #767e9d;
+    margin: 0;
+}

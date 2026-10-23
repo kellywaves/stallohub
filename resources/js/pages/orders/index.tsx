@@ -1,4 +1,4 @@
-import { Head, Link, router } from '@inertiajs/react';
+import { Head, Link } from '@inertiajs/react';
 import { Eye, Plus } from 'lucide-react';
 import DataTableWithSearch from '@/components/data-table-with-search';
 import Heading from '@/components/heading';
@@ -7,10 +7,6 @@ import OrderListCard from '@/components/orders/order-list-card';
 import { OrderBadges } from '@/components/orders/order-status-badges';
 import type { Option, OrderListItem } from '@/components/orders/types';
 import { Button } from '@/components/ui/button';
-import {
-    NativeSelect,
-    NativeSelectOption,
-} from '@/components/ui/native-select';
 import { useCan } from '@/lib/can';
 import { useMoney } from '@/lib/money';
 import {
@@ -49,14 +45,6 @@ export default function OrdersIndex({
 }: Props) {
     const can = useCan();
     const money = useMoney();
-
-    const applyFilter = (key: string, value: string) => {
-        router.get(
-            ordersIndex.url(),
-            { ...filters, [key]: value || undefined, page: undefined },
-            { preserveState: true, preserveScroll: true, replace: true },
-        );
-    };
 
     const columns = [
         {
@@ -115,22 +103,6 @@ export default function OrdersIndex({
         },
     ];
 
-    const filterSelect = (key: string, label: string, options: Option[]) => (
-        <NativeSelect
-            aria-label={label}
-            className="shrink-0"
-            value={filters[key] ?? ''}
-            onChange={(event) => applyFilter(key, event.target.value)}
-        >
-            <NativeSelectOption value="">{label}</NativeSelectOption>
-            {options.map((option) => (
-                <NativeSelectOption key={option.value} value={option.value}>
-                    {option.label}
-                </NativeSelectOption>
-            ))}
-        </NativeSelect>
-    );
-
     return (
         <>
             <Head title="Orders" />
@@ -153,21 +125,27 @@ export default function OrdersIndex({
                     )}
                 </div>
 
-                <div className="-mx-4 flex gap-2 overflow-x-auto px-4 md:mx-0 md:flex-wrap md:overflow-visible md:px-0">
-                    {filterSelect('status', 'Any status', statusOptions)}
-                    {filterSelect(
-                        'payment_status',
-                        'Any payment',
-                        paymentStatusOptions,
-                    )}
-                    {filterSelect(
-                        'fulfillment_status',
-                        'Any fulfillment',
-                        fulfillmentStatusOptions,
-                    )}
-                </div>
-
                 <DataTableWithSearch
+                    filters={[
+                        {
+                            key: 'status',
+                            label: 'Status',
+                            value: filters.status ?? null,
+                            options: statusOptions,
+                        },
+                        {
+                            key: 'payment_status',
+                            label: 'Payment',
+                            value: filters.payment_status ?? null,
+                            options: paymentStatusOptions,
+                        },
+                        {
+                            key: 'fulfillment_status',
+                            label: 'Fulfillment',
+                            value: filters.fulfillment_status ?? null,
+                            options: fulfillmentStatusOptions,
+                        },
+                    ]}
                     data={orders}
                     columns={columns}
                     searchPlaceholder="Order number, tracking code, customer name or phone..."

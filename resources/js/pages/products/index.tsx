@@ -1,18 +1,13 @@
-import { Head, Link, router } from '@inertiajs/react';
+import { Head, Link } from '@inertiajs/react';
 import { ImageIcon, Pencil, Plus } from 'lucide-react';
 import DataTableWithSearch from '@/components/data-table-with-search';
 import Heading from '@/components/heading';
-import { FilterChips } from '@/components/mobile/filter-chips';
 import { MobileFab } from '@/components/mobile/mobile-fab';
 import ProductListCard from '@/components/products/product-list-card';
 import ProductStockBadge from '@/components/products/product-stock-badge';
 import type { Option, ProductListItem } from '@/components/products/types';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import {
-    NativeSelect,
-    NativeSelectOption,
-} from '@/components/ui/native-select';
 import { useCan } from '@/lib/can';
 import { useMoney } from '@/lib/money';
 import {
@@ -47,14 +42,6 @@ export default function ProductsIndex({
 }: Props) {
     const can = useCan();
     const money = useMoney();
-
-    const filterByCategory = (category: string) => {
-        router.get(
-            productsIndex.url(),
-            { ...filters, category: category || undefined, page: undefined },
-            { preserveState: true, preserveScroll: true, replace: true },
-        );
-    };
 
     const columns = [
         {
@@ -131,48 +118,25 @@ export default function ProductsIndex({
                         description="What you sell, with prices, options and stock."
                     />
 
-                    <div className="flex gap-2">
-                        <NativeSelect
-                            aria-label="Filter by category"
-                            value={filters.category ?? ''}
-                            onChange={(event) =>
-                                filterByCategory(event.target.value)
-                            }
-                        >
-                            <NativeSelectOption value="">
-                                All categories
-                            </NativeSelectOption>
-                            {categories.map((category) => (
-                                <NativeSelectOption
-                                    key={category.value}
-                                    value={category.value}
-                                >
-                                    {category.label}
-                                </NativeSelectOption>
-                            ))}
-                        </NativeSelect>
-
-                        {can('products:create') && (
-                            <Button asChild>
-                                <Link href={productsCreate()}>
-                                    <Plus className="mr-2 size-4" />
-                                    New product
-                                </Link>
-                            </Button>
-                        )}
-                    </div>
+                    {can('products:create') && (
+                        <Button asChild>
+                            <Link href={productsCreate()}>
+                                <Plus className="mr-2 size-4" />
+                                New product
+                            </Link>
+                        </Button>
+                    )}
                 </div>
 
-                <FilterChips
-                    label="Filter by category"
-                    allLabel="All categories"
-                    options={categories}
-                    value={filters.category ?? ''}
-                    onChange={filterByCategory}
-                    className="md:hidden"
-                />
-
                 <DataTableWithSearch
+                    filters={[
+                        {
+                            key: 'category',
+                            label: 'Category',
+                            value: filters.category ?? null,
+                            options: categories,
+                        },
+                    ]}
                     data={products}
                     columns={columns}
                     searchPlaceholder="Search products..."

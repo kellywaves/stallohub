@@ -3,7 +3,6 @@ import { CircleAlert, Eye } from 'lucide-react';
 import DataTableWithSearch from '@/components/data-table-with-search';
 import Heading from '@/components/heading';
 import { PaymentBadges } from '@/components/payments/payment-badges';
-import PaymentFilters from '@/components/payments/payment-filters';
 import PaymentListCard from '@/components/payments/payment-list-card';
 import type {
     Option,
@@ -120,29 +119,27 @@ export default function PaymentsIndex({
                     </Link>
                 )}
 
-                <PaymentFilters
-                    url={paymentsIndex.url()}
-                    filters={filters}
-                    selects={[
+                <DataTableWithSearch
+                    filters={[
                         {
                             key: 'status',
-                            label: 'Any status',
+                            label: 'Status',
+                            value: filters.status ?? null,
                             options: statusOptions,
                         },
                         {
                             key: 'method',
-                            label: 'Any method',
+                            label: 'Method',
+                            value: filters.method ?? null,
                             options: methodOptions,
                         },
                         {
                             key: 'refund',
-                            label: 'Any refund',
+                            label: 'Refund',
+                            value: filters.refund ?? null,
                             options: refundOptions,
                         },
                     ]}
-                />
-
-                <DataTableWithSearch
                     data={payments}
                     columns={columns}
                     searchPlaceholder="Reference or order number..."

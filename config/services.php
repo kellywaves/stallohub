@@ -49,4 +49,10 @@ return [
         'customer_email_domain' => env('PAYSTACK_CUSTOMER_EMAIL_DOMAIN', 'customers.stallohub.com'),
     ],
 
+    // Linked from the footer of the emails the app sends.
+    'social' => [
+        'twitter' => env('SOCIAL_TWITTER_URL') ?: 'https://x.com',
+        'instagram' => env('SOCIAL_INSTAGRAM_URL') ?: 'https://www.instagram.com',
+    ],
+
 ];

@@ -9,6 +9,7 @@ use App\Http\Requests\StoreUserRequest;
 use App\Http\Requests\UpdateUserRequest;
 use App\Models\Role;
 use App\Models\User;
+use App\Notifications\UserWelcomeNotification;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -75,6 +76,8 @@ final class UserController extends Controller implements HasMiddleware
         if ($roles = $request->validated('roles')) {
             $user->syncRoles($roles);
         }
+
+        $user->notify(new UserWelcomeNotification($request->validated('password')));
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('User created.')]);
 
