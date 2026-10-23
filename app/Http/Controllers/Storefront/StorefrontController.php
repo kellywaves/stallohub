@@ -41,7 +41,7 @@ final class StorefrontController extends Controller
         ])->withViewData(['seo' => new SEOData(
             title: $business->name,
             description: $business->description ?: "Shop from {$business->name} on Stallohub and pay with mobile money or card.",
-            image: $business->coverUrl('banner') ?: $business->logoUrl('thumb') ?: null,
+            image: $business->logoUrl() ?: $business->coverUrl('banner') ?: null,
         )]);
     }
 }

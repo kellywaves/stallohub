@@ -5,6 +5,8 @@ declare(strict_types=1);
 use App\Models\Business;
 use App\Models\Order;
 use App\Models\User;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 
 test('public pages get a description, canonical link and sharing tags, but no second title', function (): void {
     $response = $this->get(route('shops.index'))->assertOk();
@@ -26,6 +28,16 @@ test('a business store is shared with its own name and description', function ()
         ->assertOk()
         ->assertSee('<meta property="og:title" content="Kofi Threads - '.config('app.name').'">', false)
         ->assertSee('<meta name="description" content="Handmade shirts from Kumasi.">', false);
+});
+
+test('a business store is shared with its full-size logo, even when it has a cover', function (): void {
+    Storage::fake('public');
+    $business = Business::factory()->create();
+    $business->addMedia(UploadedFile::fake()->image('logo.png', 600, 600))->toMediaCollection(Business::LOGO_COLLECTION);
+    $business->addMedia(UploadedFile::fake()->image('cover.jpg', 1500, 500))->toMediaCollection(Business::COVER_COLLECTION);
+
+    $this->get(route('storefront.show', $business))
+        ->assertSee('<meta property="og:image" content="'.secure_url($business->logoUrl()).'">', false);
 });
 
 test('a business store without a description still gets one', function (): void {
