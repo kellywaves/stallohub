@@ -8,6 +8,7 @@ use App\Http\Middleware\SetCurrentBusiness;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Http\Kernel;
+use Illuminate\Contracts\Support\Renderable;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Support\Facades\Date;
@@ -16,6 +17,9 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
+use RalphJSmit\Laravel\SEO\Facades\SEOManager;
+use RalphJSmit\Laravel\SEO\TagCollection;
+use RalphJSmit\Laravel\SEO\Tags\TitleTag;
 
 final class AppServiceProvider extends ServiceProvider
 {
@@ -35,6 +39,15 @@ final class AppServiceProvider extends ServiceProvider
         $this->configureDefaults();
         $this->configureAuthorization();
         $this->configureHttpClients();
+        $this->configureSeo();
+    }
+
+    /**
+     * Inertia's <Head> renders each page's <title>; the SEO package adds the rest.
+     */
+    private function configureSeo(): void
+    {
+        SEOManager::tagTransformer(fn (TagCollection $tags): TagCollection => $tags->reject(fn (Renderable $tag): bool => $tag instanceof TitleTag));
     }
 
     /**

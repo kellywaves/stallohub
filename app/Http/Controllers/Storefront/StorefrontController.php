@@ -10,6 +10,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Business;
 use Inertia\Inertia;
 use Inertia\Response;
+use RalphJSmit\Laravel\SEO\Support\SEOData;
 
 /**
  * The business's mini store, linked from its Instagram, Facebook or WhatsApp. Only what a
@@ -37,6 +38,10 @@ final class StorefrontController extends Controller
             ],
             'categories' => $catalog['categories'],
             'products' => $catalog['products'],
-        ]);
+        ])->withViewData(['seo' => new SEOData(
+            title: $business->name,
+            description: $business->description ?: "Shop from {$business->name} on Stallohub and pay with mobile money or card.",
+            image: $business->coverUrl('banner') ?: $business->logoUrl('thumb') ?: null,
+        )]);
     }
 }
