@@ -1,4 +1,4 @@
-import { Head, Link, router } from '@inertiajs/react';
+import { Head, Link } from '@inertiajs/react';
 import DataTableWithSearch from '@/components/data-table-with-search';
 import Heading from '@/components/heading';
 import StockMovementCard, {
@@ -6,10 +6,6 @@ import StockMovementCard, {
 } from '@/components/inventory/stock-movement-card';
 import type { StockMovement } from '@/components/inventory/stock-movement-card';
 import { Badge } from '@/components/ui/badge';
-import {
-    NativeSelect,
-    NativeSelectOption,
-} from '@/components/ui/native-select';
 import { index as inventoryIndex } from '@/routes/inventory';
 import { show as ordersShow } from '@/routes/orders';
 import { edit as productsEdit } from '@/routes/products';
@@ -44,14 +40,6 @@ export default function InventoryIndex({
     typeOptions,
     productOptions,
 }: Props) {
-    const applyFilter = (key: string, value: string) => {
-        router.get(
-            inventoryIndex.url(),
-            { ...filters, [key]: value || undefined, page: undefined },
-            { preserveState: true, preserveScroll: true, replace: true },
-        );
-    };
-
     const columns = [
         {
             header: 'Product',
@@ -141,50 +129,21 @@ export default function InventoryIndex({
                     />
                 </div>
 
-                <div className="grid grid-cols-2 gap-2 md:flex md:flex-wrap">
-                    <NativeSelect
-                        aria-label="Filter by type"
-                        className="w-full md:w-fit"
-                        value={filters.type ?? ''}
-                        onChange={(event) =>
-                            applyFilter('type', event.target.value)
-                        }
-                    >
-                        <NativeSelectOption value="">
-                            All types
-                        </NativeSelectOption>
-                        {typeOptions.map((option) => (
-                            <NativeSelectOption
-                                key={option.value}
-                                value={option.value}
-                            >
-                                {option.label}
-                            </NativeSelectOption>
-                        ))}
-                    </NativeSelect>
-                    <NativeSelect
-                        aria-label="Filter by product"
-                        className="w-full md:w-fit"
-                        value={filters.product ?? ''}
-                        onChange={(event) =>
-                            applyFilter('product', event.target.value)
-                        }
-                    >
-                        <NativeSelectOption value="">
-                            All products
-                        </NativeSelectOption>
-                        {productOptions.map((option) => (
-                            <NativeSelectOption
-                                key={option.value}
-                                value={option.value}
-                            >
-                                {option.label}
-                            </NativeSelectOption>
-                        ))}
-                    </NativeSelect>
-                </div>
-
                 <DataTableWithSearch
+                    filters={[
+                        {
+                            key: 'type',
+                            label: 'Type',
+                            value: filters.type ?? null,
+                            options: typeOptions,
+                        },
+                        {
+                            key: 'product',
+                            label: 'Product',
+                            value: filters.product ?? null,
+                            options: productOptions,
+                        },
+                    ]}
                     data={transactions}
                     columns={columns}
                     searchPlaceholder="Search product or notes..."

@@ -3,7 +3,6 @@ import { Eye } from 'lucide-react';
 import DataTableWithSearch from '@/components/data-table-with-search';
 import Heading from '@/components/heading';
 import { PaymentBadges } from '@/components/payments/payment-badges';
-import PaymentFilters from '@/components/payments/payment-filters';
 import type {
     Option,
     Paginated,
@@ -96,29 +95,27 @@ export default function AdminPaymentsIndex({
                     </Button>
                 </div>
 
-                <PaymentFilters
-                    url={adminPaymentsIndex.url()}
-                    filters={filters}
-                    selects={[
+                <DataTableWithSearch
+                    filters={[
                         {
                             key: 'status',
-                            label: 'Any status',
+                            label: 'Status',
+                            value: filters.status ?? null,
                             options: statusOptions,
                         },
                         {
                             key: 'method',
-                            label: 'Any method',
+                            label: 'Method',
+                            value: filters.method ?? null,
                             options: methodOptions,
                         },
                         {
                             key: 'refund',
-                            label: 'Any refund',
+                            label: 'Refund',
+                            value: filters.refund ?? null,
                             options: refundOptions,
                         },
                     ]}
-                />
-
-                <DataTableWithSearch
                     data={payments}
                     columns={columns}
                     searchPlaceholder="Reference, Paystack ID or order number..."

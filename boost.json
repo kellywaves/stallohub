@@ -6,7 +6,8 @@
         "grok_build",
         "opencode",
         "zed",
-        "codex"
+        "codex",
+        "antigravity"
     ],
     "cloud": true,
     "guidelines": true,
@@ -16,7 +17,8 @@
         "pestphp/pest-plugin-agent",
         "spatie/laravel-permission",
         "spatie/laravel-medialibrary",
-        "spatie/laravel-sluggable"
+        "spatie/laravel-sluggable",
+        "redberry/mailbox-for-laravel"
     ],
     "sail": false,
     "skills": [
@@ -31,6 +33,7 @@
         "medialibrary-development",
         "laravel-permission-development",
         "sluggable-development",
-        "pest-plugin-agent"
+        "pest-plugin-agent",
+        "mailbox-for-laravel"
     ]
 }
