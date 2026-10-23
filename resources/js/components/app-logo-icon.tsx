@@ -7,11 +7,19 @@ export default function AppLogoIcon({
     ...props
 }: ImgHTMLAttributes<HTMLImageElement>) {
     return (
-        <img
-            src="/logo/Stallohub.png"
-            alt={alt}
-            className={cn('object-contain', className)}
-            {...props}
-        />
+        <>
+            <img
+                src="/logo/Stallohub.png"
+                alt={alt}
+                className={cn('object-contain', className, 'dark:hidden')}
+                {...props}
+            />
+            <img
+                src="/logo/Stallohub-dark-mode.png"
+                alt={alt}
+                className={cn('object-contain', className, 'hidden dark:block')}
+                {...props}
+            />
+        </>
     );
 }
