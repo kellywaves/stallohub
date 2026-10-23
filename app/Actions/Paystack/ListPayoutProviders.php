@@ -19,6 +19,14 @@ final readonly class ListPayoutProviders
     }
 
     /**
+     * @return list<array{value: string, label: string}>
+     */
+    public static function methods(): array
+    {
+        return array_map(fn (PayoutMethod $method): array => ['value' => $method->value, 'label' => $method->label()], PayoutMethod::cases());
+    }
+
+    /**
      * @return array<string, list<array{code: string, name: string}>>
      */
     public function handle(string $currency): array
@@ -30,13 +38,5 @@ final readonly class ListPayoutProviders
         } catch (PaystackException) {
             return [];
         }
-    }
-
-    /**
-     * @return list<array{value: string, label: string}>
-     */
-    public static function methods(): array
-    {
-        return array_map(fn (PayoutMethod $method): array => ['value' => $method->value, 'label' => $method->label()], PayoutMethod::cases());
     }
 }

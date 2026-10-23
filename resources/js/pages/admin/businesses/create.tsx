@@ -141,7 +141,7 @@ export default function CreateBusiness({ businessTypes }: Props) {
         <>
             <Head title="Onboard Business" />
 
-            <div className="flex h-full flex-1 flex-col gap-6 rounded-xl p-4">
+            <div className="mx-auto flex h-full w-full max-w-2xl flex-1 flex-col gap-6 rounded-xl p-4">
                 <Heading
                     title="Onboard a business"
                     description="Create a business on a merchant's behalf. It stays pending until the owner accepts the invitation."
@@ -149,7 +149,7 @@ export default function CreateBusiness({ businessTypes }: Props) {
 
                 <StepIndicator step={step} />
 
-                <Card className="max-w-2xl">
+                <Card className="w-full">
                     <CardContent>
                         <form onSubmit={submit} className="grid gap-6">
                             {step === 0 && (
