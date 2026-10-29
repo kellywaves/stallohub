@@ -249,5 +249,5 @@ test('the onboarding pages need a verified account', function (): void {
 
     $this->actingAs(User::factory()->unverified()->create())
         ->get(route('onboarding.show'))
-        ->assertRedirect(route('verification.notice'));
+        ->assertRedirect(route('phone-verification.show'));
 });

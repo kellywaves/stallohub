@@ -31,7 +31,7 @@ final class BusinessInvitationController extends Controller
         if ($user instanceof User && $this->onlyNeedsVerifiedEmail($acceptInvitation, $invitation, $user)) {
             $request->session()->put('url.intended', $request->fullUrl());
 
-            return to_route('verification.notice');
+            return to_route('phone-verification.show');
         }
 
         $reason = $acceptInvitation->refusalReason($invitation, $user instanceof User ? $user : null);

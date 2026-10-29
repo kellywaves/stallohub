@@ -24,7 +24,7 @@ final class CreateNewUser implements CreatesNewUsers
 
     /**
      * Validate and create a newly registered user. The phone number is stored in international
-     * form so it can be matched later; it is verified by SMS in a future release.
+     * form so it can be matched later; it is verified by an SMS code after registration.
      *
      * @param  array<string, string>  $input
      */
@@ -34,6 +34,7 @@ final class CreateNewUser implements CreatesNewUsers
 
         Validator::make([...$input, 'phone' => $phone], [
             ...$this->profileRules(),
+            'email' => ['nullable', 'string', 'email', 'max:255', Rule::unique(User::class, 'email')],
             'phone' => ['required', 'string', 'max:20', Rule::unique(User::class, 'phone')],
             'password' => $this->passwordRules(),
         ], [
@@ -42,7 +43,7 @@ final class CreateNewUser implements CreatesNewUsers
 
         return User::query()->create([
             'name' => $input['name'],
-            'email' => $input['email'],
+            'email' => filled($input['email'] ?? null) ? $input['email'] : null,
             'phone' => $phone,
             'password' => $input['password'],
         ]);

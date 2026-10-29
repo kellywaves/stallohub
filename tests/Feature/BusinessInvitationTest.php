@@ -183,12 +183,12 @@ test('an unverified user is sent to verify their email and cannot accept yet', f
     $invitation = BusinessInvitation::factory()->withPlainToken('token')->create(['email' => 'kofi@example.com']);
 
     $this->actingAs($user)->get(route('invitations.show', 'token'))
-        ->assertRedirect(route('verification.notice'));
+        ->assertRedirect(route('phone-verification.show'));
 
     expect(session('url.intended'))->toBe(route('invitations.show', 'token'));
 
     $this->actingAs($user)->post(route('invitations.accept', 'token'))->assertForbidden();
-    $this->actingAs($user)->post(route('invitations.pending.accept', $invitation))->assertForbidden();
+    $this->actingAs($user)->post(route('invitations.pending.accept', $invitation))->assertRedirect(route('phone-verification.show'));
 
     expect($invitation->business->members)->toBeEmpty()
         ->and($invitation->refresh()->accepted_at)->toBeNull();
