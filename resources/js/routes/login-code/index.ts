@@ -57,7 +57,7 @@ send.form = sendForm
 
 /**
 * @see \App\Http\Controllers\Auth\LoginCodeController::show
-* @see app/Http/Controllers/Auth/LoginCodeController.php:20
+* @see app/Http/Controllers/Auth/LoginCodeController.php:22
 * @route '/login/code'
 */
 export const show = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -72,7 +72,7 @@ show.definition = {
 
 /**
 * @see \App\Http\Controllers\Auth\LoginCodeController::show
-* @see app/Http/Controllers/Auth/LoginCodeController.php:20
+* @see app/Http/Controllers/Auth/LoginCodeController.php:22
 * @route '/login/code'
 */
 show.url = (options?: RouteQueryOptions) => {
@@ -81,7 +81,7 @@ show.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Auth\LoginCodeController::show
-* @see app/Http/Controllers/Auth/LoginCodeController.php:20
+* @see app/Http/Controllers/Auth/LoginCodeController.php:22
 * @route '/login/code'
 */
 show.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -91,7 +91,7 @@ show.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\Auth\LoginCodeController::show
-* @see app/Http/Controllers/Auth/LoginCodeController.php:20
+* @see app/Http/Controllers/Auth/LoginCodeController.php:22
 * @route '/login/code'
 */
 show.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -101,7 +101,7 @@ show.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\Auth\LoginCodeController::show
-* @see app/Http/Controllers/Auth/LoginCodeController.php:20
+* @see app/Http/Controllers/Auth/LoginCodeController.php:22
 * @route '/login/code'
 */
 const showForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -111,7 +111,7 @@ const showForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\Auth\LoginCodeController::show
-* @see app/Http/Controllers/Auth/LoginCodeController.php:20
+* @see app/Http/Controllers/Auth/LoginCodeController.php:22
 * @route '/login/code'
 */
 showForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -121,7 +121,7 @@ showForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\Auth\LoginCodeController::show
-* @see app/Http/Controllers/Auth/LoginCodeController.php:20
+* @see app/Http/Controllers/Auth/LoginCodeController.php:22
 * @route '/login/code'
 */
 showForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -138,7 +138,7 @@ show.form = showForm
 
 /**
 * @see \App\Http\Controllers\Auth\LoginCodeController::store
-* @see app/Http/Controllers/Auth/LoginCodeController.php:34
+* @see app/Http/Controllers/Auth/LoginCodeController.php:36
 * @route '/login/code/verify'
 */
 export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -153,7 +153,7 @@ store.definition = {
 
 /**
 * @see \App\Http\Controllers\Auth\LoginCodeController::store
-* @see app/Http/Controllers/Auth/LoginCodeController.php:34
+* @see app/Http/Controllers/Auth/LoginCodeController.php:36
 * @route '/login/code/verify'
 */
 store.url = (options?: RouteQueryOptions) => {
@@ -162,7 +162,7 @@ store.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Auth\LoginCodeController::store
-* @see app/Http/Controllers/Auth/LoginCodeController.php:34
+* @see app/Http/Controllers/Auth/LoginCodeController.php:36
 * @route '/login/code/verify'
 */
 store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -172,7 +172,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \App\Http\Controllers\Auth\LoginCodeController::store
-* @see app/Http/Controllers/Auth/LoginCodeController.php:34
+* @see app/Http/Controllers/Auth/LoginCodeController.php:36
 * @route '/login/code/verify'
 */
 const storeForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -182,7 +182,7 @@ const storeForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => 
 
 /**
 * @see \App\Http\Controllers\Auth\LoginCodeController::store
-* @see app/Http/Controllers/Auth/LoginCodeController.php:34
+* @see app/Http/Controllers/Auth/LoginCodeController.php:36
 * @route '/login/code/verify'
 */
 storeForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

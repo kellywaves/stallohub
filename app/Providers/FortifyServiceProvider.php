@@ -67,7 +67,7 @@ final class FortifyServiceProvider extends ServiceProvider
                 ->where('phone', app(NormalizePhoneNumber::class)->handle((string) $request->input('phone')))
                 ->first();
 
-            if ($user === null || $user->password === null || ! Hash::check($password, $user->password)) {
+            if ($user === null || ! $user->status->canLogIn() || $user->password === null || ! Hash::check($password, $user->password)) {
                 return null;
             }
 

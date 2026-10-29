@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Auth;
 
+use App\Actions\ClaimPhoneOwnership;
 use App\Actions\ConsumeOneTimeCode;
 use App\Enums\OneTimeCodePurpose;
 use App\Http\Controllers\Controller;
@@ -14,6 +15,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
+use Laravel\Fortify\Events\TwoFactorAuthenticationChallenged;
 
 final class LoginCodeController extends Controller
 {
@@ -31,7 +33,7 @@ final class LoginCodeController extends Controller
         ]);
     }
 
-    public function store(Request $request, ConsumeOneTimeCode $consumeCode): RedirectResponse
+    public function store(Request $request, ConsumeOneTimeCode $consumeCode, ClaimPhoneOwnership $claimOwnership): RedirectResponse
     {
         $phone = $request->session()->get('login_code.phone');
 
@@ -49,12 +51,12 @@ final class LoginCodeController extends Controller
         // Consume even when no user matches, so unknown numbers behave like wrong codes.
         $isValid = $consumeCode->handle($phone, OneTimeCodePurpose::Login, $validated['code']);
 
-        if (! $isValid || $user === null) {
+        if (! $isValid || $user === null || ! $user->status->canLogIn()) {
             throw ValidationException::withMessages(['code' => __('That code is incorrect or has expired.')]);
         }
 
         if ($user->phone_verified_at === null) {
-            $user->forceFill(['phone_verified_at' => now()])->save();
+            $claimOwnership->handle($user);
         }
 
         $remember = $request->boolean('remember');
@@ -66,6 +68,8 @@ final class LoginCodeController extends Controller
                 'login.id' => $user->getKey(),
                 'login.remember' => $remember,
             ]);
+
+            TwoFactorAuthenticationChallenged::dispatch($user);
 
             return to_route('two-factor.login');
         }

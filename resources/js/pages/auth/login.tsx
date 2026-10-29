@@ -1,18 +1,18 @@
-import { Form, Head } from "@inertiajs/react";
-import InputError from "@/components/input-error";
-import PasskeyVerify from "@/components/passkey-verify";
-import PasswordInput from "@/components/password-input";
-import TextLink from "@/components/text-link";
-import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Spinner } from "@/components/ui/spinner";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { register } from "@/routes";
-import { store } from "@/routes/login";
-import { send } from "@/routes/login-code";
-import { request } from "@/routes/password";
+import { Form, Head } from '@inertiajs/react';
+import InputError from '@/components/input-error';
+import PasskeyVerify from '@/components/passkey-verify';
+import PasswordInput from '@/components/password-input';
+import TextLink from '@/components/text-link';
+import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Spinner } from '@/components/ui/spinner';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { register } from '@/routes';
+import { store } from '@/routes/login';
+import { send } from '@/routes/login-code';
+import { request } from '@/routes/password';
 
 type Props = {
     status?: string;
@@ -35,7 +35,7 @@ export default function Login({ status, canResetPassword }: Props) {
                 <TabsContent value="password">
                     <Form
                         {...store.form()}
-                        resetOnSuccess={["password"]}
+                        resetOnSuccess={['password']}
                         className="flex flex-col gap-6"
                     >
                         {({ processing, errors }) => (
@@ -108,7 +108,7 @@ export default function Login({ status, canResetPassword }: Props) {
                                 </div>
 
                                 <div className="text-center text-sm text-muted-foreground">
-                                    Don't have an account?{" "}
+                                    Don't have an account?{' '}
                                     <TextLink href={register()} tabIndex={5}>
                                         Sign up
                                     </TextLink>
@@ -161,6 +161,6 @@ export default function Login({ status, canResetPassword }: Props) {
 }
 
 Login.layout = {
-    title: "Log in to your account",
-    description: "Enter your phone number and password to log in",
+    title: 'Log in to your account',
+    description: 'Log in with your phone number',
 };

@@ -15,7 +15,7 @@ Route::middleware('auth')->group(function (): void {
 });
 
 Route::middleware('guest')->group(function (): void {
-    Route::post('login/code', SendLoginCodeController::class)->name('login-code.send');
+    Route::post('login/code', SendLoginCodeController::class)->middleware('throttle:10,1')->name('login-code.send');
     Route::get('login/code', [LoginCodeController::class, 'show'])->name('login-code.show');
-    Route::post('login/code/verify', [LoginCodeController::class, 'store'])->name('login-code.store');
+    Route::post('login/code/verify', [LoginCodeController::class, 'store'])->middleware('throttle:10,1')->name('login-code.store');
 });

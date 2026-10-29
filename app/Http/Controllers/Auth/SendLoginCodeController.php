@@ -23,7 +23,9 @@ final class SendLoginCodeController extends Controller
 
         $phone = $normalizePhone->handle($validated['phone']);
 
-        if (User::query()->where('phone', $phone)->exists()) {
+        $user = User::query()->where('phone', $phone)->first();
+
+        if ($user !== null && $user->status->canLogIn()) {
             try {
                 $issueCode->handle($phone, OneTimeCodePurpose::Login, (string) $request->ip());
             } catch (ThrottleRequestsException) {

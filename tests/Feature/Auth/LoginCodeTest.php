@@ -2,8 +2,12 @@
 
 declare(strict_types=1);
 
+use App\Enums\UserStatus;
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Http;
+use Laravel\Fortify\Events\TwoFactorAuthenticationChallenged;
 
 beforeEach(function (): void {
     config(['services.arkesel.key' => 'test-key']);
@@ -50,6 +54,8 @@ test('a throttled request returns the same generic response', function (): void 
         ->assertRedirect(route('login-code.show'))
         ->assertSessionHas('status', "If this number has an account, we've sent a code to it.")
         ->assertSessionHasNoErrors();
+
+    Http::assertSentCount(1);
 });
 
 test('a correct code logs the user in', function (): void {
@@ -90,6 +96,7 @@ test('an unknown number cannot log in with any code', function (): void {
 });
 
 test('users with two factor are sent to the challenge after a correct code', function (): void {
+    Event::fake([TwoFactorAuthenticationChallenged::class]);
     $user = User::factory()->withTwoFactor()->create(['phone' => '+233241234567']);
 
     $this->post(route('login-code.send'), ['phone' => '0241234567']);
@@ -99,10 +106,60 @@ test('users with two factor are sent to the challenge after a correct code', fun
         ->assertSessionHas('login.remember', true);
 
     $this->assertGuest();
+    Event::assertDispatched(TwoFactorAuthenticationChallenged::class);
     expect($user->refresh()->phone_verified_at)->not->toBeNull();
 });
 
 test('the code page redirects to login without a pending phone', function (): void {
     $this->get(route('login-code.show'))->assertRedirect(route('login'));
     $this->post(route('login-code.store'), ['code' => '123456'])->assertRedirect(route('login'));
+});
+
+test('claiming an unverified account by code removes the squatter\'s password', function (): void {
+    $user = User::factory()->unverified()->create(['phone' => '+233241234567', 'password' => 'password']);
+    DB::table('sessions')->insert(['id' => 'squatter', 'user_id' => $user->id, 'payload' => '', 'last_activity' => time()]);
+    $oldToken = $user->remember_token;
+
+    $this->post(route('login-code.send'), ['phone' => '0241234567']);
+    $this->post(route('login-code.store'), ['code' => loginCodeSent()]);
+
+    $user->refresh();
+    expect($user->password)->toBeNull()
+        ->and($user->phone_verified_at)->not->toBeNull()
+        ->and($user->remember_token)->not->toBe($oldToken)
+        ->and(DB::table('sessions')->where('id', 'squatter')->exists())->toBeFalse();
+
+    auth()->logout();
+    $this->post(route('login.store'), ['phone' => '0241234567', 'password' => 'password'])
+        ->assertSessionHasErrors();
+    $this->assertGuest();
+});
+
+test('a suspended user gets no code and looks like an unknown number', function (): void {
+    User::factory()->create(['phone' => '+233241234567', 'status' => UserStatus::Suspended]);
+
+    $this->post(route('login-code.send'), ['phone' => '0241234567'])
+        ->assertRedirect(route('login-code.show'))
+        ->assertSessionHas('status', "If this number has an account, we've sent a code to it.");
+
+    Http::assertNothingSent();
+});
+
+test('a suspended user cannot log in with a code', function (): void {
+    $user = User::factory()->create(['phone' => '+233241234567']);
+
+    $this->post(route('login-code.send'), ['phone' => '0241234567']);
+    $user->update(['status' => UserStatus::Suspended]);
+
+    $this->post(route('login-code.store'), ['code' => loginCodeSent()])
+        ->assertSessionHasErrors('code');
+    $this->assertGuest();
+});
+
+test('a suspended user cannot log in with a password', function (): void {
+    User::factory()->create(['phone' => '+233241234567', 'password' => 'password', 'status' => UserStatus::Suspended]);
+
+    $this->post(route('login.store'), ['phone' => '0241234567', 'password' => 'password'])
+        ->assertSessionHasErrors();
+    $this->assertGuest();
 });
