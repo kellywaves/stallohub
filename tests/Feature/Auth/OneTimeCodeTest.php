@@ -7,10 +7,13 @@ use App\Actions\IssueOneTimeCode;
 use App\Enums\OneTimeCodePurpose;
 use App\Exceptions\SmsDeliveryFailed;
 use App\Models\OneTimeCode;
+use Carbon\CarbonInterval as Duration;
 use Illuminate\Http\Client\Factory;
 use Illuminate\Http\Client\Request;
 use Illuminate\Http\Exceptions\ThrottleRequestsException;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Sleep;
 
 const OTP_PHONE = '+233241234567';
 
@@ -157,4 +160,25 @@ test('a failed send does not count against the throttle', function (): void {
     app(IssueOneTimeCode::class)->handle(OTP_PHONE, OneTimeCodePurpose::Login, '10.0.0.1');
 
     expect(OneTimeCode::query()->count())->toBe(1);
+});
+
+test('a code with 5 recorded attempts is rejected even when correct', function (): void {
+    $code = issueCode();
+
+    OneTimeCode::query()->update(['attempts' => 5]);
+
+    expect(consumeCode($code))->toBeFalse()
+        ->and(OneTimeCode::query()->count())->toBe(0);
+});
+
+test('issuing is throttled when another request holds the phone lock', function (): void {
+    $lock = Cache::lock('otp-issue:'.OTP_PHONE, 15);
+    $lock->get();
+
+    Sleep::whenFakingSleep(fn (Duration $duration) => $this->travel((int) ceil($duration->totalSeconds))->seconds());
+
+    expect(fn () => app(IssueOneTimeCode::class)->handle(OTP_PHONE, OneTimeCodePurpose::Login, '10.0.0.1'))
+        ->toThrow(ThrottleRequestsException::class);
+
+    Http::assertNothingSent();
 });
