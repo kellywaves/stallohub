@@ -87,7 +87,7 @@ final class HandleInertiaRequests extends Middleware
     }
 
     /**
-     * Invitations waiting for the signed-in user, shown as a banner so existing users can accept without the email.
+     * Invitations waiting for the signed-in user, shown as a banner so existing users can accept without the link.
      *
      * @return list<array{id: string, business: string, role: string}>
      */
@@ -99,7 +99,7 @@ final class HandleInertiaRequests extends Middleware
 
         return BusinessInvitation::query()
             ->pending()
-            ->forEmail($user->email)
+            ->forUser($user)
             ->with('business:id,name')
             ->get()
             ->map(fn (BusinessInvitation $invitation): array => [

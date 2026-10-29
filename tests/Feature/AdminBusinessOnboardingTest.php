@@ -80,8 +80,27 @@ test('super-admin onboards a pending business and invites its owner', function (
     Notification::assertSentOnDemand(
         BusinessInvitationNotification::class,
         fn (BusinessInvitationNotification $notification, array $channels, AnonymousNotifiable $notifiable): bool => $notifiable->routes['mail'] === 'kofi@example.com'
+            && $notifiable->routes['sms'] === '+233241111111'
+            && $channels === ['sms', 'mail']
             && $notification->invitation->is($invitation)
             && BusinessInvitation::hashToken($notification->plainToken) === $invitation->token,
+    );
+});
+
+test('admins can invite an owner with only a phone', function (): void {
+    $this->actingAs(superAdmin())
+        ->post(route('admin.businesses.store'), onboardingPayload(['owner_email' => null, 'owner_phone' => '024 111 1111']))
+        ->assertSessionHasNoErrors();
+
+    $invitation = BusinessInvitation::query()->sole();
+
+    expect($invitation->email)->toBeNull()
+        ->and($invitation->phone)->toBe('+233241111111');
+
+    Notification::assertSentOnDemand(
+        BusinessInvitationNotification::class,
+        fn (BusinessInvitationNotification $notification, array $channels, AnonymousNotifiable $notifiable): bool => $notifiable->routes === ['sms' => '+233241111111']
+            && $channels === ['sms'],
     );
 });
 
@@ -106,7 +125,7 @@ test('guests are sent to login', function (): void {
 test('onboarding requires business and owner details', function (): void {
     $this->actingAs(superAdmin())
         ->post(route('admin.businesses.store'), [])
-        ->assertSessionHasErrors(['name', 'type', 'email', 'address', 'city', 'country', 'latitude', 'longitude', 'mapbox_id', 'currency', 'owner_name', 'owner_email']);
+        ->assertSessionHasErrors(['name', 'type', 'email', 'address', 'city', 'country', 'latitude', 'longitude', 'mapbox_id', 'currency', 'owner_name', 'owner_phone']);
 
     expect(Business::query()->exists())->toBeFalse();
 });
@@ -251,6 +270,46 @@ test('changing the owner revokes the pending owner invitation and invites the ne
     expect($oldInvitation->refresh()->revoked_at)->not->toBeNull()
         ->and($newInvitation->email)->toBe('kofi@example.com')
         ->and($newInvitation->role)->toBe(Role::BUSINESS_OWNER);
+});
+
+test('changing the owner needs a phone number but no email', function (): void {
+    $business = Business::factory()->pending()->create();
+
+    $this->actingAs(superAdmin())
+        ->put(route('admin.businesses.owner.update', $business), ['owner_name' => 'Kofi Mensah', 'owner_email' => 'kofi@example.com'])
+        ->assertSessionHasErrors('owner_phone');
+
+    $this->actingAs(superAdmin())
+        ->put(route('admin.businesses.owner.update', $business), ['owner_name' => 'Kofi Mensah', 'owner_phone' => '0241234567'])
+        ->assertSessionHasNoErrors();
+
+    expect($business->invitations()->pending()->sole()->phone)->toBe('+233241234567');
+});
+
+test('resending an admin invite twice within a minute is throttled', function (): void {
+    $invitation = BusinessInvitation::factory()->create();
+    $admin = superAdmin();
+
+    $this->actingAs($admin)->post(route('admin.businesses.invitations.resend', [$invitation->business, $invitation]))->assertRedirect();
+    $this->actingAs($admin)->post(route('admin.businesses.invitations.resend', [$invitation->business, $invitation]))->assertRedirect();
+
+    expect(session('inertia.flash_data.toast'))->toMatchArray(['type' => 'error', 'message' => 'Please wait before resending this invitation.']);
+    Notification::assertSentOnDemandTimes(BusinessInvitationNotification::class, 1);
+});
+
+test('the invitation sms is worded for owners and staff', function (): void {
+    $owner = BusinessInvitation::factory()
+        ->for(Business::factory()->pending()->state(['name' => 'Kofi Threads']))
+        ->create(['role' => Role::BUSINESS_OWNER]);
+    $staff = BusinessInvitation::factory()
+        ->for(Business::factory()->state(['name' => 'Kofi Threads']))
+        ->for(User::factory()->state(['name' => 'Ama Mensah']), 'inviter')
+        ->create(['role' => Role::STAFF]);
+
+    expect((new BusinessInvitationNotification($owner, 'plain-token'))->toSms(new AnonymousNotifiable)->content)
+        ->toBe("You've been invited to run Kofi Threads on StalloHub. Open: ".route('invitations.show', 'plain-token'))
+        ->and((new BusinessInvitationNotification($staff, 'plain-token'))->toSms(new AnonymousNotifiable)->content)
+        ->toBe('Ama Mensah invited you to join Kofi Threads on StalloHub. Open: '.route('invitations.show', 'plain-token'));
 });
 
 test('the invitation email escapes the business name', function (): void {

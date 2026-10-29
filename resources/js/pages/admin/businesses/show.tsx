@@ -162,11 +162,13 @@ export default function ShowBusiness({
                                                     <div className="min-w-0 text-sm">
                                                         <p className="truncate font-medium">
                                                             {invitation.name ??
-                                                                invitation.email}
+                                                                invitation.phone}
                                                         </p>
                                                         <p className="truncate text-muted-foreground">
-                                                            {invitation.email} ·{' '}
-                                                            {invitation.role}
+                                                            {invitation.phone}
+                                                            {invitation.email &&
+                                                                ` · ${invitation.email}`}{' '}
+                                                            · {invitation.role}
                                                             {invitation.inviter &&
                                                                 ` · by ${invitation.inviter}`}
                                                         </p>

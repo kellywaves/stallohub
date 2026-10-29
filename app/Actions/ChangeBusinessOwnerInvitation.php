@@ -20,7 +20,7 @@ final readonly class ChangeBusinessOwnerInvitation
     }
 
     /**
-     * @param  array{email: string, name?: string|null, phone?: string|null}  $owner
+     * @param  array{phone: string, name?: string|null, email?: string|null}  $owner
      */
     public function handle(Business $business, array $owner, User $admin): BusinessInvitation
     {

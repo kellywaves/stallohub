@@ -19,23 +19,23 @@ final readonly class InviteBusinessMember
     }
 
     /**
-     * Replaces any pending invitation for the same email so only one working link exists per person.
+     * Replaces any pending invitation for the same phone so only one working link exists per person.
      *
-     * @param  array{email: string, name?: string|null, phone?: string|null}  $invitee
+     * @param  array{phone: string, name?: string|null, email?: string|null}  $invitee
      */
     public function handle(Business $business, array $invitee, string $role, User $invitedBy): BusinessInvitation
     {
         return DB::transaction(function () use ($business, $invitee, $role, $invitedBy): BusinessInvitation {
             $business->invitations()
                 ->pending()
-                ->forEmail($invitee['email'])
+                ->forPhone($invitee['phone'])
                 ->get()
                 ->each(fn (BusinessInvitation $invitation) => $this->revokeInvitation->handle($invitation));
 
             $invitation = $business->invitations()->make([
                 'name' => $invitee['name'] ?? null,
-                'email' => mb_strtolower($invitee['email']),
-                'phone' => $invitee['phone'] ?? null,
+                'email' => isset($invitee['email']) ? mb_strtolower($invitee['email']) : null,
+                'phone' => $invitee['phone'],
                 'role' => $role,
                 'invited_by' => $invitedBy->id,
             ]);

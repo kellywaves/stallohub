@@ -32,7 +32,7 @@ final class EnsureBusinessOnboarded
         $businessId = getPermissionsTeamId();
 
         if ($businessId === null) {
-            $hasInvitations = BusinessInvitation::query()->pending()->forEmail($user->email)->exists();
+            $hasInvitations = BusinessInvitation::query()->pending()->forUser($user)->exists();
 
             return $hasInvitations ? $next($request) : to_route('onboarding.show');
         }

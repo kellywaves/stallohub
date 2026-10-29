@@ -42,7 +42,8 @@ type Member = {
 type PendingInvitation = {
     id: string;
     name: string | null;
-    email: string;
+    email: string | null;
+    phone: string;
     role: string;
     expires_at: string;
     is_expired: boolean;
@@ -204,11 +205,13 @@ export default function TeamIndex({
                                         <div className="min-w-0">
                                             <p className="truncate font-medium">
                                                 {invitation.name ??
-                                                    invitation.email}
+                                                    invitation.phone}
                                             </p>
                                             <p className="truncate text-muted-foreground">
-                                                {invitation.email} ·{' '}
-                                                {roleLabel(invitation.role)}
+                                                {invitation.phone}
+                                                {invitation.email &&
+                                                    ` · ${invitation.email}`}{' '}
+                                                · {roleLabel(invitation.role)}
                                             </p>
                                         </div>
                                         {invitation.is_expired && (

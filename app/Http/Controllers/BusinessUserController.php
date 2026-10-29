@@ -52,7 +52,7 @@ final class BusinessUserController extends Controller
             ->latest()
             ->get()
             ->map(fn (BusinessInvitation $invitation): array => [
-                ...$invitation->only(['id', 'name', 'email', 'role']),
+                ...$invitation->only(['id', 'name', 'email', 'phone', 'role']),
                 'expires_at' => $invitation->expires_at->toIso8601String(),
                 'is_expired' => ! $invitation->isPending(),
             ]);

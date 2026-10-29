@@ -2,7 +2,9 @@
 
 declare(strict_types=1);
 
+use App\Actions\IssueOneTimeCode;
 use App\Actions\SwitchCurrentBusiness;
+use App\Enums\OneTimeCodePurpose;
 use App\Models\Business;
 use App\Models\BusinessInvitation;
 use App\Models\BusinessUser;
@@ -11,12 +13,17 @@ use App\Models\Role;
 use App\Models\User;
 use App\Notifications\BusinessInvitationNotification;
 use Database\Seeders\RoleSeeder;
+use Illuminate\Http\Client\Request;
+use Illuminate\Notifications\Events\NotificationSent;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Notification;
 use Inertia\Testing\AssertableInertia as Assert;
 
 beforeEach(function (): void {
     $this->seed(RoleSeeder::class);
-    Notification::fake();
+    config(['services.arkesel.key' => 'test-key']);
+    Http::fake(['sms.arkesel.com/*' => Http::response(['status' => 'success'])]);
 
     $this->business = Business::factory()->create(['name' => 'Qwamtech GH']);
     $this->owner = teamMember($this->business, Role::BUSINESS_OWNER);
@@ -79,7 +86,7 @@ test('an owner cannot open the platform users and roles pages', function (): voi
 
 test('an owner sees their own business members and open invitations only', function (): void {
     teamMember($this->business, Role::STAFF, ['name' => 'Ama Staff']);
-    BusinessInvitation::factory()->for($this->business)->create(['email' => 'new@example.com', 'role' => Role::STAFF]);
+    BusinessInvitation::factory()->for($this->business)->create(['email' => 'new@example.com', 'phone' => '+233241234567', 'role' => Role::STAFF]);
 
     $otherBusiness = Business::factory()->create();
     teamMember($otherBusiness, Role::STAFF, ['name' => 'Someone Else']);
@@ -96,7 +103,8 @@ test('an owner sees their own business members and open invitations only', funct
             ->where('members.0.is_you', true)
             ->where('members.0.can_update', false)
             ->has('invitations', 1)
-            ->where('invitations.0.email', 'new@example.com'));
+            ->where('invitations.0.email', 'new@example.com')
+            ->where('invitations.0.phone', '+233241234567'));
 });
 
 test('staff cannot view the team page', function (): void {
@@ -114,10 +122,11 @@ test('a user with no business gets a 404 for the team page', function (): void {
 });
 
 test('owners and admins can invite staff to their business', function (string $inviterRole): void {
+    Notification::fake();
     $inviter = $inviterRole === Role::BUSINESS_OWNER ? $this->owner : teamMember($this->business, $inviterRole);
 
     $this->actingAs($inviter)
-        ->post(route('team.invitations.store'), ['email' => 'ama@example.com', 'phone' => '+233241234567', 'role' => Role::STAFF])
+        ->post(route('team.invitations.store'), ['name' => 'Ama Owusu', 'email' => 'ama@example.com', 'phone' => '+233241234567', 'role' => Role::STAFF])
         ->assertRedirect();
 
     $invitation = BusinessInvitation::query()->sole();
@@ -133,7 +142,7 @@ test('staff cannot invite members', function (): void {
     $staff = teamMember($this->business, Role::STAFF);
 
     $this->actingAs($staff)
-        ->post(route('team.invitations.store'), ['email' => 'ama@example.com', 'role' => Role::STAFF])
+        ->post(route('team.invitations.store'), ['name' => 'Ama Owusu', 'phone' => '0241234567', 'role' => Role::STAFF])
         ->assertForbidden();
 
     expect(BusinessInvitation::query()->exists())->toBeFalse();
@@ -141,18 +150,74 @@ test('staff cannot invite members', function (): void {
 
 test('ownership cannot be handed out through a team invitation', function (): void {
     $this->actingAs($this->owner)
-        ->post(route('team.invitations.store'), ['email' => 'ama@example.com', 'role' => Role::BUSINESS_OWNER])
+        ->post(route('team.invitations.store'), ['name' => 'Ama Owusu', 'phone' => '0241234567', 'role' => Role::BUSINESS_OWNER])
         ->assertSessionHasErrors('role');
 
     expect(BusinessInvitation::query()->exists())->toBeFalse();
 });
 
-test('existing members cannot be invited again', function (): void {
-    teamMember($this->business, Role::STAFF, ['email' => 'ama@example.com']);
+test('staff can be invited with only a name and phone', function (): void {
+    Event::fake([NotificationSent::class]);
 
     $this->actingAs($this->owner)
-        ->post(route('team.invitations.store'), ['email' => 'AMA@example.com', 'role' => Role::STAFF])
-        ->assertSessionHasErrors(['email' => 'This person is already a member of your business.']);
+        ->post(route('team.invitations.store'), ['name' => 'Ama Owusu', 'phone' => '024 123 4567', 'role' => Role::STAFF])
+        ->assertSessionHasNoErrors()
+        ->assertRedirect();
+
+    $invitation = BusinessInvitation::query()->sole();
+
+    expect($invitation->phone)->toBe('+233241234567')
+        ->and($invitation->email)->toBeNull()
+        ->and($invitation->name)->toBe('Ama Owusu');
+
+    Http::assertSent(fn (Request $request): bool => $request['recipients'] === ['233241234567']
+        && str_starts_with($request['message'], "{$this->owner->name} invited you to join Qwamtech GH on StalloHub. Open: ".url('invitations').'/'));
+    Event::assertDispatched(NotificationSent::class, fn (NotificationSent $event): bool => $event->channel === 'sms');
+    Event::assertNotDispatched(NotificationSent::class, fn (NotificationSent $event): bool => $event->channel === 'mail');
+});
+
+test('an invite with an email is sent by sms and mail', function (): void {
+    Event::fake([NotificationSent::class]);
+
+    $this->actingAs($this->owner)
+        ->post(route('team.invitations.store'), ['name' => 'Ama Owusu', 'phone' => '0241234567', 'email' => 'Ama@Example.com', 'role' => Role::STAFF])
+        ->assertSessionHasNoErrors();
+
+    expect(BusinessInvitation::query()->sole()->email)->toBe('ama@example.com');
+
+    Http::assertSentCount(1);
+    Event::assertDispatched(NotificationSent::class, fn (NotificationSent $event): bool => $event->channel === 'sms');
+    Event::assertDispatched(NotificationSent::class, fn (NotificationSent $event): bool => $event->channel === 'mail'
+        && $event->notifiable->routes['mail'] === 'ama@example.com');
+});
+
+test('a team invitation needs a name and a phone number', function (): void {
+    $this->actingAs($this->owner)
+        ->post(route('team.invitations.store'), ['email' => 'ama@example.com', 'role' => Role::STAFF])
+        ->assertSessionHasErrors(['name', 'phone']);
+
+    expect(BusinessInvitation::query()->exists())->toBeFalse();
+});
+
+test('inviting a phone that already belongs to a member is rejected', function (): void {
+    teamMember($this->business, Role::STAFF, ['phone' => '+233241234567']);
+
+    $this->actingAs($this->owner)
+        ->post(route('team.invitations.store'), ['name' => 'Ama Owusu', 'phone' => '024 123 4567', 'role' => Role::STAFF])
+        ->assertSessionHasErrors(['phone' => 'This person is already a member of your business.']);
+
+    expect(BusinessInvitation::query()->exists())->toBeFalse();
+});
+
+test('inviting the same phone again replaces the earlier invitation', function (): void {
+    $earlier = BusinessInvitation::factory()->for($this->business)->create(['phone' => '+233241234567', 'role' => Role::STAFF]);
+
+    $this->actingAs($this->owner)
+        ->post(route('team.invitations.store'), ['name' => 'Ama Owusu', 'phone' => '0241234567', 'role' => Role::STAFF])
+        ->assertSessionHasNoErrors();
+
+    expect($earlier->refresh()->revoked_at)->not->toBeNull()
+        ->and($this->business->invitations()->pending()->count())->toBe(1);
 });
 
 test('an owner changes a member role within this business only', function (): void {
@@ -240,6 +305,36 @@ test('an owner can resend and revoke their business invitations', function (): v
     $this->actingAs($this->owner)->delete(route('team.invitations.destroy', $invitation))->assertRedirect();
 
     expect($invitation->refresh()->revoked_at)->not->toBeNull();
+});
+
+test('resending an invite twice within a minute is throttled', function (): void {
+    $invitation = BusinessInvitation::factory()->for($this->business)->create(['role' => Role::STAFF]);
+
+    $this->actingAs($this->owner)->post(route('team.invitations.resend', $invitation))->assertRedirect();
+
+    $tokenAfterFirstResend = $invitation->refresh()->token;
+
+    $this->actingAs($this->owner)->post(route('team.invitations.resend', $invitation))->assertRedirect();
+
+    expect(session('inertia.flash_data.toast'))->toMatchArray(['type' => 'error', 'message' => 'Please wait before resending this invitation.'])
+        ->and($invitation->refresh()->token)->toBe($tokenAfterFirstResend);
+
+    $this->travel(61)->seconds();
+
+    $this->actingAs($this->owner)->post(route('team.invitations.resend', $invitation))->assertRedirect();
+
+    expect(session('inertia.flash_data.toast.type'))->toBe('success')
+        ->and($invitation->refresh()->token)->not->toBe($tokenAfterFirstResend);
+});
+
+test('resending an invite does not block the invitee\'s login code', function (): void {
+    $invitation = BusinessInvitation::factory()->for($this->business)->create(['phone' => '+233241234567', 'role' => Role::STAFF]);
+
+    $this->actingAs($this->owner)->post(route('team.invitations.resend', $invitation))->assertRedirect();
+
+    app(IssueOneTimeCode::class)->handle('+233241234567', OneTimeCodePurpose::Login, '10.0.0.1');
+
+    Http::assertSentCount(2);
 });
 
 test('the team page follows the business the member switched to', function (): void {
