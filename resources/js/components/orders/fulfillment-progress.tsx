@@ -29,7 +29,7 @@ export default function FulfillmentProgress({ current }: { current: string }) {
                     <li key={step.value} className="flex items-center gap-2">
                         <span
                             className={cn(
-                                "flex items-center gap-1 rounded-full border px-2.5 py-1",
+                                "flex items-center gap-1 border px-2.5 py-1",
                                 isCurrent &&
                                     "border-primary bg-primary text-primary-foreground",
                                 isDone && "text-muted-foreground",

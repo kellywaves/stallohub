@@ -29,13 +29,13 @@ export default function EditBusiness({
         <>
             <Head title={`Edit ${business.name}`} />
 
-            <div className="flex h-full flex-1 flex-col gap-6 rounded-xl p-4">
+            <div className="mx-auto flex h-full w-full max-w-6xl flex-1 flex-col gap-6 p-4">
                 <Heading
                     title={`Edit ${business.name}`}
                     description="Changes apply immediately. The business link stays the same."
                 />
 
-                <Card className="max-w-2xl">
+<Card className="w-full">
                     <CardContent>
                         <BusinessForm
                             business={business}

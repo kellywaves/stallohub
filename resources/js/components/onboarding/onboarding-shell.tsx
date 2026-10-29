@@ -2,6 +2,7 @@ import { Head, Link } from '@inertiajs/react';
 import { Check } from 'lucide-react';
 import type { ReactNode } from 'react';
 import AppLogoIcon from '@/components/app-logo-icon';
+import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { home, logout } from '@/routes';
 import { review } from '@/routes/onboarding';
@@ -61,26 +62,23 @@ export default function OnboardingShell({
             <Head title={title} />
 
             <div className="min-h-svh bg-muted/40">
-                <header className="border-b bg-background">
-                    <div className="mx-auto flex max-w-3xl items-center justify-between gap-4 px-4 py-3">
-                        <Link
-                            href={home()}
-                            className="flex items-center gap-2 font-semibold"
-                        >
-                            <AppLogoIcon className="size-6 fill-current" />
-                            {import.meta.env.VITE_APP_NAME ?? 'StalloHub'}
-                        </Link>
-                        <Link
-                            href={logout()}
-                            as="button"
-                            className="text-sm text-muted-foreground hover:text-foreground"
-                        >
-                            Save & log out
-                        </Link>
-                    </div>
+                <header className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4">
+                    <Link
+                        href={home()}
+                        className="flex items-center gap-2 font-semibold"
+                    >
+                        <AppLogoIcon className="h-20 w-auto" />
+                    </Link>
+                    <nav className="flex items-center gap-1 text-sm sm:gap-2">
+                        <Button variant="outline" size="sm" asChild>
+                            <Link href={logout()} as="button">
+                                Save & log out
+                            </Link>
+                        </Button>
+                    </nav>
                 </header>
 
-                <main className="mx-auto grid max-w-3xl gap-6 px-4 py-6">
+                <main className="mx-auto grid max-w-6xl gap-6 px-4 py-6">
                     <ol className="flex gap-2 overflow-x-auto pb-1">
                         {steps.map((candidate, index) => {
                             const isDone = index < currentIndex;
@@ -98,7 +96,7 @@ export default function OnboardingShell({
                                 </>
                             );
                             const className = cn(
-                                'flex shrink-0 items-center gap-2 rounded-full border px-3 py-1 text-sm whitespace-nowrap',
+                                'flex shrink-0 items-center gap-2 border px-3 py-1 text-sm whitespace-nowrap',
                                 isCurrent &&
                                     'border-primary bg-primary text-primary-foreground',
                                 !isCurrent &&
@@ -136,7 +134,7 @@ export default function OnboardingShell({
 
                     {application?.status === 'changes_requested' &&
                         application.review_note && (
-                            <div className="rounded-lg border border-amber-500/40 bg-amber-500/5 p-4 text-sm">
+                            <div className="border border-amber-500/40 bg-amber-500/5 p-4 text-sm">
                                 <p className="font-medium">
                                     Changes requested by our team
                                 </p>
@@ -146,7 +144,7 @@ export default function OnboardingShell({
                             </div>
                         )}
 
-                    <section className="grid gap-6 rounded-xl border bg-background p-5 sm:p-6">
+                    <section className="grid gap-6 border bg-background p-5 sm:p-6">
                         <div>
                             <h1 className="text-xl font-semibold">{title}</h1>
                             <p className="text-sm text-muted-foreground">

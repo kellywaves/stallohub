@@ -47,7 +47,7 @@ export function CouponPerformance({
             </CardHeader>
             <CardContent className="space-y-4 pt-0">
                 <div className="grid grid-cols-2 gap-3">
-                    <div className="rounded-lg border border-sidebar-border/60 bg-muted/20 p-3">
+                    <div className="border border-sidebar-border/60 bg-muted/20 p-3">
                         <span className="text-[11px] text-muted-foreground">
                             Redemptions
                         </span>
@@ -55,7 +55,7 @@ export function CouponPerformance({
                             {data.redemptions_count}
                         </div>
                     </div>
-                    <div className="rounded-lg border border-sidebar-border/60 bg-muted/20 p-3">
+                    <div className="border border-sidebar-border/60 bg-muted/20 p-3">
                         <span className="text-[11px] text-muted-foreground">
                             Total Saved
                         </span>

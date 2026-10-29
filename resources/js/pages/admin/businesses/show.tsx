@@ -8,7 +8,6 @@ import type {
     BusinessDetails,
     BusinessInvitation,
 } from '@/components/admin/businesses/types';
-import Heading from '@/components/heading';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -18,6 +17,7 @@ import {
     CardHeader,
     CardTitle,
 } from '@/components/ui/card';
+import { cn } from '@/lib/utils';
 import {
     edit as businessesEdit,
     index as businessesIndex,
@@ -54,211 +54,254 @@ export default function ShowBusiness({
         (invitation) => !invitation.accepted_at && !invitation.revoked_at,
     );
 
+    const location = [
+        business.address,
+        business.city,
+        business.region,
+        business.country,
+    ]
+        .filter(Boolean)
+        .join(', ');
+
     return (
         <>
             <Head title={business.name} />
 
-            <div className="flex h-full flex-1 flex-col gap-6 rounded-xl p-4">
-                {business.cover_url && (
-                    <img
-                        src={business.cover_url}
-                        alt=""
-                        className="aspect-[3/1] w-full max-w-4xl rounded-xl border object-cover"
-                    />
-                )}
-
-                <div className="flex flex-wrap items-start justify-between gap-4">
-                    <div className="flex items-center gap-3">
-                        {business.logo_url && (
-                            <img
-                                src={business.logo_url}
-                                alt=""
-                                className="size-12 shrink-0 rounded-lg border object-contain"
-                            />
-                        )}
-                        <Heading
-                            title={business.name}
-                            description={business.type ?? undefined}
+            <div className="mx-auto flex h-full w-full max-w-6xl flex-1 flex-col gap-6 p-4">
+                <Card size="sm">
+                    {business.cover_url && (
+                        <img
+                            src={business.cover_url}
+                            alt=""
+                            className="h-28 w-full object-cover sm:h-36"
                         />
-                        <BusinessStatusBadge status={business.status} />
-                    </div>
+                    )}
 
-                    <div className="flex flex-wrap gap-2">
-                        <Button variant="outline" asChild>
-                            <Link href={businessesEdit(business.slug)}>
-                                <Pencil className="mr-2 size-4" />
-                                Edit details
-                            </Link>
-                        </Button>
-
-                        {business.is_pending && (
-                            <ChangeOwnerDialog businessSlug={business.slug}>
-                                <Button variant="outline">
-                                    <UserRoundPen className="mr-2 size-4" />
-                                    Change owner
-                                </Button>
-                            </ChangeOwnerDialog>
-                        )}
-                    </div>
-                </div>
-
-                {application && (
-                    <ApplicationReviewCard
-                        businessSlug={business.slug}
-                        storeUrl={business.store_url}
-                        description={business.description}
-                        application={application}
-                    />
-                )}
-
-                <div className="grid gap-6 lg:grid-cols-2">
-                    <Card>
-                        <CardHeader>
-                            <CardTitle>Details</CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                            <dl className="grid gap-2 text-sm">
-                                <Detail label="Email" value={business.email} />
-                                <Detail label="Phone" value={business.phone} />
-                                <Detail
-                                    label="Location"
-                                    value={[
-                                        business.address,
-                                        business.city,
-                                        business.region,
-                                        business.country,
-                                    ]
-                                        .filter(Boolean)
-                                        .join(', ')}
+                    <div className="flex flex-wrap items-end justify-between gap-4 px-5">
+                        <div className="flex min-w-0 items-end gap-4">
+                            {business.logo_url && (
+                                <img
+                                    src={business.logo_url}
+                                    alt=""
+                                    className={cn(
+                                        'size-16 shrink-0 rounded-lg border bg-background object-contain p-1 shadow-sm',
+                                        business.cover_url && '-mt-12',
+                                    )}
                                 />
-                                <Detail
-                                    label="Currency"
-                                    value={business.currency}
-                                />
-                                <Detail
-                                    label="Created"
-                                    value={new Date(
-                                        business.created_at,
-                                    ).toLocaleDateString()}
-                                />
-                            </dl>
-                        </CardContent>
-                    </Card>
-
-                    <Card>
-                        <CardHeader>
-                            <CardTitle>Members</CardTitle>
-                            <CardDescription>
-                                {business.members.length === 0
-                                    ? 'Nobody has joined yet.'
-                                    : `${business.members.length} joined`}
-                            </CardDescription>
-                        </CardHeader>
-                        <CardContent className="grid gap-2">
-                            {business.members.map((member) => (
-                                <div key={member.id} className="text-sm">
-                                    <p className="font-medium">{member.name}</p>
-                                    <p className="text-muted-foreground">
-                                        {member.email}
+                            )}
+                            <div className="min-w-0">
+                                <div className="flex flex-wrap items-center gap-2">
+                                    <h1 className="truncate text-xl font-semibold tracking-tight">
+                                        {business.name}
+                                    </h1>
+                                    <BusinessStatusBadge
+                                        status={business.status}
+                                    />
+                                </div>
+                                {business.type && (
+                                    <p className="text-sm text-muted-foreground">
+                                        {business.type}
                                     </p>
-                                </div>
-                            ))}
-                        </CardContent>
-                    </Card>
-                </div>
-
-                <Card>
-                    <CardHeader>
-                        <CardTitle>Invitations</CardTitle>
-                        <CardDescription>
-                            Links expire after 7 days. Resending issues a new
-                            link and disables the old one.
-                        </CardDescription>
-                    </CardHeader>
-                    <CardContent className="grid gap-3">
-                        {invitations.length === 0 && (
-                            <p className="text-sm text-muted-foreground">
-                                No invitations.
-                            </p>
-                        )}
-
-                        {invitations.map((invitation) => (
-                            <div
-                                key={invitation.id}
-                                className="flex flex-wrap items-center justify-between gap-3 rounded-lg border p-3"
-                            >
-                                <div className="flex min-w-0 items-center gap-3">
-                                    <Mail className="size-4 shrink-0 text-muted-foreground" />
-                                    <div className="min-w-0 text-sm">
-                                        <p className="truncate font-medium">
-                                            {invitation.name ??
-                                                invitation.email}
-                                        </p>
-                                        <p className="truncate text-muted-foreground">
-                                            {invitation.email} ·{' '}
-                                            {invitation.role}
-                                            {invitation.inviter &&
-                                                ` · by ${invitation.inviter}`}
-                                        </p>
-                                    </div>
-                                    <Badge
-                                        variant={
-                                            invitation.is_pending
-                                                ? 'secondary'
-                                                : 'outline'
-                                        }
-                                    >
-                                        {invitationState(invitation)}
-                                    </Badge>
-                                </div>
-
-                                {openInvitations.includes(invitation) && (
-                                    <div className="flex gap-2">
-                                        <Button
-                                            variant="outline"
-                                            size="sm"
-                                            asChild
-                                        >
-                                            <Link
-                                                href={resendInvitation([
-                                                    business.slug,
-                                                    invitation.id,
-                                                ])}
-                                                as="button"
-                                                preserveScroll
-                                            >
-                                                <RotateCw className="mr-1 size-3.5" />
-                                                Resend
-                                            </Link>
-                                        </Button>
-                                        <Button
-                                            variant="ghost"
-                                            size="sm"
-                                            asChild
-                                        >
-                                            <Link
-                                                href={revokeInvitation([
-                                                    business.slug,
-                                                    invitation.id,
-                                                ])}
-                                                as="button"
-                                                preserveScroll
-                                                onBefore={() =>
-                                                    confirm(
-                                                        'Revoke this invitation? The link will stop working.',
-                                                    )
-                                                }
-                                            >
-                                                <X className="mr-1 size-3.5" />
-                                                Revoke
-                                            </Link>
-                                        </Button>
-                                    </div>
                                 )}
                             </div>
-                        ))}
-                    </CardContent>
+                        </div>
+
+                        <div className="flex flex-wrap gap-2">
+                            <Button variant="outline" size="sm" asChild>
+                                <Link href={businessesEdit(business.slug)}>
+                                    <Pencil className="mr-2 size-4" />
+                                    Edit details
+                                </Link>
+                            </Button>
+
+                            {business.is_pending && (
+                                <ChangeOwnerDialog businessSlug={business.slug}>
+                                    <Button variant="outline" size="sm">
+                                        <UserRoundPen className="mr-2 size-4" />
+                                        Change owner
+                                    </Button>
+                                </ChangeOwnerDialog>
+                            )}
+                        </div>
+                    </div>
                 </Card>
+
+                <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
+                    <div className="grid gap-4">
+                        {application && (
+                            <ApplicationReviewCard
+                                businessSlug={business.slug}
+                                storeUrl={business.store_url}
+                                description={business.description}
+                                application={application}
+                            />
+                        )}
+
+                        <Card size="sm">
+                            <CardHeader>
+                                <CardTitle>Invitations</CardTitle>
+                                <CardDescription>
+                                    Links expire after 7 days. Resending issues
+                                    a new link and disables the old one.
+                                </CardDescription>
+                            </CardHeader>
+                            <CardContent>
+                                {invitations.length === 0 ? (
+                                    <p className="text-sm text-muted-foreground">
+                                        No invitations.
+                                    </p>
+                                ) : (
+                                    <ul className="divide-y border-y">
+                                        {invitations.map((invitation) => (
+                                            <li
+                                                key={invitation.id}
+                                                className="flex flex-wrap items-center justify-between gap-3 py-2.5"
+                                            >
+                                                <div className="flex min-w-0 items-center gap-3">
+                                                    <Mail className="size-4 shrink-0 text-muted-foreground" />
+                                                    <div className="min-w-0 text-sm">
+                                                        <p className="truncate font-medium">
+                                                            {invitation.name ??
+                                                                invitation.email}
+                                                        </p>
+                                                        <p className="truncate text-muted-foreground">
+                                                            {invitation.email} ·{' '}
+                                                            {invitation.role}
+                                                            {invitation.inviter &&
+                                                                ` · by ${invitation.inviter}`}
+                                                        </p>
+                                                    </div>
+                                                    <Badge
+                                                        variant={
+                                                            invitation.is_pending
+                                                                ? 'secondary'
+                                                                : 'outline'
+                                                        }
+                                                    >
+                                                        {invitationState(
+                                                            invitation,
+                                                        )}
+                                                    </Badge>
+                                                </div>
+
+                                                {openInvitations.includes(
+                                                    invitation,
+                                                ) && (
+                                                    <div className="flex gap-1">
+                                                        <Button
+                                                            variant="outline"
+                                                            size="sm"
+                                                            asChild
+                                                        >
+                                                            <Link
+                                                                href={resendInvitation(
+                                                                    [
+                                                                        business.slug,
+                                                                        invitation.id,
+                                                                    ],
+                                                                )}
+                                                                as="button"
+                                                                preserveScroll
+                                                            >
+                                                                <RotateCw className="mr-1 size-3.5" />
+                                                                Resend
+                                                            </Link>
+                                                        </Button>
+                                                        <Button
+                                                            variant="ghost"
+                                                            size="sm"
+                                                            asChild
+                                                        >
+                                                            <Link
+                                                                href={revokeInvitation(
+                                                                    [
+                                                                        business.slug,
+                                                                        invitation.id,
+                                                                    ],
+                                                                )}
+                                                                as="button"
+                                                                preserveScroll
+                                                                onBefore={() =>
+                                                                    confirm(
+                                                                        'Revoke this invitation? The link will stop working.',
+                                                                    )
+                                                                }
+                                                            >
+                                                                <X className="mr-1 size-3.5" />
+                                                                Revoke
+                                                            </Link>
+                                                        </Button>
+                                                    </div>
+                                                )}
+                                            </li>
+                                        ))}
+                                    </ul>
+                                )}
+                            </CardContent>
+                        </Card>
+                    </div>
+
+                    <aside className="grid gap-4">
+                        <Card size="sm">
+                            <CardHeader>
+                                <CardTitle>Details</CardTitle>
+                            </CardHeader>
+                            <CardContent>
+                                <dl className="grid gap-2.5 text-sm">
+                                    <Detail
+                                        label="Email"
+                                        value={business.email}
+                                    />
+                                    <Detail
+                                        label="Phone"
+                                        value={business.phone}
+                                    />
+                                    <Detail label="Location" value={location} />
+                                    <Detail
+                                        label="Currency"
+                                        value={business.currency}
+                                    />
+                                    <Detail
+                                        label="Created"
+                                        value={new Date(
+                                            business.created_at,
+                                        ).toLocaleDateString()}
+                                    />
+                                </dl>
+                            </CardContent>
+                        </Card>
+
+                        <Card size="sm">
+                            <CardHeader>
+                                <CardTitle>Members</CardTitle>
+                                <CardDescription>
+                                    {business.members.length === 0
+                                        ? 'Nobody has joined yet.'
+                                        : `${business.members.length} joined`}
+                                </CardDescription>
+                            </CardHeader>
+                            {business.members.length > 0 && (
+                                <CardContent>
+                                    <ul className="divide-y border-y">
+                                        {business.members.map((member) => (
+                                            <li
+                                                key={member.id}
+                                                className="py-2 text-sm"
+                                            >
+                                                <p className="truncate font-medium">
+                                                    {member.name}
+                                                </p>
+                                                <p className="truncate text-muted-foreground">
+                                                    {member.email}
+                                                </p>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </CardContent>
+                            )}
+                        </Card>
+                    </aside>
+                </div>
             </div>
         </>
     );
@@ -266,9 +309,9 @@ export default function ShowBusiness({
 
 function Detail({ label, value }: { label: string; value: string | null }) {
     return (
-        <div className="grid grid-cols-3 gap-2">
+        <div className="grid grid-cols-[5rem_minmax(0,1fr)] gap-2">
             <dt className="text-muted-foreground">{label}</dt>
-            <dd className="col-span-2 break-words">{value || '—'}</dd>
+            <dd className="break-words">{value || '—'}</dd>
         </div>
     );
 }

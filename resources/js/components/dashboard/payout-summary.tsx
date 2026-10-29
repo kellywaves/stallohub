@@ -51,7 +51,7 @@ export function PayoutSummary({
                 </Link>
             </CardHeader>
             <CardContent className="space-y-4 pt-0">
-                <div className="grid grid-cols-3 gap-2 rounded-lg border border-sidebar-border/60 bg-muted/20 p-3">
+                <div className="grid grid-cols-3 gap-2  border border-sidebar-border/60 bg-muted/20 p-3">
                     <div>
                         <span className="text-[11px] text-muted-foreground">
                             Gross Volume
@@ -78,7 +78,7 @@ export function PayoutSummary({
                     </div>
                 </div>
 
-                <div className="rounded-lg border border-sidebar-border/40 bg-card p-3">
+                <div className=" border border-sidebar-border/40 bg-card p-3">
                     <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
                             <Building2 className="size-4 text-muted-foreground" />
@@ -104,7 +104,7 @@ export function PayoutSummary({
                 </div>
 
                 {data.outstanding_refunds_count > 0 && (
-                    <div className="flex items-center justify-between rounded-lg border border-amber-500/30 bg-amber-500/10 p-2.5 text-xs text-amber-700 dark:text-amber-400">
+                    <div className="flex items-center justify-between  border border-amber-500/30 bg-amber-500/10 p-2.5 text-xs text-amber-700 dark:text-amber-400">
                         <div className="flex items-center gap-2">
                             <AlertCircle className="size-4 shrink-0" />
                             <span>
