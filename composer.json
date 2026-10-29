@@ -21,6 +21,7 @@
         "nunomaduro/essentials": "^1.2",
         "opcodesio/log-viewer": "^3.24",
         "ralphjsmit/laravel-seo": "^1.8",
+        "resend/resend-laravel": "^1.7",
         "spatie/laravel-medialibrary": "^11.23",
         "spatie/laravel-permission": "^8.3",
         "spatie/laravel-sluggable": "^4.0"
