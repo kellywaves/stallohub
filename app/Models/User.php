@@ -92,6 +92,14 @@ final class User extends Authenticatable implements PasskeyUser
     }
 
     /**
+     * Text messages go to the user's phone number.
+     */
+    public function routeNotificationForSms(): string
+    {
+        return $this->phone;
+    }
+
+    /**
      * Super-admin is assigned outside any business, so it is checked with the team scope cleared.
      */
     public function isSuperAdmin(): bool

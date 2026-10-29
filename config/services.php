@@ -37,6 +37,12 @@ return [
         ],
     ],
 
+    'arkesel' => [
+        'key' => env('ARKESEL_API_KEY'),
+        'sender_id' => env('ARKESEL_SENDER_ID', 'StalloHub'),
+        'url' => env('ARKESEL_URL', 'https://sms.arkesel.com/api/v2/sms/send'),
+    ],
+
     'paystack' => [
         'public_key' => env('PAYSTACK_PUBLIC_KEY'),
         'secret_key' => env('PAYSTACK_SECRET_KEY'),
