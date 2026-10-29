@@ -48,16 +48,20 @@ final class BusinessInvitationNotification extends Notification implements Shoul
 
         if ($this->invitation->role === Role::BUSINESS_OWNER) {
             $message
-                ->subject("{$businessName} is ready on {$appName}")
-                ->line("{$businessName} has been created on {$appName} and you have been added as its owner.")
-                ->action('Activate your business account', route('invitations.show', $this->plainToken));
+                ->subject("Your business, {$businessName}, is ready on {$appName}")
+                ->line("We're pleased to let you know that {$businessName} has been set up on {$appName}, and you have been added as the business owner.")
+                ->line('To get started, please activate your account using the button below.')
+                ->action('Activate your account', route('invitations.show', $this->plainToken));
         } else {
             $message
-                ->subject("You've been invited to join {$businessName}")
-                ->line("You have been invited to join {$businessName} on {$appName}.")
+                ->subject("You're invited to join {$businessName} on {$appName}")
+                ->line("You have been invited to join the {$businessName} team on {$appName}.")
+                ->line('To accept and set up your account, please use the button below.')
                 ->action('Accept invitation', route('invitations.show', $this->plainToken));
         }
 
-        return $message->line("This link expires on {$this->invitation->expires_at->toFormattedDayDateString()}.");
+        return $message
+            ->line("For your security, this invitation will expire on {$this->invitation->expires_at->toFormattedDayDateString()}.")
+            ->line("If you weren't expecting this invitation, you can safely ignore this email.");
     }
 }

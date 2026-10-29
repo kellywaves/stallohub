@@ -23,7 +23,7 @@ final class PaymentController extends Controller
         $business = $this->currentBusiness();
 
         $payments = $this->filterPayments($business->payments()->getQuery(), $request)
-            ->paginate((int) $request->input('per_page', 15))
+            ->paginate((int) $request->input('per_page', 10))
             ->withQueryString()
             ->through(fn (Payment $payment): array => $payment->toListItem());
 

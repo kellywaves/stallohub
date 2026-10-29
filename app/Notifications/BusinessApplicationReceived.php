@@ -33,10 +33,10 @@ final class BusinessApplicationReceived extends Notification implements ShouldQu
     public function toMail(object $notifiable): MailMessage
     {
         return (new MailMessage)
-            ->subject("We received your application for {$this->business->name}")
+            ->subject("We've received your application for {$this->business->name}")
             ->greeting("Hello {$notifiable->name},")
-            ->line('Thanks for applying to sell on '.config('app.name').". Our team is reviewing {$this->business->name}.")
-            ->line('You can keep adding products while you wait. Your store goes live as soon as it is approved.')
+            ->line('Thank you for applying to sell on '.config('app.name').". We've received your application for {$this->business->name}, and our team is now reviewing it.")
+            ->line("In the meantime, you're welcome to continue adding products to your store. Your store will go live as soon as your application is approved, and we'll notify you by email once the review is complete.")
             ->action('Go to your dashboard', route('dashboard'));
     }
 }

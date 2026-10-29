@@ -13,7 +13,7 @@ use App\Enums\FulfillmentStatus;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
-use App\Exceptions\InvalidApplicationTransition;
+use App\Exceptions\InvalidOrderTransition;
 use App\Http\Controllers\Concerns\ResolvesCurrentBusiness;
 use App\Http\Requests\StoreOrderRequest;
 use App\Http\Requests\UpdateOrderRequest;
@@ -54,7 +54,7 @@ final class OrderController extends Controller
         }
 
         $orders = $query->latest()
-            ->paginate((int) $request->input('per_page', 15))
+            ->paginate((int) $request->input('per_page', 10))
             ->withQueryString()
             ->through(fn (Order $order): array => [
                 ...$order->only(['id', 'order_number', 'tracking_code', 'total', 'created_at']),
@@ -276,13 +276,13 @@ final class OrderController extends Controller
     /**
      * A business still being reviewed can prepare its catalogue but cannot take orders yet.
      *
-     * @throws InvalidApplicationTransition
+     * @throws InvalidOrderTransition
      */
     private function ensureTakingOrders(Business $business): void
     {
         throw_unless(
             $business->status === BusinessStatus::Active,
-            InvalidApplicationTransition::class,
+            InvalidOrderTransition::class,
             __('Your business can take orders once it has been approved.'),
         );
     }

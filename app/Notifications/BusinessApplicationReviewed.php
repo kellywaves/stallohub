@@ -38,20 +38,22 @@ final class BusinessApplicationReviewed extends Notification implements ShouldQu
 
         return match ($this->business->status) {
             BusinessStatus::Active => $message
-                ->subject("{$name} is approved and live!")
-                ->line("Good news: {$name} has been approved. Your store is now open to customers.")
-                ->line('Share your store link on WhatsApp, Instagram and Facebook to start getting orders.')
-                ->action('Open your dashboard', route('dashboard')),
+                ->subject("Congratulations! {$name} is now live")
+                ->line("We're delighted to let you know that your application for {$name} has been approved. Your store is now live and open to customers.")
+                ->line('To start receiving orders, we recommend sharing your store link with your customers on WhatsApp, Instagram and Facebook.')
+                ->action('Go to your dashboard', route('dashboard'))
+                ->line('Thank you for choosing '.config('app.name').'. We look forward to supporting your growth.'),
             BusinessStatus::ChangesRequested => $message
-                ->subject("Please update your application for {$name}")
-                ->line('Our team reviewed your application and needs a few changes before it can go live:')
+                ->subject("Action required: please update your application for {$name}")
+                ->line("Thank you for your application for {$name}. Our team has reviewed it and needs a few updates before your store can go live:")
                 ->line((string) $this->business->review_note)
+                ->line("Once you've made these changes, please resubmit your application and we'll review it promptly.")
                 ->action('Update your application', route('onboarding.show')),
             default => $message
-                ->subject("Your application for {$name}")
-                ->line("We're sorry, we couldn't approve {$name}.")
+                ->subject("Update on your application for {$name}")
+                ->line('Thank you for your interest in selling on '.config('app.name').". After careful review, we're unable to approve your application for {$name} at this time.")
                 ->line('Reason: '.$this->business->review_note)
-                ->line('You are welcome to apply again with a new application.'),
+                ->line("You're welcome to submit a new application once the points above have been addressed. If you have any questions, our support team will be happy to help."),
         };
     }
 }
