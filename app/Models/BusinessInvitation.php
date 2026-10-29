@@ -23,8 +23,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $id
  * @property string $business_id
  * @property string|null $name
- * @property string $email
- * @property string|null $phone
+ * @property string|null $email
+ * @property string $phone
  * @property string $role
  * @property string $token
  * @property string|null $invited_by

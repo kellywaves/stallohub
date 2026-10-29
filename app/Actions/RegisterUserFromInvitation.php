@@ -25,7 +25,7 @@ final readonly class RegisterUserFromInvitation
             $user = User::query()->create([
                 'name' => $name,
                 'email' => $invitation->email,
-                'phone' => $this->unclaimedPhone($invitation->phone),
+                'phone' => $invitation->phone,
                 'password' => $password,
                 'status' => UserStatus::Active,
                 'email_verified_at' => now(),
@@ -35,17 +35,5 @@ final readonly class RegisterUserFromInvitation
 
             return $user;
         });
-    }
-
-    /**
-     * Phone numbers are unique per user, so only carry it over when no other account already uses it.
-     */
-    private function unclaimedPhone(?string $phone): ?string
-    {
-        if ($phone === null || User::query()->where('phone', $phone)->exists()) {
-            return null;
-        }
-
-        return $phone;
     }
 }

@@ -26,7 +26,7 @@ final class BusinessInvitationFactory extends Factory
             'business_id' => Business::factory()->pending(),
             'name' => fake()->name(),
             'email' => fake()->unique()->safeEmail(),
-            'phone' => fake()->e164PhoneNumber(),
+            'phone' => '+23324'.fake()->numerify('#######'),
             'role' => Role::BUSINESS_OWNER,
             'token' => BusinessInvitation::hashToken(Str::random(64)),
             'expires_at' => now()->addDays(BusinessInvitation::EXPIRES_IN_DAYS),
@@ -40,6 +40,13 @@ final class BusinessInvitationFactory extends Factory
     {
         return $this->state(fn (array $attributes): array => [
             'token' => BusinessInvitation::hashToken($plainToken),
+        ]);
+    }
+
+    public function withoutEmail(): static
+    {
+        return $this->state(fn (array $attributes): array => [
+            'email' => null,
         ]);
     }
 

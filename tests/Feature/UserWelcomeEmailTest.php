@@ -22,6 +22,7 @@ test('a user created from the users list is sent a welcome email', function (): 
     $this->actingAs($admin)->post(route('users.store'), [
         'name' => 'Ama Mensah',
         'email' => 'ama@example.com',
+        'phone' => '+233241234567',
         'password' => 'password123',
         'password_confirmation' => 'password123',
     ])->assertRedirect(route('users.index'));

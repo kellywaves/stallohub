@@ -117,7 +117,7 @@ test('owners and admins can invite staff to their business', function (string $i
     $inviter = $inviterRole === Role::BUSINESS_OWNER ? $this->owner : teamMember($this->business, $inviterRole);
 
     $this->actingAs($inviter)
-        ->post(route('team.invitations.store'), ['email' => 'ama@example.com', 'role' => Role::STAFF])
+        ->post(route('team.invitations.store'), ['email' => 'ama@example.com', 'phone' => '+233241234567', 'role' => Role::STAFF])
         ->assertRedirect();
 
     $invitation = BusinessInvitation::query()->sole();

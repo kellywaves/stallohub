@@ -54,8 +54,7 @@ test('a new owner activates their account and their business goes live', functio
         ->and($invitation->refresh()->accepted_at)->not->toBeNull();
 });
 
-test('activation does not copy a phone number another account already uses', function (): void {
-    User::factory()->create(['phone' => '+233241111111']);
+test('activation copies the invitation phone number to the new account', function (): void {
     BusinessInvitation::factory()->withPlainToken('token')->create(['email' => 'kofi@example.com', 'phone' => '+233241111111']);
 
     $this->post(route('invitations.register', 'token'), [
@@ -64,7 +63,7 @@ test('activation does not copy a phone number another account already uses', fun
         'password_confirmation' => 'Password123!',
     ])->assertRedirect(route('dashboard'));
 
-    expect(User::query()->where('email', 'kofi@example.com')->value('phone'))->toBeNull();
+    expect(User::query()->where('email', 'kofi@example.com')->value('phone'))->toBe('+233241111111');
 });
 
 test('activation requires a name and a confirmed password', function (): void {

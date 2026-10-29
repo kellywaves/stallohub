@@ -69,6 +69,7 @@ final class UserController extends Controller implements HasMiddleware
         $user = User::query()->create([
             'name' => $request->validated('name'),
             'email' => $request->validated('email'),
+            'phone' => $request->validated('phone'),
             'password' => $request->validated('password'),
             'status' => UserStatus::Active,
         ]);

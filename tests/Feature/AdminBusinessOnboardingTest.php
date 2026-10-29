@@ -242,6 +242,7 @@ test('changing the owner revokes the pending owner invitation and invites the ne
         ->put(route('admin.businesses.owner.update', $oldInvitation->business), [
             'owner_name' => 'Kofi Mensah',
             'owner_email' => 'kofi@example.com',
+            'owner_phone' => '+233241234567',
         ])
         ->assertRedirect();
 

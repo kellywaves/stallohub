@@ -17,8 +17,8 @@ return new class extends Migration
             $table->uuid('id')->primary();
             $table->foreignUuid('business_id')->constrained()->cascadeOnDelete();
             $table->string('name')->nullable();
-            $table->string('email');
-            $table->string('phone')->nullable();
+            $table->string('email')->nullable();
+            $table->string('phone');
             $table->string('role');
             $table->string('token', 64)->unique();
             $table->foreignUuid('invited_by')->nullable()->constrained('users')->nullOnDelete();
@@ -28,7 +28,9 @@ return new class extends Migration
             $table->timestamps();
 
             $table->index(['business_id', 'email']);
+            $table->index(['business_id', 'phone']);
             $table->index('email');
+            $table->index('phone');
         });
     }
 
