@@ -2,7 +2,9 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\Auth\LoginCodeController;
 use App\Http\Controllers\Auth\PhoneVerificationController;
+use App\Http\Controllers\Auth\SendLoginCodeController;
 use App\Http\Controllers\Auth\SendPhoneVerificationCodeController;
 use Illuminate\Support\Facades\Route;
 
@@ -10,4 +12,10 @@ Route::middleware('auth')->group(function (): void {
     Route::get('verify-phone', [PhoneVerificationController::class, 'show'])->name('phone-verification.show');
     Route::post('verify-phone/send', SendPhoneVerificationCodeController::class)->name('phone-verification.send');
     Route::post('verify-phone', [PhoneVerificationController::class, 'store'])->name('phone-verification.store');
+});
+
+Route::middleware('guest')->group(function (): void {
+    Route::post('login/code', SendLoginCodeController::class)->name('login-code.send');
+    Route::get('login/code', [LoginCodeController::class, 'show'])->name('login-code.show');
+    Route::post('login/code/verify', [LoginCodeController::class, 'store'])->name('login-code.store');
 });
