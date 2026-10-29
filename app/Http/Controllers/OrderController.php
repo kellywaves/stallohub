@@ -8,8 +8,11 @@ use App\Actions\AssignOrderTrackingCode;
 use App\Actions\BuildOrderWhatsAppLink;
 use App\Actions\CreateOrder;
 use App\Actions\ListOrderableProducts;
+use App\Actions\RequestOrderPayment;
+use App\Actions\SettleExpiredPaymentRequests;
 use App\Enums\BusinessStatus;
 use App\Enums\FulfillmentStatus;
+use App\Enums\MobileMoneyNetwork;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
@@ -124,13 +127,16 @@ final class OrderController extends Controller
         return to_route('orders.show', $order);
     }
 
-    public function show(Request $request, Order $order, BuildOrderWhatsAppLink $whatsAppLink): Response
+    public function show(Request $request, Order $order, BuildOrderWhatsAppLink $whatsAppLink, SettleExpiredPaymentRequests $settleRequests): Response
     {
         $this->authorize('view', $order);
 
-        $order->load(['items', 'customer', 'creator:id,name', 'business:id,name,currency', 'coupon']);
+        $settleRequests->handle($order);
+
+        $order->refresh()->load(['items', 'customer', 'creator:id,name', 'business:id,name,currency', 'coupon']);
         $canUpdate = $request->user()->can('update', $order);
         $isOpenAndUnpaid = ! $order->status->isFinal() && ! $order->isPaid();
+        $waitingRequest = $isOpenAndUnpaid ? RequestOrderPayment::waitingOn($order) : null;
 
         return Inertia::render('orders/show', [
             'order' => [
@@ -171,6 +177,17 @@ final class OrderController extends Controller
                 'paid_at' => $payment->paid_at?->toIso8601String(),
                 'created_at' => $payment->created_at?->toIso8601String(),
             ]),
+            'paymentRequest' => [
+                'phone' => $order->customer?->phone,
+                'network' => $order->customer === null ? null : MobileMoneyNetwork::guessFromPhone($order->customer->phone)?->value,
+                'networks' => MobileMoneyNetwork::options(),
+                'approval_window_seconds' => RequestOrderPayment::APPROVAL_WINDOW_SECONDS,
+                'waiting' => $waitingRequest === null ? null : [
+                    'phone' => $waitingRequest->metadata['payment_request']['phone'] ?? null,
+                    'network' => MobileMoneyNetwork::tryFrom($waitingRequest->metadata['payment_request']['network'] ?? '')?->label(),
+                    'sent_at' => $waitingRequest->created_at?->toIso8601String(),
+                ],
+            ],
             'stockMovements' => $order->inventoryTransactions()
                 ->with('variation:id,name,product_id', 'variation.product:id,name')
                 ->orderBy('created_at')
@@ -186,6 +203,7 @@ final class OrderController extends Controller
                 'can_update' => $canUpdate,
                 'can_confirm' => $canUpdate && $order->status === OrderStatus::Pending,
                 'can_mark_paid' => $canUpdate && $isOpenAndUnpaid,
+                'can_request_payment' => $canUpdate && $isOpenAndUnpaid && $waitingRequest === null && $this->currentBusiness()->acceptsOnlinePayments(),
                 'can_mark_failed' => $canUpdate && $isOpenAndUnpaid && $order->payment_status !== PaymentStatus::Failed,
                 'can_cancel' => $canUpdate && $order->canBeCancelled(),
                 'can_edit_items' => $canUpdate && $isOpenAndUnpaid,
