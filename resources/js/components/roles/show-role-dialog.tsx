@@ -53,7 +53,7 @@ export default function ShowRoleDialog({
 
     const details = (
         <div className="space-y-5">
-            <div className="mt-5 rounded-lg border bg-muted/30 p-4">
+            <div className="mt-5 border bg-muted/30 p-4">
                 <div className="mb-3 flex items-start gap-3">
                     <span className="flex size-9 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary">
                         <ShieldCheck className="size-4" />
@@ -74,7 +74,7 @@ export default function ShowRoleDialog({
                 </div>
             </div>
 
-            <div className="overflow-hidden rounded-lg border">
+            <div className="overflow-hidden border">
                 <div className="border-b bg-muted/40 p-4">
                     <div className="flex items-start gap-3">
                         <span className="flex size-9 shrink-0 items-center justify-center rounded-md bg-background text-muted-foreground shadow-xs">

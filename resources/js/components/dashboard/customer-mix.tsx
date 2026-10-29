@@ -51,7 +51,7 @@ export function CustomerMix({ data }: CustomerMixProps) {
                             {total}
                         </div>
                     </div>
-                    <div className="rounded-lg border border-primary/20 bg-primary/5 px-3 py-1.5 text-right">
+                    <div className="border border-primary/20 bg-primary/5 px-3 py-1.5 text-right">
                         <span className="text-[11px] font-medium text-muted-foreground">
                             Repeat Rate
                         </span>
@@ -63,7 +63,7 @@ export function CustomerMix({ data }: CustomerMixProps) {
 
                 {/* Split Bar */}
                 <div className="space-y-1.5">
-                    <div className="flex h-3 w-full overflow-hidden rounded-full bg-muted">
+                    <div className="flex h-3 w-full overflow-hidden bg-muted">
                         <div
                             style={{ width: `${returnPercent}%` }}
                             className="bg-primary transition-all"
@@ -77,11 +77,11 @@ export function CustomerMix({ data }: CustomerMixProps) {
                     </div>
                     <div className="flex items-center justify-between text-[11px] text-muted-foreground">
                         <div className="flex items-center gap-1.5">
-                            <span className="size-2 rounded-full bg-primary" />
+                            <span className="size-2 bg-primary" />
                             <span>Returning ({data.returning_customers})</span>
                         </div>
                         <div className="flex items-center gap-1.5">
-                            <span className="size-2 rounded-full bg-indigo-400 dark:bg-indigo-600" />
+                            <span className="size-2 bg-indigo-400 dark:bg-indigo-600" />
                             <span>New ({data.new_customers})</span>
                         </div>
                     </div>

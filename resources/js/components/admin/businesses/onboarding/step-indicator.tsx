@@ -9,7 +9,7 @@ export default function StepIndicator({ step }: { step: number }) {
                 <li
                     key={candidate.title}
                     className={cn(
-                        'flex items-center gap-2 rounded-full border px-3 py-1 text-sm',
+                        'flex items-center gap-2 border px-3 py-1 text-sm',
                         index === step &&
                             'border-primary bg-primary text-primary-foreground',
                         index < step && 'text-muted-foreground',

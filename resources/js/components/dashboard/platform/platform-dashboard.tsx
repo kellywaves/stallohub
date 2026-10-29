@@ -310,7 +310,7 @@ export function PlatformDashboard({
                             </div>
                         </CardHeader>
                         <CardContent className="space-y-4 pt-0">
-                            <div className="grid grid-cols-3 gap-2 rounded-lg border border-sidebar-border/60 bg-muted/20 p-3">
+                            <div className="grid grid-cols-3 gap-2  border border-sidebar-border/60 bg-muted/20 p-3">
                                 <div>
                                     <span className="text-[11px] text-muted-foreground">
                                         Total Attempts
@@ -338,7 +338,7 @@ export function PlatformDashboard({
                             </div>
 
                             <div className="grid grid-cols-2 gap-3 text-xs">
-                                <div className="rounded-lg border border-sidebar-border/40 p-2.5">
+                                <div className=" border border-sidebar-border/40 p-2.5">
                                     <span className="text-muted-foreground">
                                         Failed Webhook Events
                                     </span>
@@ -355,7 +355,7 @@ export function PlatformDashboard({
                                     </div>
                                 </div>
 
-                                <div className="rounded-lg border border-sidebar-border/40 p-2.5">
+                                <div className=" border border-sidebar-border/40 p-2.5">
                                     <span className="text-muted-foreground">
                                         Outstanding Refunds
                                     </span>

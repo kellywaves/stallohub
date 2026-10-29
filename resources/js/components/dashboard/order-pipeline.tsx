@@ -92,14 +92,14 @@ export function OrderPipeline({ data }: OrderPipelineProps) {
                             <Link
                                 key={stage.label}
                                 href={stage.href}
-                                className="group relative flex flex-col justify-between rounded-xl border border-sidebar-border/60 bg-muted/20 p-3.5 transition-all hover:bg-muted/40 hover:border-sidebar-border hover:shadow-xs"
+                                className="group relative flex flex-col justify-between border border-sidebar-border/60 bg-muted/20 p-3.5 transition-all hover:bg-muted/40 hover:border-sidebar-border hover:shadow-xs"
                             >
                                 <div className="flex items-center justify-between gap-2">
                                     <span className="text-xs font-medium text-muted-foreground group-hover:text-foreground">
                                         {stage.label}
                                     </span>
                                     <div
-                                        className={`flex size-7 shrink-0 items-center justify-center rounded-lg border ${stage.color}`}
+                                        className={`flex size-7 shrink-0 items-center justify-center border ${stage.color}`}
                                     >
                                         <Icon className="size-4" />
                                     </div>

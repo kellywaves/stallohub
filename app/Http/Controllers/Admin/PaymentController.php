@@ -30,7 +30,7 @@ final class PaymentController extends Controller
         }
 
         $payments = $query
-            ->paginate((int) $request->input('per_page', 20))
+            ->paginate((int) $request->input('per_page', 10))
             ->withQueryString()
             ->through(fn (Payment $payment): array => [
                 ...$payment->toListItem(),

@@ -74,7 +74,7 @@ export default function ApplicationReviewCard({
     const { checklist } = application;
 
     return (
-        <Card>
+        <Card size="sm">
             <CardHeader>
                 <CardTitle>Application</CardTitle>
                 <CardDescription>

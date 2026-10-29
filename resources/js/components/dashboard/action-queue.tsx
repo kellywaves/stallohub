@@ -92,7 +92,7 @@ export function ActionQueue({
                     <button
                         type="button"
                         onClick={() => setTab("confirm")}
-                        className={`flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-all ${
+                        className={`flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium transition-all ${
                             tab === "confirm"
                                 ? "bg-primary text-primary-foreground shadow-xs"
                                 : "text-muted-foreground hover:bg-muted hover:text-foreground"
@@ -108,7 +108,7 @@ export function ActionQueue({
                     <button
                         type="button"
                         onClick={() => setTab("fulfill")}
-                        className={`flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-all ${
+                        className={`flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium transition-all ${
                             tab === "fulfill"
                                 ? "bg-primary text-primary-foreground shadow-xs"
                                 : "text-muted-foreground hover:bg-muted hover:text-foreground"
@@ -124,7 +124,7 @@ export function ActionQueue({
                     <button
                         type="button"
                         onClick={() => setTab("expiring")}
-                        className={`flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-all ${
+                        className={`flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium transition-all ${
                             tab === "expiring"
                                 ? "bg-primary text-primary-foreground shadow-xs"
                                 : "text-muted-foreground hover:bg-muted hover:text-foreground"

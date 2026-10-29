@@ -141,10 +141,11 @@ export default function CreateBusiness({ businessTypes }: Props) {
         <>
             <Head title="Onboard Business" />
 
-            <div className="mx-auto flex h-full w-full max-w-2xl flex-1 flex-col gap-6 rounded-xl p-4">
+            <div className="mx-auto flex h-full w-full max-w-6xl flex-1 flex-col gap-6 p-4">
                 <Heading
                     title="Onboard a business"
                     description="Create a business on a merchant's behalf. It stays pending until the owner accepts the invitation."
+                    variant='default'
                 />
 
                 <StepIndicator step={step} />

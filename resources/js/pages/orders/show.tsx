@@ -157,7 +157,7 @@ export default function ShowOrder({
         <>
             <Head title={`Order #${order.order_number}`} />
 
-            <div className="flex h-full flex-1 flex-col gap-6 rounded-xl p-4">
+            <div className="flex h-full flex-1 flex-col gap-6 p-4">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                     <div className="grid gap-2">
                         <Heading
@@ -221,7 +221,7 @@ export default function ShowOrder({
                 </div>
 
                 {order.status === 'pending' && order.expires_at && (
-                    <p className="rounded-md border bg-muted/40 p-3 text-sm">
+                    <p className="border bg-muted/40 p-3 text-sm">
                         Waiting for payment or your confirmation. If it is not
                         paid or confirmed by{' '}
                         {new Date(order.expires_at).toLocaleString()}, this
