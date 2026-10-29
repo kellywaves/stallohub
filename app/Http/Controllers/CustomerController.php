@@ -34,7 +34,7 @@ final class CustomerController extends Controller
         ]);
 
         $customers = $query->orderBy('name')
-            ->paginate((int) $request->input('per_page', 15))
+            ->paginate((int) $request->input('per_page', 10))
             ->withQueryString();
 
         return Inertia::render('customers/index', [

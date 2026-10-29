@@ -31,7 +31,7 @@ final class CouponController extends Controller
         $this->applySearch($query, $request, ['columns' => ['code']]);
 
         $coupons = $query->latest()
-            ->paginate((int) $request->input('per_page', 15))
+            ->paginate((int) $request->input('per_page', 10))
             ->withQueryString()
             ->through(fn (Coupon $coupon): array => $this->listItem($coupon, $business->currency ?? 'GHS'));
 
