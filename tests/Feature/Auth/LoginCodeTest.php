@@ -7,6 +7,7 @@ use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Validation\ValidationException;
 use Laravel\Fortify\Events\TwoFactorAuthenticationChallenged;
 
 beforeEach(function (): void {
@@ -115,23 +116,48 @@ test('the code page redirects to login without a pending phone', function (): vo
     $this->post(route('login-code.store'), ['code' => '123456'])->assertRedirect(route('login'));
 });
 
-test('claiming an unverified account by code removes the squatter\'s password', function (): void {
-    $user = User::factory()->unverified()->create(['phone' => '+233241234567', 'password' => 'password']);
+test('claiming an unverified account by code removes everything the squatter set up', function (): void {
+    $user = User::factory()->unverified()->withTwoFactor()->create([
+        'phone' => '+233241234567',
+        'password' => 'password',
+        'email' => 'squatter@example.com',
+    ]);
     DB::table('sessions')->insert(['id' => 'squatter', 'user_id' => $user->id, 'payload' => '', 'last_activity' => time()]);
+    DB::table('passkeys')->insert([
+        'user_id' => $user->id, 'name' => 'Squatter key', 'credential_id' => 'abc', 'credential' => '{}',
+        'created_at' => now(), 'updated_at' => now(),
+    ]);
+    DB::table('password_reset_tokens')->insert(['email' => 'squatter@example.com', 'token' => 'x', 'created_at' => now()]);
     $oldToken = $user->remember_token;
 
     $this->post(route('login-code.send'), ['phone' => '0241234567']);
-    $this->post(route('login-code.store'), ['code' => loginCodeSent()]);
+    $this->post(route('login-code.store'), ['code' => loginCodeSent()])
+        ->assertRedirect(route('dashboard'));
 
+    $this->assertAuthenticatedAs($user);
     $user->refresh();
     expect($user->password)->toBeNull()
         ->and($user->phone_verified_at)->not->toBeNull()
         ->and($user->remember_token)->not->toBe($oldToken)
-        ->and(DB::table('sessions')->where('id', 'squatter')->exists())->toBeFalse();
+        ->and($user->two_factor_secret)->toBeNull()
+        ->and($user->two_factor_recovery_codes)->toBeNull()
+        ->and($user->two_factor_confirmed_at)->toBeNull()
+        ->and($user->email)->toBeNull()
+        ->and($user->email_verified_at)->toBeNull()
+        ->and(DB::table('sessions')->where('id', 'squatter')->exists())->toBeFalse()
+        ->and(DB::table('passkeys')->where('user_id', $user->id)->exists())->toBeFalse()
+        ->and(DB::table('password_reset_tokens')->where('email', 'squatter@example.com')->exists())->toBeFalse();
 
     auth()->logout();
     $this->post(route('login.store'), ['phone' => '0241234567', 'password' => 'password'])
         ->assertSessionHasErrors();
+    $this->assertGuest();
+});
+
+test('a suspended user cannot log in by any guard login such as a passkey', function (): void {
+    $user = User::factory()->create(['status' => UserStatus::Suspended]);
+
+    expect(fn () => auth()->login($user))->toThrow(ValidationException::class);
     $this->assertGuest();
 });
 

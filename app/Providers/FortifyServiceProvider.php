@@ -9,13 +9,17 @@ use App\Actions\Fortify\ResetUserPassword;
 use App\Actions\NormalizePhoneNumber;
 use App\Http\Responses\RegisterResponse;
 use App\Models\User;
+use Illuminate\Auth\Events\Login;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Laravel\Fortify\Contracts\RegisterResponse as RegisterResponseContract;
 use Laravel\Fortify\Features;
@@ -40,6 +44,27 @@ final class FortifyServiceProvider extends ServiceProvider
         $this->configureAuthentication();
         $this->configureViews();
         $this->configureRateLimiting();
+        $this->blockDisabledUsersOnEveryLogin();
+    }
+
+    /**
+     * Covers every login path (password, code, passkey, two-factor): disabled users are signed straight back out.
+     */
+    private function blockDisabledUsersOnEveryLogin(): void
+    {
+        Event::listen(function (Login $event): void {
+            if (! $event->user instanceof User || ($event->user->status?->canLogIn() ?? true)) {
+                return;
+            }
+
+            Auth::guard($event->guard)->logout();
+
+            if (app()->bound('session.store')) {
+                session()->invalidate();
+            }
+
+            throw ValidationException::withMessages(['phone' => __('auth.failed')]);
+        });
     }
 
     /**
