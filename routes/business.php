@@ -20,6 +20,7 @@ use App\Http\Controllers\OrderCouponController;
 use App\Http\Controllers\OrderFulfillmentController;
 use App\Http\Controllers\OrderItemController;
 use App\Http\Controllers\OrderPaymentController;
+use App\Http\Controllers\OrderPaymentRequestController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\PaymentRefundController;
 use App\Http\Controllers\ProductController;
@@ -50,6 +51,7 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
     Route::post('orders/{order}/coupon', [OrderCouponController::class, 'store'])->name('orders.coupon.store');
     Route::delete('orders/{order}/coupon', [OrderCouponController::class, 'destroy'])->name('orders.coupon.destroy');
     Route::put('orders/{order}/payment', [OrderPaymentController::class, 'update'])->name('orders.payment.update');
+    Route::post('orders/{order}/payment-request', [OrderPaymentRequestController::class, 'store'])->name('orders.payment-request.store');
     Route::put('orders/{order}/fulfillment', [OrderFulfillmentController::class, 'update'])->name('orders.fulfillment.update');
     Route::post('orders/{order}/cancellation', [OrderCancellationController::class, 'store'])->name('orders.cancellation.store');
     Route::post('orders/{order}/confirmation', [OrderConfirmationController::class, 'store'])->name('orders.confirmation.store');

@@ -2,12 +2,13 @@ import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFo
 import items from './items'
 import coupon from './coupon'
 import payment from './payment'
+import paymentRequest from './payment-request'
 import fulfillment from './fulfillment'
 import cancellation from './cancellation'
 import confirmation from './confirmation'
 /**
 * @see \App\Http\Controllers\OrderController::index
-* @see app/Http/Controllers/OrderController.php:40
+* @see app/Http/Controllers/OrderController.php:43
 * @route '/orders'
 */
 export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -22,7 +23,7 @@ index.definition = {
 
 /**
 * @see \App\Http\Controllers\OrderController::index
-* @see app/Http/Controllers/OrderController.php:40
+* @see app/Http/Controllers/OrderController.php:43
 * @route '/orders'
 */
 index.url = (options?: RouteQueryOptions) => {
@@ -31,7 +32,7 @@ index.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\OrderController::index
-* @see app/Http/Controllers/OrderController.php:40
+* @see app/Http/Controllers/OrderController.php:43
 * @route '/orders'
 */
 index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -41,7 +42,7 @@ index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\OrderController::index
-* @see app/Http/Controllers/OrderController.php:40
+* @see app/Http/Controllers/OrderController.php:43
 * @route '/orders'
 */
 index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -51,7 +52,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\OrderController::index
-* @see app/Http/Controllers/OrderController.php:40
+* @see app/Http/Controllers/OrderController.php:43
 * @route '/orders'
 */
 const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -61,7 +62,7 @@ const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => (
 
 /**
 * @see \App\Http\Controllers\OrderController::index
-* @see app/Http/Controllers/OrderController.php:40
+* @see app/Http/Controllers/OrderController.php:43
 * @route '/orders'
 */
 indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -71,7 +72,7 @@ indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\OrderController::index
-* @see app/Http/Controllers/OrderController.php:40
+* @see app/Http/Controllers/OrderController.php:43
 * @route '/orders'
 */
 indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -88,7 +89,7 @@ index.form = indexForm
 
 /**
 * @see \App\Http\Controllers\OrderController::create
-* @see app/Http/Controllers/OrderController.php:78
+* @see app/Http/Controllers/OrderController.php:81
 * @route '/orders/create'
 */
 export const create = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -103,7 +104,7 @@ create.definition = {
 
 /**
 * @see \App\Http\Controllers\OrderController::create
-* @see app/Http/Controllers/OrderController.php:78
+* @see app/Http/Controllers/OrderController.php:81
 * @route '/orders/create'
 */
 create.url = (options?: RouteQueryOptions) => {
@@ -112,7 +113,7 @@ create.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\OrderController::create
-* @see app/Http/Controllers/OrderController.php:78
+* @see app/Http/Controllers/OrderController.php:81
 * @route '/orders/create'
 */
 create.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -122,7 +123,7 @@ create.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\OrderController::create
-* @see app/Http/Controllers/OrderController.php:78
+* @see app/Http/Controllers/OrderController.php:81
 * @route '/orders/create'
 */
 create.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -132,7 +133,7 @@ create.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\OrderController::create
-* @see app/Http/Controllers/OrderController.php:78
+* @see app/Http/Controllers/OrderController.php:81
 * @route '/orders/create'
 */
 const createForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -142,7 +143,7 @@ const createForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => 
 
 /**
 * @see \App\Http\Controllers\OrderController::create
-* @see app/Http/Controllers/OrderController.php:78
+* @see app/Http/Controllers/OrderController.php:81
 * @route '/orders/create'
 */
 createForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -152,7 +153,7 @@ createForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\OrderController::create
-* @see app/Http/Controllers/OrderController.php:78
+* @see app/Http/Controllers/OrderController.php:81
 * @route '/orders/create'
 */
 createForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -169,7 +170,7 @@ create.form = createForm
 
 /**
 * @see \App\Http\Controllers\OrderController::store
-* @see app/Http/Controllers/OrderController.php:100
+* @see app/Http/Controllers/OrderController.php:103
 * @route '/orders'
 */
 export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -184,7 +185,7 @@ store.definition = {
 
 /**
 * @see \App\Http\Controllers\OrderController::store
-* @see app/Http/Controllers/OrderController.php:100
+* @see app/Http/Controllers/OrderController.php:103
 * @route '/orders'
 */
 store.url = (options?: RouteQueryOptions) => {
@@ -193,7 +194,7 @@ store.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\OrderController::store
-* @see app/Http/Controllers/OrderController.php:100
+* @see app/Http/Controllers/OrderController.php:103
 * @route '/orders'
 */
 store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -203,7 +204,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \App\Http\Controllers\OrderController::store
-* @see app/Http/Controllers/OrderController.php:100
+* @see app/Http/Controllers/OrderController.php:103
 * @route '/orders'
 */
 const storeForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -213,7 +214,7 @@ const storeForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => 
 
 /**
 * @see \App\Http\Controllers\OrderController::store
-* @see app/Http/Controllers/OrderController.php:100
+* @see app/Http/Controllers/OrderController.php:103
 * @route '/orders'
 */
 storeForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -225,7 +226,7 @@ store.form = storeForm
 
 /**
 * @see \App\Http\Controllers\OrderController::show
-* @see app/Http/Controllers/OrderController.php:127
+* @see app/Http/Controllers/OrderController.php:130
 * @route '/orders/{order}'
 */
 export const show = (args: { order: string | { id: string } } | [order: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -240,7 +241,7 @@ show.definition = {
 
 /**
 * @see \App\Http\Controllers\OrderController::show
-* @see app/Http/Controllers/OrderController.php:127
+* @see app/Http/Controllers/OrderController.php:130
 * @route '/orders/{order}'
 */
 show.url = (args: { order: string | { id: string } } | [order: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions) => {
@@ -273,7 +274,7 @@ show.url = (args: { order: string | { id: string } } | [order: string | { id: st
 
 /**
 * @see \App\Http\Controllers\OrderController::show
-* @see app/Http/Controllers/OrderController.php:127
+* @see app/Http/Controllers/OrderController.php:130
 * @route '/orders/{order}'
 */
 show.get = (args: { order: string | { id: string } } | [order: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -283,7 +284,7 @@ show.get = (args: { order: string | { id: string } } | [order: string | { id: st
 
 /**
 * @see \App\Http\Controllers\OrderController::show
-* @see app/Http/Controllers/OrderController.php:127
+* @see app/Http/Controllers/OrderController.php:130
 * @route '/orders/{order}'
 */
 show.head = (args: { order: string | { id: string } } | [order: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -293,7 +294,7 @@ show.head = (args: { order: string | { id: string } } | [order: string | { id: s
 
 /**
 * @see \App\Http\Controllers\OrderController::show
-* @see app/Http/Controllers/OrderController.php:127
+* @see app/Http/Controllers/OrderController.php:130
 * @route '/orders/{order}'
 */
 const showForm = (args: { order: string | { id: string } } | [order: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -303,7 +304,7 @@ const showForm = (args: { order: string | { id: string } } | [order: string | { 
 
 /**
 * @see \App\Http\Controllers\OrderController::show
-* @see app/Http/Controllers/OrderController.php:127
+* @see app/Http/Controllers/OrderController.php:130
 * @route '/orders/{order}'
 */
 showForm.get = (args: { order: string | { id: string } } | [order: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -313,7 +314,7 @@ showForm.get = (args: { order: string | { id: string } } | [order: string | { id
 
 /**
 * @see \App\Http\Controllers\OrderController::show
-* @see app/Http/Controllers/OrderController.php:127
+* @see app/Http/Controllers/OrderController.php:130
 * @route '/orders/{order}'
 */
 showForm.head = (args: { order: string | { id: string } } | [order: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -330,7 +331,7 @@ show.form = showForm
 
 /**
 * @see \App\Http\Controllers\OrderController::update
-* @see app/Http/Controllers/OrderController.php:200
+* @see app/Http/Controllers/OrderController.php:218
 * @route '/orders/{order}'
 */
 export const update = (args: { order: string | { id: string } } | [order: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -345,7 +346,7 @@ update.definition = {
 
 /**
 * @see \App\Http\Controllers\OrderController::update
-* @see app/Http/Controllers/OrderController.php:200
+* @see app/Http/Controllers/OrderController.php:218
 * @route '/orders/{order}'
 */
 update.url = (args: { order: string | { id: string } } | [order: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions) => {
@@ -378,7 +379,7 @@ update.url = (args: { order: string | { id: string } } | [order: string | { id: 
 
 /**
 * @see \App\Http\Controllers\OrderController::update
-* @see app/Http/Controllers/OrderController.php:200
+* @see app/Http/Controllers/OrderController.php:218
 * @route '/orders/{order}'
 */
 update.put = (args: { order: string | { id: string } } | [order: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -388,7 +389,7 @@ update.put = (args: { order: string | { id: string } } | [order: string | { id: 
 
 /**
 * @see \App\Http\Controllers\OrderController::update
-* @see app/Http/Controllers/OrderController.php:200
+* @see app/Http/Controllers/OrderController.php:218
 * @route '/orders/{order}'
 */
 update.patch = (args: { order: string | { id: string } } | [order: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
@@ -398,7 +399,7 @@ update.patch = (args: { order: string | { id: string } } | [order: string | { id
 
 /**
 * @see \App\Http\Controllers\OrderController::update
-* @see app/Http/Controllers/OrderController.php:200
+* @see app/Http/Controllers/OrderController.php:218
 * @route '/orders/{order}'
 */
 const updateForm = (args: { order: string | { id: string } } | [order: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -413,7 +414,7 @@ const updateForm = (args: { order: string | { id: string } } | [order: string | 
 
 /**
 * @see \App\Http\Controllers\OrderController::update
-* @see app/Http/Controllers/OrderController.php:200
+* @see app/Http/Controllers/OrderController.php:218
 * @route '/orders/{order}'
 */
 updateForm.put = (args: { order: string | { id: string } } | [order: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -428,7 +429,7 @@ updateForm.put = (args: { order: string | { id: string } } | [order: string | { 
 
 /**
 * @see \App\Http\Controllers\OrderController::update
-* @see app/Http/Controllers/OrderController.php:200
+* @see app/Http/Controllers/OrderController.php:218
 * @route '/orders/{order}'
 */
 updateForm.patch = (args: { order: string | { id: string } } | [order: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -509,6 +510,7 @@ const orders = {
     couponCheck: Object.assign(couponCheck, couponCheck),
     coupon: Object.assign(coupon, coupon),
     payment: Object.assign(payment, payment),
+    paymentRequest: Object.assign(paymentRequest, paymentRequest),
     fulfillment: Object.assign(fulfillment, fulfillment),
     cancellation: Object.assign(cancellation, cancellation),
     confirmation: Object.assign(confirmation, confirmation),

@@ -6,6 +6,8 @@ import EditDeliveryDialog from '@/components/orders/edit-delivery-dialog';
 import FulfillmentProgress from '@/components/orders/fulfillment-progress';
 import OrderMobileActions from '@/components/orders/order-mobile-actions';
 import OrderPayments from '@/components/orders/order-payments';
+import PaymentRequestPanel from '@/components/orders/payment-request-panel';
+import type { PaymentRequestProps } from '@/components/orders/payment-request-panel';
 import type { OrderPayment } from '@/components/orders/order-payments';
 import { OrderBadges } from '@/components/orders/order-status-badges';
 import ShareOrderButtons from '@/components/orders/share-order-buttons';
@@ -90,10 +92,12 @@ interface Props {
     stockMovements: StockMovement[];
     payments: OrderPayment[];
     share: { url: string; whatsapp_url: string | null };
+    paymentRequest: PaymentRequestProps;
     actions: {
         can_update: boolean;
         can_confirm: boolean;
         can_mark_paid: boolean;
+        can_request_payment: boolean;
         can_mark_failed: boolean;
         can_cancel: boolean;
         can_edit_items: boolean;
@@ -107,6 +111,7 @@ export default function ShowOrder({
     stockMovements,
     payments,
     share,
+    paymentRequest,
     actions,
 }: Props) {
     const money = useMoney();
@@ -228,6 +233,13 @@ export default function ShowOrder({
                         order is cancelled automatically and its stock released.
                     </p>
                 )}
+
+                <PaymentRequestPanel
+                    orderId={order.id}
+                    total={order.total}
+                    canRequest={actions.can_request_payment}
+                    request={paymentRequest}
+                />
 
                 <Card>
                     <CardHeader>

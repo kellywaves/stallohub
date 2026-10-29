@@ -120,7 +120,7 @@ final class Payment extends Model
     {
         $charge = $this->transactions
             ->filter(fn (PaymentTransaction $transaction): bool => ($transaction->payload['status'] ?? null) === 'success'
-                && in_array($transaction->event, ['charge.success', 'callback.verify'], true))
+                && in_array($transaction->event, ['charge.success', 'callback.verify', 'request.verify'], true))
             ->last()?->payload ?? [];
 
         $authorization = (array) ($charge['authorization'] ?? []);
