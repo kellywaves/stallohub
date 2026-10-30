@@ -294,7 +294,8 @@ export default function ShowBusiness({
                                                     {member.name}
                                                 </p>
                                                 <p className="truncate text-muted-foreground">
-                                                    {member.email}
+                                                    {member.email ??
+                                                        member.phone}
                                                 </p>
                                             </li>
                                         ))}

@@ -19,9 +19,9 @@ final class UserSeeder extends Seeder
 
         $email = config('app.super_admin.email');
 
-        $user = User::query()->firstOrCreate(['email' => $email], [
+        $user = User::query()->firstOrCreate(['phone' => config('app.super_admin.phone')], [
             'name' => config('app.super_admin.name'),
-            'phone' => '+233200000000',
+            'email' => filled($email) ? $email : null,
             'password' => config('app.super_admin.password'),
             'email_verified_at' => now(),
             'phone_verified_at' => now(),

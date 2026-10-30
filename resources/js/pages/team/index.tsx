@@ -31,7 +31,8 @@ import {
 type Member = {
     id: string;
     name: string;
-    email: string;
+    email: string | null;
+    phone: string;
     roles: string[];
     is_you: boolean;
     joined_at: string | null;
@@ -119,7 +120,7 @@ export default function TeamIndex({
                                         )}
                                     </p>
                                     <p className="truncate text-muted-foreground">
-                                        {member.email}
+                                        {member.email ?? member.phone}
                                     </p>
                                 </div>
 

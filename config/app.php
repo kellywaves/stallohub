@@ -137,6 +137,7 @@ return [
     'super_admin' => [
         'email' => env('SUPER_ADMIN_EMAIL', 'superadmin@zestcourier.com'),
         'name' => env('SUPER_ADMIN_NAME', 'Super Admin'),
+        'phone' => env('SUPER_ADMIN_PHONE', '+233200000000'),
         'password' => env('SUPER_ADMIN_PASSWORD', 'password'),
     ],
 

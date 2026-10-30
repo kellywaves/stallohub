@@ -50,7 +50,12 @@ export type BusinessDetails = {
     description: string | null;
     store_url: string;
     created_at: string;
-    members: Array<{ id: string; name: string; email: string }>;
+    members: Array<{
+        id: string;
+        name: string;
+        email: string | null;
+        phone: string;
+    }>;
 };
 
 export type BusinessInvitation = {

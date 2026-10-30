@@ -39,6 +39,7 @@ final class BusinessUserController extends Controller
                 'id' => $membership->id,
                 'name' => $membership->user->name,
                 'email' => $membership->user->email,
+                'phone' => $membership->user->phone,
                 'roles' => $membership->user->roles->pluck('name')->values(),
                 'is_you' => $membership->user_id === $user->id,
                 'joined_at' => $membership->created_at?->toIso8601String(),

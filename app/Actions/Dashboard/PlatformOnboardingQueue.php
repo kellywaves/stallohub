@@ -41,6 +41,7 @@ final readonly class PlatformOnboardingQueue
                     'id' => $business->creator->id,
                     'name' => $business->creator->name,
                     'email' => $business->creator->email,
+                    'phone' => $business->creator->phone,
                 ],
             ])
             ->values()
