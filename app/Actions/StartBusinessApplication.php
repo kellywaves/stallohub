@@ -8,6 +8,7 @@ use App\Enums\BusinessStatus;
 use App\Models\Business;
 use App\Models\Role;
 use App\Models\User;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -39,10 +40,15 @@ final readonly class StartBusinessApplication
     /**
      * @param  array{name: string, type: string}  $details
      *
+     * @throws AuthorizationException when the user is a super admin: they review businesses, never own one.
      * @throws ValidationException when the user already has an application that is not finished.
      */
     public function handle(User $user, array $details): Business
     {
+        if ($user->isSuperAdmin()) {
+            throw new AuthorizationException(__('Super admins review businesses and cannot create one.'));
+        }
+
         if (self::openApplicationFor($user) instanceof Business) {
             throw ValidationException::withMessages([
                 'name' => __('You already have a business application in progress.'),

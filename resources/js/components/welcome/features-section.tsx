@@ -1,27 +1,28 @@
-import { ShoppingBag, Smartphone, Truck } from "lucide-react";
-import { CtaBanner } from "@/components/welcome/cta-banner";
-import { Tile } from "@/components/welcome/tile";
+import { ShoppingBag, Smartphone, Truck } from 'lucide-react';
+import { CtaBanner } from '@/components/welcome/cta-banner';
+import { Tile } from '@/components/welcome/tile';
+import type { StartSelling } from '@/components/welcome/hero-section';
 
 const features = [
     {
         icon: Smartphone,
-        title: "Mobile money & card",
-        text: "Customers pay with MoMo or card through Paystack, or pay on delivery.",
+        title: 'Mobile money & card',
+        text: 'Customers pay with MoMo or card through Paystack, or pay on delivery.',
     },
     {
         icon: ShoppingBag,
-        title: "Orders in one place",
-        text: "Track every order from confirmation to delivery, with stock kept up to date.",
+        title: 'Orders in one place',
+        text: 'Track every order from confirmation to delivery, with stock kept up to date.',
     },
     {
         icon: Truck,
-        title: "Delivery tracking",
-        text: "Customers follow their order from preparing to out for delivery.",
+        title: 'Delivery tracking',
+        text: 'Customers follow their order from preparing to out for delivery.',
     },
 ];
 
 interface FeaturesSectionProps {
-    startSelling: string;
+    startSelling: StartSelling;
 }
 
 export function FeaturesSection({ startSelling }: FeaturesSectionProps) {

@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Actions\StartBusinessApplication;
 use App\Enums\BusinessStatus;
 use App\Enums\BusinessType;
 use App\Models\Business;
@@ -11,6 +12,7 @@ use App\Models\User;
 use App\Notifications\BusinessApplicationReceived;
 use App\Notifications\BusinessApplicationSubmitted;
 use Database\Seeders\RoleSeeder;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Notification;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -268,4 +270,32 @@ test('an applicant with email gets both sms and mail when the application is rec
     $this->actingAs($this->merchant)->post(route('onboarding.submit'));
 
     Notification::assertSentTo($this->merchant, BusinessApplicationReceived::class, fn ($notification, array $channels): bool => $channels === ['sms', 'mail']);
+});
+
+test('super admins are turned away from every onboarding page', function (string $method, string $route): void {
+    $admin = User::factory()->create();
+    setPermissionsTeamId(null);
+    $admin->assignRole(Role::SUPER_ADMIN);
+
+    $this->actingAs($admin)->call($method, route($route), ['name' => 'Admin Shop', 'type' => 'fashion'])
+        ->assertRedirect(route('dashboard'));
+
+    expect(Business::query()->count())->toBe(0)
+        ->and(session('inertia.flash_data.toast'))->toMatchArray(['type' => 'error']);
+})->with([
+    'start page' => ['GET', 'onboarding.show'],
+    'starting an application' => ['POST', 'onboarding.start'],
+    'details' => ['GET', 'onboarding.details.edit'],
+    'review' => ['GET', 'onboarding.review'],
+]);
+
+test('a super admin can never start a business application, whatever calls it', function (): void {
+    $admin = User::factory()->create();
+    setPermissionsTeamId(null);
+    $admin->assignRole(Role::SUPER_ADMIN);
+
+    expect(fn () => app(StartBusinessApplication::class)->handle($admin, ['name' => 'Admin Shop', 'type' => 'fashion']))
+        ->toThrow(AuthorizationException::class);
+
+    expect(Business::query()->count())->toBe(0);
 });
