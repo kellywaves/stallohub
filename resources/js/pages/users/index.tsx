@@ -1,16 +1,16 @@
-import { Head } from "@inertiajs/react";
-import { Eye, Pencil, Plus, Trash2 } from "lucide-react";
-import DataTableWithSearch from "@/components/data-table-with-search";
-import Heading from "@/components/heading";
-import CreateUserDialog from "@/components/users/create-user-dialog";
-import DeleteUserDialog from "@/components/users/delete-user-dialog";
-import EditUserDialog from "@/components/users/edit-user-dialog";
-import ShowUserDialog from "@/components/users/show-user-dialog";
-import type { User, UserRole } from "@/components/users/types";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { useCan } from "@/lib/can";
-import { index as usersIndex } from "@/routes/users";
+import { Head } from '@inertiajs/react';
+import { Eye, Pencil, Plus, Trash2 } from 'lucide-react';
+import DataTableWithSearch from '@/components/data-table-with-search';
+import Heading from '@/components/heading';
+import CreateUserDialog from '@/components/users/create-user-dialog';
+import DeleteUserDialog from '@/components/users/delete-user-dialog';
+import EditUserDialog from '@/components/users/edit-user-dialog';
+import ShowUserDialog from '@/components/users/show-user-dialog';
+import type { User, UserRole } from '@/components/users/types';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { useCan } from '@/lib/can';
+import { index as usersIndex } from '@/routes/users';
 
 interface PaginatedData<T> {
     data: T[];
@@ -36,12 +36,12 @@ export default function UsersIndex({ users, availableRoles }: Props) {
 
     const columns = [
         {
-            header: "Name",
+            header: 'Name',
             render: (user: User) => (
                 <div className="min-w-0">
                     <p className="truncate font-medium">{user.name}</p>
                     <p className="truncate text-xs text-muted-foreground">
-                        {user.email}
+                        {user.email ?? user.phone}
                     </p>
                 </div>
             ),
@@ -49,7 +49,7 @@ export default function UsersIndex({ users, availableRoles }: Props) {
             showOnMobile: true,
         },
         {
-            header: "Roles",
+            header: 'Roles',
             render: (user: User) => {
                 const businessRoles = user.business_roles ?? [];
 
@@ -83,7 +83,7 @@ export default function UsersIndex({ users, availableRoles }: Props) {
             showOnMobile: true,
         },
         {
-            header: "Verified",
+            header: 'Verified',
             render: (user: User) =>
                 user.email_verified_at ? (
                     <Badge variant="secondary" className="text-xs">
@@ -94,16 +94,16 @@ export default function UsersIndex({ users, availableRoles }: Props) {
                         Unverified
                     </Badge>
                 ),
-            className: "w-28",
+            className: 'w-28',
         },
         {
-            header: "Joined",
+            header: 'Joined',
             render: (user: User) => (
                 <span className="text-sm text-muted-foreground">
                     {new Date(user.created_at).toLocaleDateString()}
                 </span>
             ),
-            className: "w-32",
+            className: 'w-32',
         },
     ];
 
@@ -118,7 +118,7 @@ export default function UsersIndex({ users, availableRoles }: Props) {
                         description="Manage user accounts and their roles."
                     />
 
-                    {can("users:create") && (
+                    {can('users:create') && (
                         <CreateUserDialog availableRoles={availableRoles}>
                             <Button>
                                 <Plus className="mr-2 size-4" />
@@ -135,12 +135,12 @@ export default function UsersIndex({ users, availableRoles }: Props) {
                     searchUrl={usersIndex.url()}
                     itemLabel="users"
                     renderActions={
-                        can("users:view") ||
-                        can("users:update") ||
-                        can("users:delete")
+                        can('users:view') ||
+                        can('users:update') ||
+                        can('users:delete')
                             ? (user: User) => (
                                   <div className="flex items-center gap-1">
-                                      {can("users:view") && (
+                                      {can('users:view') && (
                                           <ShowUserDialog user={user}>
                                               <Button
                                                   variant="ghost"
@@ -151,7 +151,7 @@ export default function UsersIndex({ users, availableRoles }: Props) {
                                               </Button>
                                           </ShowUserDialog>
                                       )}
-                                      {can("users:update") && (
+                                      {can('users:update') && (
                                           <EditUserDialog
                                               user={user}
                                               availableRoles={availableRoles}
@@ -165,7 +165,7 @@ export default function UsersIndex({ users, availableRoles }: Props) {
                                               </Button>
                                           </EditUserDialog>
                                       )}
-                                      {can("users:delete") && (
+                                      {can('users:delete') && (
                                           <DeleteUserDialog user={user}>
                                               <Button
                                                   variant="ghost"
@@ -189,7 +189,7 @@ export default function UsersIndex({ users, availableRoles }: Props) {
 UsersIndex.layout = {
     breadcrumbs: [
         {
-            title: "Users",
+            title: 'Users',
             href: usersIndex(),
         },
     ],
