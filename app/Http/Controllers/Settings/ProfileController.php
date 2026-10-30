@@ -22,6 +22,7 @@ final class ProfileController extends Controller
     {
         return Inertia::render('settings/profile', [
             'status' => $request->session()->get('status'),
+            'pendingPhone' => $request->session()->get('phone_change.phone'),
         ]);
     }
 

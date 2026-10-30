@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Http\Controllers\Settings\BusinessController;
 use App\Http\Controllers\Settings\PayoutController;
+use App\Http\Controllers\Settings\PhoneChangeController;
 use App\Http\Controllers\Settings\ProfileController;
 use App\Http\Controllers\Settings\SecurityController;
 use App\Http\Middleware\RequirePasswordIfSet;
@@ -18,6 +19,9 @@ Route::middleware(['auth'])->group(function (): void {
 
 Route::middleware(['auth', 'phone.verified'])->group(function (): void {
     Route::delete('settings/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+
+    Route::post('settings/phone', [PhoneChangeController::class, 'store'])->name('phone-change.send');
+    Route::put('settings/phone', [PhoneChangeController::class, 'update'])->name('phone-change.update');
 
     Route::get('settings/security', [SecurityController::class, 'edit'])
         ->middleware(RequirePasswordIfSet::class)

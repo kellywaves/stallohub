@@ -1,8 +1,10 @@
 import { Form, Head, usePage } from '@inertiajs/react';
+import PhoneChangeController from '@/actions/App/Http/Controllers/Settings/PhoneChangeController';
 import ProfileController from '@/actions/App/Http/Controllers/Settings/ProfileController';
 import DeleteUser from '@/components/delete-user';
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
+import OneTimeCodeInput from '@/components/one-time-code-input';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -12,10 +14,11 @@ import type { Auth } from '@/types';
 
 type PageProps = {
     auth: Auth;
+    pendingPhone: string | null;
 };
 
 export default function Profile() {
-    const { auth } = usePage<PageProps>().props;
+    const { auth, pendingPhone } = usePage<PageProps>().props;
 
     return (
         <>
@@ -59,16 +62,17 @@ export default function Profile() {
                             </div>
 
                             <div className="grid gap-2">
-                                <Label htmlFor="email">Email address</Label>
+                                <Label htmlFor="email">
+                                    Email address (optional)
+                                </Label>
 
                                 <Input
                                     id="email"
                                     type="email"
                                     className="mt-1 block w-full"
-                                    defaultValue={auth.user.email}
+                                    defaultValue={auth.user.email ?? ''}
                                     name="email"
-                                    required
-                                    autoComplete="username"
+                                    autoComplete="email"
                                     placeholder="Email address"
                                 />
 
@@ -90,6 +94,92 @@ export default function Profile() {
                         </>
                     )}
                 </Form>
+            </div>
+
+            <div className="space-y-6">
+                <Heading
+                    variant="small"
+                    title="Phone number"
+                    description={`You sign in with ${auth.user.phone}. To change it, we'll text a code to the new number.`}
+                />
+
+                <Form
+                    {...PhoneChangeController.store.form()}
+                    options={{
+                        preserveScroll: true,
+                    }}
+                    className="space-y-6"
+                >
+                    {({ processing, errors }) => (
+                        <>
+                            <div className="grid gap-2">
+                                <Label htmlFor="phone">New phone number</Label>
+
+                                <Input
+                                    id="phone"
+                                    type="tel"
+                                    className="mt-1 block w-full"
+                                    defaultValue={pendingPhone ?? ''}
+                                    name="phone"
+                                    required
+                                    autoComplete="tel"
+                                    placeholder="024 123 4567"
+                                />
+
+                                <InputError
+                                    className="mt-2"
+                                    message={errors.phone}
+                                />
+                            </div>
+
+                            <Button
+                                variant="outline"
+                                disabled={processing}
+                                className="w-full sm:w-auto"
+                            >
+                                {pendingPhone ? 'Send a new code' : 'Send code'}
+                            </Button>
+                        </>
+                    )}
+                </Form>
+
+                {pendingPhone && (
+                    <Form
+                        {...PhoneChangeController.update.form()}
+                        options={{
+                            preserveScroll: true,
+                        }}
+                        className="space-y-6"
+                    >
+                        {({ processing, errors }) => (
+                            <>
+                                <div className="grid gap-2">
+                                    <Label htmlFor="code">
+                                        Code sent to {pendingPhone}
+                                    </Label>
+
+                                    <OneTimeCodeInput
+                                        name="code"
+                                        disabled={processing}
+                                        autoFocus={false}
+                                    />
+
+                                    <InputError
+                                        className="mt-2"
+                                        message={errors.code}
+                                    />
+                                </div>
+
+                                <Button
+                                    disabled={processing}
+                                    className="w-full sm:w-auto"
+                                >
+                                    Confirm new number
+                                </Button>
+                            </>
+                        )}
+                    </Form>
+                )}
             </div>
 
             <DeleteUser />
