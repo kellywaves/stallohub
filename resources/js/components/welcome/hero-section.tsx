@@ -1,12 +1,15 @@
-import { Link } from "@inertiajs/react";
-import { ArrowRight } from "lucide-react";
-import StorePreview from "@/components/storefront/store-preview";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { index as shopsIndex } from "@/routes/shops";
+import { Link } from '@inertiajs/react';
+import { ArrowRight } from 'lucide-react';
+import StorePreview from '@/components/storefront/store-preview';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { index as shopsIndex } from '@/routes/shops';
+
+/** Where the main call to action leads, and what it says. */
+export type StartSelling = { href: string; label: string };
 
 interface HeroSectionProps {
-    startSelling: string;
+    startSelling: StartSelling;
 }
 
 export function HeroSection({ startSelling }: HeroSectionProps) {
@@ -24,21 +27,19 @@ export function HeroSection({ startSelling }: HeroSectionProps) {
                     </span>
                 </h1>
                 <p className="max-w-xl text-lg text-muted-foreground">
-                    Get your own store link, take mobile money and
-                    card payments, and manage every order from one
-                    dashboard. No website needed.
+                    Get your own store link, take mobile money and card
+                    payments, and manage every order from one dashboard. No
+                    website needed.
                 </p>
                 <div className="flex flex-wrap gap-3">
                     <Button size="lg" asChild>
-                        <Link href={startSelling}>
-                            Start selling
+                        <Link href={startSelling.href}>
+                            {startSelling.label}
                             <ArrowRight className="ml-2 size-4" />
                         </Link>
                     </Button>
                     <Button size="lg" variant="outline" asChild>
-                        <Link href={shopsIndex()}>
-                            Browse shops
-                        </Link>
+                        <Link href={shopsIndex()}>Browse shops</Link>
                     </Button>
                 </div>
             </div>

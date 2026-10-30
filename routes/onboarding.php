@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 /*
  * The self-onboarding wizard where a merchant sets up their business for super-admin review.
+ * Super admins are kept out: they review businesses and never own one.
  */
 
 use App\Http\Controllers\Onboarding\ApplicationDetailsController;
@@ -14,7 +15,7 @@ use App\Http\Controllers\Onboarding\ApplicationSubmissionController;
 use App\Http\Controllers\Onboarding\BusinessApplicationController;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware(['auth', 'phone.verified'])->prefix('onboarding')->name('onboarding.')->group(function (): void {
+Route::middleware(['auth', 'phone.verified', 'not.super-admin'])->prefix('onboarding')->name('onboarding.')->group(function (): void {
     Route::get('/', [BusinessApplicationController::class, 'show'])->name('show');
     Route::post('/', [BusinessApplicationController::class, 'store'])->name('start');
     Route::get('details', [ApplicationDetailsController::class, 'edit'])->name('details.edit');

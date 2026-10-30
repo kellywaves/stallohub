@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Exceptions\InvalidApplicationTransition;
 use App\Exceptions\InvalidOrderTransition;
 use App\Http\Middleware\EnsurePhoneIsVerified;
+use App\Http\Middleware\EnsureUserIsNotSuperAdmin;
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\SetCurrentBusiness;
@@ -41,6 +42,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->alias([
             'phone.verified' => EnsurePhoneIsVerified::class,
+            'not.super-admin' => EnsureUserIsNotSuperAdmin::class,
             'permission' => PermissionMiddleware::class,
             'role' => RoleMiddleware::class,
             'role_or_permission' => RoleOrPermissionMiddleware::class,
