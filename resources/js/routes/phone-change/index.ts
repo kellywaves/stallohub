@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../wayfinder'
 /**
 * @see \App\Http\Controllers\Settings\PhoneChangeController::send
-* @see app/Http/Controllers/Settings/PhoneChangeController.php:35
+* @see app/Http/Controllers/Settings/PhoneChangeController.php:39
 * @route '/settings/phone'
 */
 export const send = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ send.definition = {
 
 /**
 * @see \App\Http\Controllers\Settings\PhoneChangeController::send
-* @see app/Http/Controllers/Settings/PhoneChangeController.php:35
+* @see app/Http/Controllers/Settings/PhoneChangeController.php:39
 * @route '/settings/phone'
 */
 send.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ send.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Settings\PhoneChangeController::send
-* @see app/Http/Controllers/Settings/PhoneChangeController.php:35
+* @see app/Http/Controllers/Settings/PhoneChangeController.php:39
 * @route '/settings/phone'
 */
 send.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ send.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \App\Http\Controllers\Settings\PhoneChangeController::send
-* @see app/Http/Controllers/Settings/PhoneChangeController.php:35
+* @see app/Http/Controllers/Settings/PhoneChangeController.php:39
 * @route '/settings/phone'
 */
 const sendForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ const sendForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => (
 
 /**
 * @see \App\Http\Controllers\Settings\PhoneChangeController::send
-* @see app/Http/Controllers/Settings/PhoneChangeController.php:35
+* @see app/Http/Controllers/Settings/PhoneChangeController.php:39
 * @route '/settings/phone'
 */
 sendForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -57,7 +57,7 @@ send.form = sendForm
 
 /**
 * @see \App\Http\Controllers\Settings\PhoneChangeController::update
-* @see app/Http/Controllers/Settings/PhoneChangeController.php:65
+* @see app/Http/Controllers/Settings/PhoneChangeController.php:70
 * @route '/settings/phone'
 */
 export const update = (options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -72,7 +72,7 @@ update.definition = {
 
 /**
 * @see \App\Http\Controllers\Settings\PhoneChangeController::update
-* @see app/Http/Controllers/Settings/PhoneChangeController.php:65
+* @see app/Http/Controllers/Settings/PhoneChangeController.php:70
 * @route '/settings/phone'
 */
 update.url = (options?: RouteQueryOptions) => {
@@ -81,7 +81,7 @@ update.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Settings\PhoneChangeController::update
-* @see app/Http/Controllers/Settings/PhoneChangeController.php:65
+* @see app/Http/Controllers/Settings/PhoneChangeController.php:70
 * @route '/settings/phone'
 */
 update.put = (options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -91,7 +91,7 @@ update.put = (options?: RouteQueryOptions): RouteDefinition<'put'> => ({
 
 /**
 * @see \App\Http\Controllers\Settings\PhoneChangeController::update
-* @see app/Http/Controllers/Settings/PhoneChangeController.php:65
+* @see app/Http/Controllers/Settings/PhoneChangeController.php:70
 * @route '/settings/phone'
 */
 const updateForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -106,7 +106,7 @@ const updateForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> =>
 
 /**
 * @see \App\Http\Controllers\Settings\PhoneChangeController::update
-* @see app/Http/Controllers/Settings/PhoneChangeController.php:65
+* @see app/Http/Controllers/Settings/PhoneChangeController.php:70
 * @route '/settings/phone'
 */
 updateForm.put = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

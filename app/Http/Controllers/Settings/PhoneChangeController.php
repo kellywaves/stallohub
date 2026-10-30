@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Settings;
 use App\Actions\ConsumeOneTimeCode;
 use App\Actions\IssueOneTimeCode;
 use App\Actions\NormalizePhoneNumber;
+use App\Actions\SendSms;
 use App\Concerns\ProfileValidationRules;
 use App\Enums\OneTimeCodePurpose;
 use App\Exceptions\SmsDeliveryFailed;
@@ -15,13 +16,16 @@ use App\Models\User;
 use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 
 /**
- * Moves an account to a new phone number. The number only changes once the code sent to
- * it is entered, which proves the person holds the new number.
+ * Moves an account to a new phone number. The phone is the sign-in identity, so the current
+ * password is asked for (when the account has one), the number only changes once the code sent
+ * to it is entered, and the switch signs out other devices and warns the old number.
  */
 final class PhoneChangeController extends Controller
 {
@@ -38,7 +42,8 @@ final class PhoneChangeController extends Controller
         $input = $request->input('phone');
         $phone = is_string($input) && mb_trim($input) !== '' ? $normalizePhone->handle($input) : null;
 
-        Validator::make(['phone' => $phone], [
+        Validator::make(['phone' => $phone, 'password' => $request->input('password')], [
+            'password' => $user->password === null ? ['nullable'] : ['required', 'string', 'current_password'],
             'phone' => [...$this->phoneRules($user->id), 'not_in:'.$user->phone],
         ], [
             'phone.regex' => __('Enter a valid phone number.'),
@@ -62,7 +67,7 @@ final class PhoneChangeController extends Controller
     /**
      * Switch to the pending number once its code is confirmed.
      */
-    public function update(Request $request, ConsumeOneTimeCode $consumeCode): RedirectResponse
+    public function update(Request $request, ConsumeOneTimeCode $consumeCode, SendSms $sendSms): RedirectResponse
     {
         $user = $this->user($request);
         $validated = $request->validate(['code' => ['required', 'string']]);
@@ -80,8 +85,28 @@ final class PhoneChangeController extends Controller
             throw ValidationException::withMessages(['code' => __('That code is incorrect or has expired.')]);
         }
 
-        $user->forceFill(['phone' => $phone, 'phone_verified_at' => now()])->save();
+        $previousPhone = $user->phone;
+
+        DB::transaction(function () use ($user, $phone, $request): void {
+            $user->forceFill([
+                'phone' => $phone,
+                'phone_verified_at' => now(),
+                'remember_token' => Str::random(60),
+            ])->save();
+
+            DB::table(config('session.table', 'sessions'))
+                ->where('user_id', $user->getKey())
+                ->where('id', '!=', $request->session()->getId())
+                ->delete();
+        });
+
         $request->session()->forget(self::SESSION_KEY);
+
+        try {
+            $sendSms->handle($previousPhone, "Your StalloHub phone number was changed to {$phone}. If this wasn't you, contact support right away.");
+        } catch (SmsDeliveryFailed $exception) {
+            report($exception);
+        }
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Phone number updated.')]);
 
