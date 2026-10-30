@@ -43,7 +43,6 @@ final class LoginCodeController extends Controller
 
         $validated = $request->validate([
             'code' => ['required', 'string'],
-            'remember' => ['nullable', 'boolean'],
         ]);
 
         $user = User::query()->where('phone', $phone)->first();

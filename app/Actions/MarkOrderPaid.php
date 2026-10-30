@@ -9,6 +9,7 @@ use App\Enums\PaymentStatus;
 use App\Exceptions\InvalidOrderTransition;
 use App\Models\Order;
 use App\Models\User;
+use App\Notifications\OrderPaymentReceived;
 use Illuminate\Support\Facades\DB;
 
 final readonly class MarkOrderPaid
@@ -16,13 +17,14 @@ final readonly class MarkOrderPaid
     public function __construct(
         private LockOrder $lockOrder,
         private CompleteOrderIfFulfilled $completeIfFulfilled,
+        private TextOrderCustomer $textCustomer,
     ) {
         //
     }
 
     /**
      * A pending (prepaid) order is confirmed by payment and stops expiring. A delivered
-     * pay-on-delivery order completes here.
+     * pay-on-delivery order completes here. The customer is texted a receipt once the payment is saved.
      *
      * @throws InvalidOrderTransition
      */
@@ -43,6 +45,7 @@ final readonly class MarkOrderPaid
             ]);
 
             $this->completeIfFulfilled->handle($order, $actingUser);
+            $this->textCustomer->handle($order, new OrderPaymentReceived($order));
 
             return $order;
         });

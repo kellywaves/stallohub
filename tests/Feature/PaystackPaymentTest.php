@@ -14,8 +14,11 @@ use App\Models\Order;
 use App\Models\Payment;
 use App\Models\PaymentTransaction;
 use App\Models\Product;
+use App\Notifications\OrderPaymentReceived;
 use Illuminate\Http\Client\Request;
+use Illuminate\Notifications\AnonymousNotifiable;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Notification;
 use Inertia\Testing\AssertableInertia as Assert;
 
 beforeEach(function (): void {
@@ -222,6 +225,7 @@ test('an unsigned or wrongly signed webhook is rejected and changes nothing', fu
 })->with(['wrong secret' => 'not-the-secret', 'no signature' => null]);
 
 test('the webhook and the callback together still count the payment once', function (): void {
+    Notification::fake();
     $payment = startCheckout($this->order);
     Http::fake(['api.paystack.co/transaction/verify/*' => Http::response(['status' => true, 'data' => paystackCharge($payment)])]);
 
@@ -232,12 +236,18 @@ test('the webhook and the callback together still count the payment once', funct
     expect($this->order->refresh()->payment_status)->toBe(PaymentStatus::Paid)
         ->and($payment->refresh()->requires_refund)->toBeFalse()
         ->and(PaymentTransaction::query()->count())->toBe(3);
+
+    Notification::assertSentOnDemandTimes(OrderPaymentReceived::class, 1);
 });
 
 test('money that does not match the order is flagged for refund instead of marking it paid', function (array $overrides): void {
     $payment = startCheckout($this->order);
 
+    Notification::fake();
+
     sendWebhook(['event' => 'charge.success', 'data' => paystackCharge($payment, $overrides)])->assertOk();
+
+    Notification::assertNothingSent();
 
     expect($this->order->refresh()->payment_status)->toBe(PaymentStatus::Pending)
         ->and($payment->refresh()->status)->toBe(PaymentAttemptStatus::Success)
@@ -287,4 +297,18 @@ test('the order page offers online payment only when the shop can take it', func
 
     $this->get(route('public-orders.show', $this->order->public_token))
         ->assertInertia(fn (Assert $page): Assert => $page->where('order.can_pay_online', false));
+});
+
+test('a confirmed online payment texts the customer a receipt with their order link', function (): void {
+    Notification::fake();
+    $payment = startCheckout($this->order);
+
+    sendWebhook(['event' => 'charge.success', 'data' => paystackCharge($payment)])->assertOk();
+
+    Notification::assertSentOnDemand(
+        OrderPaymentReceived::class,
+        fn (OrderPaymentReceived $notification, array $channels, AnonymousNotifiable $notifiable): bool => $channels === ['sms']
+            && $notifiable->routes === ['sms' => $this->order->customer->phone]
+            && $notification->toSms($notifiable)->content === "{$this->business->name}: payment of GHS 300.00 received for order #1001. Track & chat: ".route('public-orders.show', $this->order->public_token),
+    );
 });

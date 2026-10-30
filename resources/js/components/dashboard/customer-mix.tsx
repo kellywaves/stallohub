@@ -87,7 +87,7 @@ export function CustomerMix({ data }: CustomerMixProps) {
                     </div>
                 </div>
 
-                <div className="rounded-lg border border-sidebar-border/40 bg-muted/20 p-2.5 text-xs text-muted-foreground">
+                <div className="border border-sidebar-border/40 bg-muted/20 p-2.5 text-xs text-muted-foreground">
                     <div className="flex items-center gap-1.5 font-medium text-foreground">
                         <UserCheck className="size-3.5 text-emerald-500" />
                         <span>Insight</span>

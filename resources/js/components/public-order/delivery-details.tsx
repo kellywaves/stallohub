@@ -20,7 +20,7 @@ export default function DeliveryDetails({ order }: { order: PublicOrder }) {
     );
 
     return (
-        <section className="rounded-xl border bg-background p-4">
+        <section className="border bg-background p-4">
             <h2 className="mb-1 flex items-center gap-2 font-medium">
                 <MapPin className="size-4" />
                 Delivery details

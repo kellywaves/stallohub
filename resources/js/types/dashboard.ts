@@ -191,6 +191,7 @@ export type DashboardPageProps = {
     currency?: string;
     canViewPayments?: boolean;
     canViewPayouts?: boolean;
+    storeUrl?: string | null;
 
     // Platform
     overview?: PlatformOverviewData;

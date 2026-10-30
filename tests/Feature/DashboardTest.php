@@ -297,3 +297,23 @@ test('dashboard enforces multi-tenant isolation and never leaks other business d
             ->where('revenueSummary.paid_orders.total', 1)
         );
 });
+
+test('an active business sees its store link on the dashboard', function (): void {
+    $business = Business::factory()->create();
+    $this->actingAs(createBusinessUser($business, Role::STAFF));
+
+    $this->get(route('dashboard'))
+        ->assertInertia(fn (Assert $page): Assert => $page
+            ->where('storeUrl', route('storefront.show', $business))
+        );
+});
+
+test('a business awaiting review gets no store link because its store is not live yet', function (): void {
+    $business = Business::factory()->pending()->create();
+    $this->actingAs(createBusinessUser($business, Role::BUSINESS_OWNER));
+
+    $this->get(route('dashboard'))
+        ->assertInertia(fn (Assert $page): Assert => $page
+            ->where('storeUrl', null)
+        );
+});

@@ -40,7 +40,7 @@ export default function PayoutSettings({
                 />
 
                 {payout.is_active ? (
-                    <div className="flex gap-3 rounded-lg border p-4 text-sm">
+                    <div className="flex gap-3 border p-4 text-sm">
                         <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-emerald-600" />
                         <div>
                             <p className="font-medium">
@@ -56,7 +56,7 @@ export default function PayoutSettings({
                         </div>
                     </div>
                 ) : (
-                    <div className="flex gap-3 rounded-lg border border-amber-500/40 bg-amber-500/5 p-4 text-sm">
+                    <div className="flex gap-3 border border-amber-500/40 bg-amber-500/5 p-4 text-sm">
                         <CircleAlert className="mt-0.5 size-4 shrink-0 text-amber-600" />
                         <p>
                             {paystackConfigured

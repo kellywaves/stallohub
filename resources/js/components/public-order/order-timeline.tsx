@@ -55,7 +55,7 @@ export default function OrderTimeline({ order }: { order: PublicOrder }) {
     );
 
     return (
-        <section className="rounded-xl border bg-background p-4">
+        <section className="border bg-background p-4">
             <h2 className="mb-3 font-medium">Order progress</h2>
             <ol className="grid gap-3">
                 {trackingSteps.map((step, index) => {

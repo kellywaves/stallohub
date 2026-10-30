@@ -29,7 +29,7 @@ export default function StoreLinkCard({
     };
 
     return (
-        <section className="grid gap-3 rounded-xl border p-4">
+        <section className="grid gap-3 border p-4">
             <div className="flex items-start gap-3">
                 <Store className="mt-0.5 size-5 shrink-0 text-muted-foreground" />
                 <div className="min-w-0">

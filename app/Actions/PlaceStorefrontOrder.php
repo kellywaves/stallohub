@@ -8,16 +8,20 @@ use App\Enums\OrderSource;
 use App\Enums\PaymentMethod;
 use App\Models\Business;
 use App\Models\Order;
+use App\Notifications\OrderPlacedOnDelivery;
 use Illuminate\Validation\ValidationException;
 
 /**
  * A customer checks out from the business's mini store. Online orders are paid through Paystack
- * from the order link; the rest are paid in cash when the rider arrives.
+ * from the order link; the rest are paid in cash when the rider arrives, and those customers are
+ * texted their order link straight away (online payers get theirs once the payment goes through).
  */
 final readonly class PlaceStorefrontOrder
 {
-    public function __construct(private CreateOrder $createOrder)
-    {
+    public function __construct(
+        private CreateOrder $createOrder,
+        private TextOrderCustomer $textCustomer,
+    ) {
         //
     }
 
@@ -34,7 +38,7 @@ final readonly class PlaceStorefrontOrder
             throw ValidationException::withMessages(['payment_option' => __('This shop only takes payment on delivery.')]);
         }
 
-        return $this->createOrder->handle(
+        $order = $this->createOrder->handle(
             $business,
             $customer,
             $items,
@@ -46,5 +50,11 @@ final readonly class PlaceStorefrontOrder
             source: OrderSource::Storefront,
             couponCode: $couponCode,
         );
+
+        if (! $payOnline) {
+            $this->textCustomer->handle($order, new OrderPlacedOnDelivery($order));
+        }
+
+        return $order;
     }
 }

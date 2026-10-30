@@ -1,7 +1,7 @@
 import { Form } from '@inertiajs/react';
-import { ImageIcon, X } from 'lucide-react';
+import { ImageIcon, Upload, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import type { ChangeEvent, ReactNode } from 'react';
+import type { ChangeEvent, DragEvent, ReactNode } from 'react';
 import AddressPicker, { addressFromRecord } from '@/components/address-picker';
 import type { AddressValue } from '@/components/address-picker';
 import type { Option } from '@/components/admin/businesses/types';
@@ -234,6 +234,8 @@ export default function BusinessForm({
  * Picks a replacement image with a preview. The file input submits a new image; clearing an image
  * that was already saved sends remove_{name} so the server deletes it.
  */
+const ACCEPTED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+
 export function ImageField({
     name,
     label,
@@ -251,6 +253,8 @@ export function ImageField({
 }) {
     const [preview, setPreview] = useState<string | null>(currentUrl);
     const [remove, setRemove] = useState(false);
+    const [dragging, setDragging] = useState(false);
+    const [dropError, setDropError] = useState<string | null>(null);
     const fileInput = useRef<HTMLInputElement>(null);
 
     useEffect(() => {
@@ -261,13 +265,57 @@ export function ImageField({
         };
     }, [preview]);
 
+    const showPreview = (file: File) => {
+        setPreview(URL.createObjectURL(file));
+        setRemove(false);
+        setDropError(null);
+    };
+
     const choose = (event: ChangeEvent<HTMLInputElement>) => {
         const file = event.target.files?.[0];
 
         if (file) {
-            setPreview(URL.createObjectURL(file));
-            setRemove(false);
+            showPreview(file);
         }
+    };
+
+    const dragOver = (event: DragEvent<HTMLDivElement>) => {
+        if (!event.dataTransfer.types.includes('Files')) {
+            return;
+        }
+
+        event.preventDefault();
+        event.dataTransfer.dropEffect = 'copy';
+        setDragging(true);
+    };
+
+    const dragLeave = (event: DragEvent<HTMLDivElement>) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+            setDragging(false);
+        }
+    };
+
+    const drop = (event: DragEvent<HTMLDivElement>) => {
+        event.preventDefault();
+        setDragging(false);
+
+        const file = event.dataTransfer.files[0];
+
+        if (!file || !fileInput.current) {
+            return;
+        }
+
+        if (!ACCEPTED_IMAGE_TYPES.includes(file.type)) {
+            setDropError('Please use a JPG, PNG or WebP image.');
+
+            return;
+        }
+
+        // Put the dropped file into the real input so the form submits it.
+        const transfer = new DataTransfer();
+        transfer.items.add(file);
+        fileInput.current.files = transfer.files;
+        showPreview(file);
     };
 
     const clear = () => {
@@ -277,19 +325,34 @@ export function ImageField({
 
         setPreview(null);
         setRemove(currentUrl !== null);
+        setDropError(null);
     };
 
     return (
         <div
+            onDragEnter={dragOver}
+            onDragOver={dragOver}
+            onDragLeave={dragLeave}
+            onDrop={drop}
             className={cn(
                 'sm:col-span-2',
                 wide ? 'grid gap-3' : 'flex items-center gap-4',
             )}
         >
-            <div
+            <button
+                type="button"
+                onClick={() => fileInput.current?.click()}
+                aria-label={
+                    preview
+                        ? `Change ${label.toLowerCase()}`
+                        : `Upload ${label.toLowerCase()}`
+                }
                 className={cn(
-                    'flex shrink-0 items-center justify-center overflow-hidden rounded-lg border bg-muted',
+                    'group relative flex shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-lg border bg-muted transition outline-none hover:border-primary/60 focus-visible:ring-2 focus-visible:ring-ring',
                     wide ? 'aspect-[3/1] w-full' : 'size-20',
+                    !preview && 'border-dashed',
+                    dragging &&
+                        'border-2 border-dashed border-primary bg-primary/5',
                 )}
             >
                 {preview ? (
@@ -302,9 +365,29 @@ export function ImageField({
                         )}
                     />
                 ) : (
-                    <ImageIcon className="size-6 text-muted-foreground" />
+                    <span className="flex flex-col items-center gap-1 px-2 text-center text-muted-foreground">
+                        <ImageIcon className="size-6" />
+                        {wide && (
+                            <span className="text-xs">
+                                Click or drag an image here
+                            </span>
+                        )}
+                    </span>
                 )}
-            </div>
+                {(preview || dragging) && (
+                    <span
+                        className={cn(
+                            'absolute inset-0 flex flex-col items-center justify-center gap-1 bg-black/45 text-xs font-medium text-white transition-opacity',
+                            dragging
+                                ? 'opacity-100'
+                                : 'opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100',
+                        )}
+                    >
+                        <Upload className="size-4" />
+                        {wide && (dragging ? 'Drop to upload' : 'Change image')}
+                    </span>
+                )}
+            </button>
             <div className="grid flex-1 gap-2">
                 <Label htmlFor={name}>
                     {label}{' '}
@@ -318,7 +401,7 @@ export function ImageField({
                         id={name}
                         name={name}
                         type="file"
-                        accept="image/jpeg,image/png,image/webp"
+                        accept={ACCEPTED_IMAGE_TYPES.join(',')}
                         onChange={choose}
                     />
                     {preview && (
@@ -333,7 +416,7 @@ export function ImageField({
                         </Button>
                     )}
                 </div>
-                <InputError message={error} />
+                <InputError message={dropError ?? error} />
             </div>
             <input
                 type="hidden"

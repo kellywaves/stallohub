@@ -189,3 +189,16 @@ test('a suspended user cannot log in with a password', function (): void {
         ->assertSessionHasErrors();
     $this->assertGuest();
 });
+
+test('ticking remember me as a browser checkbox logs the user in and remembers them', function (): void {
+    $user = User::factory()->create(['phone' => '+233241234567']);
+
+    $this->post(route('login-code.send'), ['phone' => '0241234567']);
+
+    $this->post(route('login-code.store'), ['code' => loginCodeSent(), 'remember' => 'on'])
+        ->assertSessionHasNoErrors()
+        ->assertRedirect(route('dashboard', absolute: false));
+
+    $this->assertAuthenticatedAs($user);
+    expect($user->refresh()->remember_token)->not->toBeNull();
+});

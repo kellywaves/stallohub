@@ -21,6 +21,8 @@ use App\Models\Customer;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\ProductVariation;
+use App\Notifications\OrderPaymentReceived;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Validation\ValidationException;
 
 beforeEach(function (): void {
@@ -349,4 +351,13 @@ test('a completed sale is not blocked by stock that went negative before trackin
 
     expect($order->status)->toBe(OrderStatus::Completed)
         ->and($variation->refresh()->stock_quantity)->toBe(-2);
+});
+
+test('cash collected on delivery texts the customer a receipt', function (): void {
+    $order = placeOrder($this->business, $this->variation, method: PaymentMethod::Cash);
+    Notification::fake();
+
+    app(MarkOrderPaid::class)->handle($order);
+
+    Notification::assertSentOnDemandTimes(OrderPaymentReceived::class, 1);
 });

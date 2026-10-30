@@ -36,3 +36,11 @@ test('re-running the seeder keeps the existing super admin', function (): void {
 
     expect(User::query()->where('phone', '+233200000000')->count())->toBe(1);
 });
+
+test('the seeder stores a local super admin phone in international form', function (): void {
+    config(['app.super_admin.phone' => '0240294902']);
+
+    $this->seed(UserSeeder::class);
+
+    expect(User::query()->where('phone', '+233240294902')->exists())->toBeTrue();
+});

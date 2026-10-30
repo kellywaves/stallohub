@@ -116,8 +116,8 @@ test('an applicant without email is notified by sms when the application is revi
     'rejected' => ['admin.businesses.rejection.store', ['note' => 'Not a real business.'], 'Your StalloHub application for Ama Styles was not approved: Not a real business.'],
 ]);
 
-test('an applicant with email still gets mail when the application is reviewed', function (): void {
+test('an applicant with email gets both sms and mail when the application is reviewed', function (): void {
     $this->actingAs($this->admin)->post(route('admin.businesses.approval.store', $this->business));
 
-    Notification::assertSentTo($this->applicant, BusinessApplicationReviewed::class, fn ($notification, array $channels): bool => $channels === ['mail']);
+    Notification::assertSentTo($this->applicant, BusinessApplicationReviewed::class, fn ($notification, array $channels): bool => $channels === ['sms', 'mail']);
 });
