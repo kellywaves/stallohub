@@ -1,17 +1,28 @@
-import { Plus, X } from "lucide-react";
-import { useMemo } from "react";
-import type { ReactNode } from "react";
-import InputError from "@/components/input-error";
-import type { OrderableProduct } from "@/components/orders/types";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Plus, X } from 'lucide-react';
+import { useMemo } from 'react';
+import type { ReactNode } from 'react';
+import InputError from '@/components/input-error';
+import type { OrderableProduct } from '@/components/orders/types';
+import { Button } from '@/components/ui/button';
 import {
-    NativeSelect,
-    NativeSelectOption,
-} from "@/components/ui/native-select";
-import { useMoney } from "@/lib/money";
-import { cn } from "@/lib/utils";
+    Combobox,
+    ComboboxContent,
+    ComboboxEmpty,
+    ComboboxInput,
+    ComboboxItem,
+    ComboboxList,
+} from '@/components/ui/combobox';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
+import { useMoney } from '@/lib/money';
+import { cn } from '@/lib/utils';
 
 export type ItemRow = {
     product_id: string;
@@ -20,9 +31,9 @@ export type ItemRow = {
 };
 
 export const emptyItemRow = (): ItemRow => ({
-    product_id: "",
-    product_variation_id: "",
-    quantity: "1",
+    product_id: '',
+    product_variation_id: '',
+    quantity: '1',
 });
 
 /**
@@ -33,7 +44,7 @@ export const toMinor = (amount: string | null | undefined): number =>
 
 type Line = {
     product: OrderableProduct;
-    variation: OrderableProduct["variations"][number];
+    variation: OrderableProduct['variations'][number];
 };
 
 function useLines(products: OrderableProduct[]): Map<string, Line> {
@@ -122,7 +133,7 @@ export default function OrderItemsEditor({
             product_variation_id:
                 product && !product.has_variations
                     ? product.variations[0].id
-                    : "",
+                    : '',
         });
     };
 
@@ -163,26 +174,46 @@ export default function OrderItemsEditor({
                             }
                             className="sm:col-span-5"
                         >
-                            <NativeSelect
-                                id={`item-${index}-product`}
-                                className="w-full"
-                                value={item.product_id}
-                                onChange={(event) =>
-                                    chooseProduct(index, event.target.value)
-                                }
+                            <Combobox
+                                items={products}
+                                value={product ?? null}
+                                onValueChange={(
+                                    chosen: OrderableProduct | null,
+                                ) => chooseProduct(index, chosen?.id ?? '')}
+                                itemToStringLabel={(
+                                    candidate: OrderableProduct,
+                                ) => candidate.name}
+                                isItemEqualToValue={(
+                                    candidate: OrderableProduct,
+                                    selected: OrderableProduct,
+                                ) => candidate.id === selected.id}
                             >
-                                <NativeSelectOption value="">
-                                    Choose a product
-                                </NativeSelectOption>
-                                {products.map((candidate) => (
-                                    <NativeSelectOption
-                                        key={candidate.id}
-                                        value={candidate.id}
-                                    >
-                                        {candidate.name}
-                                    </NativeSelectOption>
-                                ))}
-                            </NativeSelect>
+                                <ComboboxInput
+                                    id={`item-${index}-product`}
+                                    className="w-full"
+                                    placeholder="Search products"
+                                    aria-invalid={Boolean(
+                                        errors[
+                                            `items.${index}.product_variation_id`
+                                        ],
+                                    )}
+                                />
+                                <ComboboxContent>
+                                    <ComboboxEmpty>
+                                        No products found.
+                                    </ComboboxEmpty>
+                                    <ComboboxList>
+                                        {(candidate: OrderableProduct) => (
+                                            <ComboboxItem
+                                                key={candidate.id}
+                                                value={candidate}
+                                            >
+                                                {candidate.name}
+                                            </ComboboxItem>
+                                        )}
+                                    </ComboboxList>
+                                </ComboboxContent>
+                            </Combobox>
                         </Field>
                         {product?.has_variations ? (
                             <Field
@@ -190,29 +221,31 @@ export default function OrderItemsEditor({
                                 htmlFor={`item-${index}-option`}
                                 className="sm:col-span-3"
                             >
-                                <NativeSelect
-                                    id={`item-${index}-option`}
-                                    className="w-full"
+                                <Select
                                     value={item.product_variation_id}
-                                    onChange={(event) =>
+                                    onValueChange={(value) =>
                                         setItem(index, {
-                                            product_variation_id:
-                                                event.target.value,
+                                            product_variation_id: value,
                                         })
                                     }
                                 >
-                                    <NativeSelectOption value="">
-                                        Choose
-                                    </NativeSelectOption>
-                                    {product.variations.map((variation) => (
-                                        <NativeSelectOption
-                                            key={variation.id}
-                                            value={variation.id}
-                                        >
-                                            {variation.name}
-                                        </NativeSelectOption>
-                                    ))}
-                                </NativeSelect>
+                                    <SelectTrigger
+                                        id={`item-${index}-option`}
+                                        className="w-full"
+                                    >
+                                        <SelectValue placeholder="Choose" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        {product.variations.map((variation) => (
+                                            <SelectItem
+                                                key={variation.id}
+                                                value={variation.id}
+                                            >
+                                                {variation.name}
+                                            </SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
                             </Field>
                         ) : (
                             <div className="hidden sm:col-span-3 sm:block" />
@@ -261,16 +294,16 @@ export default function OrderItemsEditor({
                         {line && (
                             <p
                                 className={cn(
-                                    "text-xs sm:col-span-12",
+                                    'text-xs sm:col-span-12',
                                     lowStock
-                                        ? "text-destructive"
-                                        : "text-muted-foreground",
+                                        ? 'text-destructive'
+                                        : 'text-muted-foreground',
                                 )}
                             >
                                 {product?.track_stock &&
                                     `${available} available · `}
                                 {money(unit / 100)} each
-                                {isLockedPrice && " (price when ordered)"}
+                                {isLockedPrice && ' (price when ordered)'}
                             </p>
                         )}
                     </div>
@@ -304,7 +337,7 @@ function Field({
     children: ReactNode;
 }) {
     return (
-        <div className={cn("grid content-start gap-2", className)}>
+        <div className={cn('grid content-start gap-2', className)}>
             <Label htmlFor={htmlFor}>{label}</Label>
             {children}
             <InputError message={error} />

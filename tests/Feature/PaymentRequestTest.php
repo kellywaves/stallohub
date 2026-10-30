@@ -201,6 +201,8 @@ test('the order page shows the waiting prompt, then settles it with Paystack onc
         ->assertInertia(fn (Assert $page) => $page
             ->where('paymentRequest.waiting.phone', '+233551234567')
             ->where('paymentRequest.waiting.network', 'MTN MoMo')
+            ->where('paymentRequest.waiting.display_text', 'Please complete authorization process on your mobile phone')
+            ->where('paymentRequest.test_mode', true)
             ->where('actions.can_request_payment', false));
 
     $this->travel(4)->minutes();
@@ -242,3 +244,65 @@ test('the network is guessed from the number prefix', function (string $phone, ?
     'AirtelTigo' => ['+233261234567', MobileMoneyNetwork::AirtelTigo],
     'not Ghana' => ['+2348031234567', null],
 ]);
+
+test('a declined prompt is sent to Paystack once, so staff see the real reason', function (): void {
+    Http::fake([
+        'api.paystack.co/charge' => Http::response(['status' => false, 'message' => 'Charge attempted', 'data' => [
+            'status' => 'failed',
+            'message' => 'Declined. Please use the test mobile money number since you are doing a test transaction.',
+        ]], 400),
+    ]);
+
+    sendPaymentRequest($this->staff, $this->order);
+
+    Http::assertSentCount(1);
+    expect(session('inertia.flash_data.toast.message'))
+        ->toBe('Declined. Please use the test mobile money number since you are doing a test transaction.');
+});
+
+test('a prompt Paystack approves straight away marks the order paid without waiting for the webhook', function (): void {
+    Http::fake([
+        'api.paystack.co/charge' => Http::response(['status' => true, 'message' => 'Charge attempted', 'data' => ['status' => 'success']]),
+        'api.paystack.co/transaction/verify/*' => Http::response(['status' => true, 'data' => [
+            'id' => 1, 'status' => 'success', 'amount' => 30000, 'currency' => 'GHS', 'channel' => 'mobile_money',
+        ]]),
+    ]);
+
+    sendPaymentRequest($this->staff, $this->order);
+
+    expect($this->order->refresh()->payment_status)->toBe(PaymentStatus::Paid)
+        ->and($this->order->payments()->sole()->status)->toBe(PaymentAttemptStatus::Success)
+        ->and(session('inertia.flash_data.toast.type'))->toBe('success');
+});
+
+test('a number that needs a one-time code is refused with a way forward', function (): void {
+    Http::fake([
+        'api.paystack.co/charge' => Http::response(['status' => true, 'message' => 'Charge attempted', 'data' => [
+            'status' => 'send_otp', 'display_text' => 'Please enter the OTP sent to your phone',
+        ]]),
+    ]);
+
+    sendPaymentRequest($this->staff, $this->order);
+
+    expect($this->order->payments()->sole()->status)->toBe(PaymentAttemptStatus::Failed)
+        ->and(session('inertia.flash_data.toast'))->toMatchArray([
+            'type' => 'error',
+            'message' => 'This number needs a one-time code to pay. Share the order link so the customer can pay from their phone.',
+        ]);
+});
+
+test('expired prompts are settled on a schedule even when nobody opens the order', function (): void {
+    fakePaystackPrompt();
+    sendPaymentRequest($this->staff, $this->order);
+
+    $this->travel(4)->minutes();
+    Http::fake([
+        'api.paystack.co/transaction/verify/*' => Http::response(['status' => true, 'data' => [
+            'id' => 1, 'status' => 'success', 'amount' => 30000, 'currency' => 'GHS', 'channel' => 'mobile_money',
+        ]]),
+    ]);
+
+    $this->artisan('payments:settle-requests')->assertSuccessful();
+
+    expect($this->order->refresh()->payment_status)->toBe(PaymentStatus::Paid);
+});

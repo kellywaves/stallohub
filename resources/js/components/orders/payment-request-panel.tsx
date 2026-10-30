@@ -15,9 +15,12 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
-    NativeSelect,
-    NativeSelectOption,
-} from '@/components/ui/native-select';
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
 import { Spinner } from '@/components/ui/spinner';
 import { useMoney } from '@/lib/money';
 import { store as storePaymentRequest } from '@/routes/orders/payment-request';
@@ -29,10 +32,12 @@ export type PaymentRequestProps = {
     network: string | null;
     networks: Network[];
     approval_window_seconds: number;
+    test_mode: boolean;
     waiting: {
         phone: string | null;
         network: string | null;
         sent_at: string | null;
+        display_text: string | null;
     } | null;
 };
 
@@ -179,34 +184,56 @@ function RequestPaymentDialog({
                                     Used for this payment only. The customer's
                                     saved number doesn't change.
                                 </p>
+                                {request.test_mode && (
+                                    <p className="text-xs text-amber-700 dark:text-amber-400">
+                                        Paystack test mode: only{' '}
+                                        <button
+                                            type="button"
+                                            className="font-medium underline underline-offset-2"
+                                            onClick={() => {
+                                                setPhone('055 123 4987');
+                                                setNetwork('mtn');
+                                                setNetworkPicked(true);
+                                            }}
+                                        >
+                                            055 123 4987
+                                        </button>{' '}
+                                        (MTN) works, and it is approved at once
+                                        without a prompt.
+                                    </p>
+                                )}
                                 <InputError message={errors.phone} />
                             </div>
                             <div className="grid gap-2">
                                 <Label htmlFor="payment-request-network">
                                     Network
                                 </Label>
-                                <NativeSelect
-                                    id="payment-request-network"
+                                <Select
                                     name="network"
-                                    className="w-full"
                                     value={network}
-                                    onChange={(event) => {
-                                        setNetwork(event.target.value);
+                                    onValueChange={(value) => {
+                                        setNetwork(value);
                                         setNetworkPicked(true);
                                     }}
                                 >
-                                    <NativeSelectOption value="" disabled>
-                                        Choose a network
-                                    </NativeSelectOption>
-                                    {request.networks.map((option) => (
-                                        <NativeSelectOption
-                                            key={option.value}
-                                            value={option.value}
-                                        >
-                                            {option.label}
-                                        </NativeSelectOption>
-                                    ))}
-                                </NativeSelect>
+                                    <SelectTrigger
+                                        id="payment-request-network"
+                                        className="w-full"
+                                        aria-invalid={Boolean(errors.network)}
+                                    >
+                                        <SelectValue placeholder="Choose a network" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        {request.networks.map((option) => (
+                                            <SelectItem
+                                                key={option.value}
+                                                value={option.value}
+                                            >
+                                                {option.label}
+                                            </SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
                                 <InputError message={errors.network} />
                             </div>
                             <DialogFooter>
@@ -264,6 +291,11 @@ function WaitingForApproval({
                         : 'Checking with Paystack…'}
                 </span>
             </p>
+            {waiting.display_text && (
+                <p className="w-full text-muted-foreground">
+                    Paystack: “{waiting.display_text}”
+                </p>
+            )}
         </div>
     );
 }

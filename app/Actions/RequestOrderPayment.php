@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Actions;
 
 use App\Actions\Paystack\ChargePaystackMobileMoney;
+use App\Actions\Paystack\VerifyPaystackTransaction;
 use App\Enums\MobileMoneyNetwork;
 use App\Enums\PaymentAttemptStatus;
 use App\Exceptions\InvalidOrderTransition;
@@ -33,6 +34,8 @@ final readonly class RequestOrderPayment
         private LockOrder $lockOrder,
         private OpenPaystackPayment $openPayment,
         private ChargePaystackMobileMoney $chargeMobileMoney,
+        private VerifyPaystackTransaction $verify,
+        private ConfirmPaystackPayment $confirm,
     ) {
         //
     }
@@ -99,9 +102,21 @@ final readonly class RequestOrderPayment
             throw $exception;
         }
 
+        if (($charge['status'] ?? null) === 'send_otp') {
+            $payment->update(['status' => PaymentAttemptStatus::Failed, 'metadata' => [...($payment->metadata ?? []), 'error' => 'send_otp']]);
+
+            throw new PaystackException(__('This number needs a one-time code to pay. Share the order link so the customer can pay from their phone.'));
+        }
+
         $payment->update(['metadata' => [...($payment->metadata ?? []), 'display_text' => $charge['display_text'] ?? null]]);
 
-        return $payment;
+        // Test charges (and some live ones) are approved at once, and a webhook cannot reach a local
+        // machine, so confirm with Paystack now instead of waiting for it.
+        if (($charge['status'] ?? null) === 'success') {
+            $this->confirm->handle($payment->reference, $this->verify->handle($payment->reference), 'request.verify');
+        }
+
+        return $payment->refresh();
     }
 
     private static function rateLimitKey(Order $order): string
