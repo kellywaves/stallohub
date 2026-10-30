@@ -46,7 +46,7 @@ test('a new owner activates their account and their business goes live', functio
 
     $this->assertAuthenticatedAs($user);
 
-    expect($user->hasVerifiedEmail())->toBeTrue()
+    expect($user->hasVerifiedEmail())->toBeFalse()
         ->and($user->phone)->toBe('+233241111111')
         ->and($business->status)->toBe(BusinessStatus::Active)
         ->and($business->members->pluck('id')->all())->toBe([$user->id])
@@ -248,7 +248,7 @@ test('registering from an sms-only invite marks the phone verified', function ()
     $this->actingAs($user)->get(route('dashboard'))->assertOk();
 });
 
-test('registering from an invite with an email leaves the phone unverified', function (): void {
+test('registering from an invite with an email leaves both phone and email unverified', function (): void {
     $invitation = BusinessInvitation::factory()->withPlainToken('token')->create(['email' => 'kofi@example.com', 'phone' => '+233241111111']);
 
     $this->post(route('invitations.register', 'token'), [
@@ -260,7 +260,7 @@ test('registering from an invite with an email leaves the phone unverified', fun
     $user = User::query()->where('phone', '+233241111111')->sole();
 
     expect($user->phone_verified_at)->toBeNull()
-        ->and($user->email_verified_at)->not->toBeNull()
+        ->and($user->email_verified_at)->toBeNull()
         ->and($invitation->business->members->pluck('id')->all())->toBe([$user->id]);
 
     $this->actingAs($user)->get(route('dashboard'))->assertRedirect(route('phone-verification.show'));
@@ -339,4 +339,22 @@ test('accepting a staff invitation does not activate a pending business', functi
 
     expect($invitation->business->refresh()->status)->toBe(BusinessStatus::Pending)
         ->and(hasRoleIn($user, $invitation->business, Role::STAFF))->toBeTrue();
+});
+
+test('an account registered from an invite cannot pick up later invitations to that email', function (): void {
+    BusinessInvitation::factory()->withPlainToken('crafted')->create(['email' => 'victim@example.com', 'phone' => '+233241111111']);
+
+    $this->post(route('invitations.register', 'crafted'), [
+        'name' => 'Attacker',
+        'password' => 'Password123!',
+        'password_confirmation' => 'Password123!',
+    ]);
+
+    $attacker = User::query()->where('phone', '+233241111111')->sole();
+    $attacker->forceFill(['phone_verified_at' => now()])->save();
+
+    $laterInvitation = BusinessInvitation::factory()->create(['email' => 'victim@example.com', 'phone' => '+233249999999']);
+
+    expect($laterInvitation->isFor($attacker))->toBeFalse()
+        ->and(BusinessInvitation::query()->forUser($attacker)->whereKey($laterInvitation->id)->exists())->toBeFalse();
 });

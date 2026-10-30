@@ -20,10 +20,11 @@ final readonly class RegisterUserFromInvitation
      * Creates the account for someone opening an invitation link, which was texted to the
      * invitation phone and, when the invitation has an email, emailed there too.
      *
-     * An SMS-only link proves the phone, so it is marked verified. When the link was also emailed it
-     * may have been opened from the inbox, so the email is verified and the phone must still be
-     * confirmed by code. The email is only copied when no other account holds it; callers send
-     * people whose phone already has an account to log in instead.
+     * An SMS-only link proves the phone, so it is marked verified. When the link was also emailed
+     * there is no telling which copy was opened, so neither is verified and the phone must be
+     * confirmed by code; the inviter chose both values, so trusting the email would let a crafted
+     * invitation claim someone else's address. The email is only copied when no other account
+     * holds it; callers send people whose phone already has an account to log in instead.
      */
     public function handle(BusinessInvitation $invitation, string $name, string $password): User
     {
@@ -36,7 +37,6 @@ final readonly class RegisterUserFromInvitation
                 'phone' => $invitation->phone,
                 'password' => $password,
                 'status' => UserStatus::Active,
-                'email_verified_at' => $email === null ? null : now(),
                 'phone_verified_at' => $invitation->email === null ? now() : null,
             ]);
 
