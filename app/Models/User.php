@@ -100,6 +100,16 @@ final class User extends Authenticatable implements PasskeyUser
     }
 
     /**
+     * How to reach the user: by email when they have one, otherwise by text message.
+     *
+     * @return list<string>
+     */
+    public function preferredChannels(): array
+    {
+        return $this->email === null ? ['sms'] : ['mail'];
+    }
+
+    /**
      * Super-admin is assigned outside any business, so it is checked with the team scope cleared.
      */
     public function isSuperAdmin(): bool
