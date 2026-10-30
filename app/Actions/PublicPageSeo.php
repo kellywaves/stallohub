@@ -22,6 +22,10 @@ final readonly class PublicPageSeo
             'title' => 'Sell online from WhatsApp & Instagram',
             'description' => 'Get your own store link, take mobile money and card payments, and manage every order from one dashboard. No website needed.',
         ],
+        'register' => [
+            'title' => 'Open your online shop',
+            'description' => 'Sign up with your phone number, add your products and get a store link to share on WhatsApp, Instagram and Facebook. Customers pay with mobile money or card.',
+        ],
         'shops.index' => [
             'title' => 'Shops near you',
             'description' => 'Find shops near you on the map and order straight from their Stallohub store.',
