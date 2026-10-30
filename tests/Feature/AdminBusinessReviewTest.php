@@ -102,3 +102,22 @@ test('only applications under review can be decided', function (): void {
 
     Notification::assertNothingSent();
 });
+
+test('an applicant without email is notified by sms when the application is reviewed', function (string $route, array $payload, string $text): void {
+    $this->applicant->forceFill(['email' => null, 'email_verified_at' => null])->save();
+
+    $this->actingAs($this->admin)->post(route($route, $this->business), $payload);
+
+    Notification::assertSentTo($this->applicant, BusinessApplicationReviewed::class, fn (BusinessApplicationReviewed $notification, array $channels): bool => $channels === ['sms']
+        && $notification->toSms($this->applicant)->content === str_replace('{url}', route('onboarding.show'), $text));
+})->with([
+    'approved' => ['admin.businesses.approval.store', [], 'Good news! Ama Styles is now live on StalloHub.'],
+    'changes requested' => ['admin.businesses.changes-request.store', ['note' => 'Please upload a real logo.'], 'Your StalloHub application for Ama Styles needs changes: {url}'],
+    'rejected' => ['admin.businesses.rejection.store', ['note' => 'Not a real business.'], 'Your StalloHub application for Ama Styles was not approved: Not a real business.'],
+]);
+
+test('an applicant with email still gets mail when the application is reviewed', function (): void {
+    $this->actingAs($this->admin)->post(route('admin.businesses.approval.store', $this->business));
+
+    Notification::assertSentTo($this->applicant, BusinessApplicationReviewed::class, fn ($notification, array $channels): bool => $channels === ['mail']);
+});

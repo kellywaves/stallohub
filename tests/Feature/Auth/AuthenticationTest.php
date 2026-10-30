@@ -16,7 +16,7 @@ test('users can authenticate using the login screen', function (): void {
     $user = User::factory()->create();
 
     $response = $this->post(route('login.store'), [
-        'email' => $user->email,
+        'phone' => $user->phone,
         'password' => 'password',
     ]);
 
@@ -35,7 +35,7 @@ test('users with two factor enabled are redirected to two factor challenge', fun
     $user = User::factory()->withTwoFactor()->create();
 
     $response = $this->post(route('login'), [
-        'email' => $user->email,
+        'phone' => $user->phone,
         'password' => 'password',
     ]);
 
@@ -44,11 +44,28 @@ test('users with two factor enabled are redirected to two factor challenge', fun
     $this->assertGuest();
 });
 
+test('password login accepts any local format', function (string $input): void {
+    User::factory()->create(['phone' => '+233241111111']);
+
+    $this->post(route('login.store'), ['phone' => $input, 'password' => 'password']);
+
+    $this->assertAuthenticated();
+})->with(['0241111111', '024 111 1111', '+233 24 111 1111', '233241111111']);
+
+test('a user without a password cannot log in with a password', function (): void {
+    $user = User::factory()->withoutPassword()->create();
+
+    $response = $this->post(route('login.store'), ['phone' => $user->phone, 'password' => 'anything']);
+
+    $this->assertGuest();
+    $response->assertSessionHasErrors('phone');
+});
+
 test('users can not authenticate with invalid password', function (): void {
     $user = User::factory()->create();
 
     $this->post(route('login.store'), [
-        'email' => $user->email,
+        'phone' => $user->phone,
         'password' => 'wrong-password',
     ]);
 
@@ -68,10 +85,10 @@ test('users can logout', function (): void {
 test('users are rate limited', function (): void {
     $user = User::factory()->create();
 
-    RateLimiter::increment(md5('login'.implode('|', [$user->email, '127.0.0.1'])), amount: 5);
+    RateLimiter::increment(md5('login'.implode('|', [$user->phone, '127.0.0.1'])), amount: 5);
 
     $response = $this->post(route('login.store'), [
-        'email' => $user->email,
+        'phone' => $user->phone,
         'password' => 'wrong-password',
     ]);
 

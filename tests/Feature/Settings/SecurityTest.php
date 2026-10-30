@@ -104,3 +104,52 @@ test('correct password must be provided to update password', function (): void {
         ->assertSessionHasErrors('current_password')
         ->assertRedirect(route('security.edit'));
 });
+
+test('a passwordless user can open security settings without confirming a password', function (): void {
+    $user = User::factory()->withoutPassword()->create();
+
+    $this->actingAs($user)
+        ->get(route('security.edit'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page): Assert => $page
+            ->component('settings/security')
+            ->where('hasPassword', false),
+        );
+});
+
+test('a user with a password still has to confirm it to open security settings', function (): void {
+    $user = User::factory()->create();
+
+    $this->actingAs($user)
+        ->get(route('security.edit'))
+        ->assertRedirect(route('password.confirm'));
+});
+
+test('a passwordless user can set a first password without a current password', function (): void {
+    $user = User::factory()->withoutPassword()->create();
+
+    $this->actingAs($user)
+        ->from(route('security.edit'))
+        ->put(route('user-password.update'), [
+            'password' => 'new-password',
+            'password_confirmation' => 'new-password',
+        ])
+        ->assertSessionHasNoErrors()
+        ->assertRedirect(route('security.edit'));
+
+    expect(Hash::check('new-password', $user->refresh()->password))->toBeTrue();
+});
+
+test('a user with a password still needs the current password to change it', function (): void {
+    $user = User::factory()->create();
+
+    $this->actingAs($user)
+        ->from(route('security.edit'))
+        ->put(route('user-password.update'), [
+            'password' => 'new-password',
+            'password_confirmation' => 'new-password',
+        ])
+        ->assertSessionHasErrors('current_password');
+
+    expect(Hash::check('password', $user->refresh()->password))->toBeTrue();
+});

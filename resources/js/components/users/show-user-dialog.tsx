@@ -1,4 +1,4 @@
-import { Mail, ShieldCheck, User as UserIcon } from 'lucide-react';
+import { Mail, Phone, ShieldCheck, User as UserIcon } from 'lucide-react';
 import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { Badge } from '@/components/ui/badge';
@@ -39,7 +39,7 @@ export default function ShowUserDialog({
 
     const details = (
         <div className="space-y-5">
-            <div className="mt-5  border bg-muted/30 p-4">
+            <div className="mt-5 border bg-muted/30 p-4">
                 <div className="flex items-start gap-3">
                     <span className="flex size-9 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary">
                         <UserIcon className="size-4" />
@@ -49,11 +49,17 @@ export default function ShowUserDialog({
                             {user.name}
                         </Label>
                         <p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">
-                            <Mail className="size-3 shrink-0" />
-                            {user.email}
+                            <Phone className="size-3 shrink-0" />
+                            {user.phone}
                         </p>
+                        {user.email && (
+                            <p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">
+                                <Mail className="size-3 shrink-0" />
+                                {user.email}
+                            </p>
+                        )}
                     </div>
-                    {user.email_verified_at ? (
+                    {user.phone_verified_at ? (
                         <Badge variant="secondary" className="shrink-0 text-xs">
                             Verified
                         </Badge>
@@ -65,7 +71,7 @@ export default function ShowUserDialog({
                 </div>
             </div>
 
-            <div className="overflow-hidden  border">
+            <div className="overflow-hidden border">
                 <div className="border-b bg-muted/40 p-4">
                     <div className="flex items-start gap-3">
                         <span className="flex size-9 shrink-0 items-center justify-center rounded-md bg-background text-muted-foreground shadow-xs">

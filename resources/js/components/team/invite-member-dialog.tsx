@@ -1,8 +1,8 @@
-import { Form } from "@inertiajs/react";
-import { useState } from "react";
-import type { ReactNode } from "react";
-import InputError from "@/components/input-error";
-import { Button } from "@/components/ui/button";
+import { Form } from '@inertiajs/react';
+import { useState } from 'react';
+import type { ReactNode } from 'react';
+import InputError from '@/components/input-error';
+import { Button } from '@/components/ui/button';
 import {
     Dialog,
     DialogContent,
@@ -11,16 +11,16 @@ import {
     DialogHeader,
     DialogTitle,
     DialogTrigger,
-} from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+} from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import {
     NativeSelect,
     NativeSelectOption,
-} from "@/components/ui/native-select";
-import { Spinner } from "@/components/ui/spinner";
-import { roleLabel } from "@/lib/roles";
-import { store as storeInvitation } from "@/routes/team/invitations";
+} from '@/components/ui/native-select';
+import { Spinner } from '@/components/ui/spinner';
+import { roleLabel } from '@/lib/roles';
+import { store as storeInvitation } from '@/routes/team/invitations';
 
 interface InviteMemberDialogProps {
     assignableRoles: string[];
@@ -40,8 +40,8 @@ export default function InviteMemberDialog({
                 <DialogHeader>
                     <DialogTitle>Invite a team member</DialogTitle>
                     <DialogDescription>
-                        They'll get an email with a link to join. The link
-                        expires after 7 days.
+                        They'll get a text message with a link to join, and an
+                        email too if you add one. The link expires after 7 days.
                     </DialogDescription>
                 </DialogHeader>
 
@@ -55,26 +55,42 @@ export default function InviteMemberDialog({
                     {({ errors, processing }) => (
                         <>
                             <div className="grid gap-2">
-                                <Label htmlFor="invite_email">Email</Label>
+                                <Label htmlFor="invite_name">Name</Label>
                                 <Input
-                                    id="invite_email"
-                                    name="email"
-                                    type="email"
+                                    id="invite_name"
+                                    name="name"
                                     required
                                     autoFocus
                                 />
-                                <InputError message={errors.email} />
+                                <InputError message={errors.name} />
                             </div>
 
                             <div className="grid gap-2">
-                                <Label htmlFor="invite_name">
-                                    Name{" "}
+                                <Label htmlFor="invite_phone">Phone</Label>
+                                <Input
+                                    id="invite_phone"
+                                    name="phone"
+                                    type="tel"
+                                    autoComplete="tel"
+                                    placeholder="024 123 4567"
+                                    required
+                                />
+                                <InputError message={errors.phone} />
+                            </div>
+
+                            <div className="grid gap-2">
+                                <Label htmlFor="invite_email">
+                                    Email{' '}
                                     <span className="font-normal text-muted-foreground">
                                         (optional)
                                     </span>
                                 </Label>
-                                <Input id="invite_name" name="name" />
-                                <InputError message={errors.name} />
+                                <Input
+                                    id="invite_email"
+                                    name="email"
+                                    type="email"
+                                />
+                                <InputError message={errors.email} />
                             </div>
 
                             <div className="grid gap-2">

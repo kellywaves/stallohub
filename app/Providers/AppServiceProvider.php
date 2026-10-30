@@ -6,7 +6,9 @@ namespace App\Providers;
 
 use App\Http\Middleware\SetCurrentBusiness;
 use App\Models\User;
+use App\Notifications\Channels\SmsChannel;
 use Carbon\CarbonImmutable;
+use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Contracts\Http\Kernel;
 use Illuminate\Contracts\Support\Renderable;
 use Illuminate\Http\Client\PendingRequest;
@@ -15,6 +17,7 @@ use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 use RalphJSmit\Laravel\SEO\Facades\SEOManager;
@@ -40,6 +43,15 @@ final class AppServiceProvider extends ServiceProvider
         $this->configureAuthorization();
         $this->configureHttpClients();
         $this->configureSeo();
+        $this->configureNotificationChannels();
+    }
+
+    /**
+     * Notifications can use the 'sms' channel, which sends through Arkesel.
+     */
+    private function configureNotificationChannels(): void
+    {
+        Notification::extend('sms', fn (Application $app): SmsChannel => $app->make(SmsChannel::class));
     }
 
     /**

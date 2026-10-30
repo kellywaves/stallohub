@@ -7,6 +7,7 @@ namespace Database\Seeders;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Database\Seeder;
+use RuntimeException;
 
 final class UserSeeder extends Seeder
 {
@@ -19,12 +20,21 @@ final class UserSeeder extends Seeder
 
         $email = config('app.super_admin.email');
 
-        $user = User::query()->firstOrCreate(['email' => $email], [
+        $user = User::query()->firstOrNew(['phone' => config('app.super_admin.phone')], [
             'name' => config('app.super_admin.name'),
+            'email' => filled($email) ? $email : null,
             'password' => config('app.super_admin.password'),
-            'email_verified_at' => now(),
+            'email_verified_at' => filled($email) ? now() : null,
+            'phone_verified_at' => now(),
         ]);
 
+        setPermissionsTeamId(null);
+
+        if ($user->exists && ! $user->hasRole(Role::SUPER_ADMIN)) {
+            throw new RuntimeException('An account that is not a super admin already uses SUPER_ADMIN_PHONE. Set a different number.');
+        }
+
+        $user->save();
         $user->assignRole(Role::SUPER_ADMIN);
     }
 }

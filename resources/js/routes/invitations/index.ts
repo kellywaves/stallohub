@@ -175,7 +175,7 @@ accept.form = acceptForm
 
 /**
 * @see \App\Http\Controllers\InvitationRegistrationController::register
-* @see app/Http/Controllers/InvitationRegistrationController.php:20
+* @see app/Http/Controllers/InvitationRegistrationController.php:19
 * @route '/invitations/{token}/register'
 */
 export const register = (args: { token: string | number } | [token: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -190,7 +190,7 @@ register.definition = {
 
 /**
 * @see \App\Http\Controllers\InvitationRegistrationController::register
-* @see app/Http/Controllers/InvitationRegistrationController.php:20
+* @see app/Http/Controllers/InvitationRegistrationController.php:19
 * @route '/invitations/{token}/register'
 */
 register.url = (args: { token: string | number } | [token: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -217,7 +217,7 @@ register.url = (args: { token: string | number } | [token: string | number ] | s
 
 /**
 * @see \App\Http\Controllers\InvitationRegistrationController::register
-* @see app/Http/Controllers/InvitationRegistrationController.php:20
+* @see app/Http/Controllers/InvitationRegistrationController.php:19
 * @route '/invitations/{token}/register'
 */
 register.post = (args: { token: string | number } | [token: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -227,7 +227,7 @@ register.post = (args: { token: string | number } | [token: string | number ] | 
 
 /**
 * @see \App\Http\Controllers\InvitationRegistrationController::register
-* @see app/Http/Controllers/InvitationRegistrationController.php:20
+* @see app/Http/Controllers/InvitationRegistrationController.php:19
 * @route '/invitations/{token}/register'
 */
 const registerForm = (args: { token: string | number } | [token: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -237,7 +237,7 @@ const registerForm = (args: { token: string | number } | [token: string | number
 
 /**
 * @see \App\Http\Controllers\InvitationRegistrationController::register
-* @see app/Http/Controllers/InvitationRegistrationController.php:20
+* @see app/Http/Controllers/InvitationRegistrationController.php:19
 * @route '/invitations/{token}/register'
 */
 registerForm.post = (args: { token: string | number } | [token: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

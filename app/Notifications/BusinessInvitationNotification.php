@@ -6,6 +6,7 @@ namespace App\Notifications;
 
 use App\Models\BusinessInvitation;
 use App\Models\Role;
+use App\Notifications\Messages\SmsMessage;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -26,13 +27,32 @@ final class BusinessInvitationNotification extends Notification implements Shoul
     }
 
     /**
-     * Get the notification's delivery channels.
+     * Always by SMS, and by mail too when the invitation has an email address.
      *
      * @return array<int, string>
      */
     public function via(object $notifiable): array
     {
-        return ['mail'];
+        return method_exists($notifiable, 'routeNotificationFor') && filled($notifiable->routeNotificationFor('mail', $this))
+            ? ['sms', 'mail']
+            : ['sms'];
+    }
+
+    /**
+     * Get the SMS representation of the notification.
+     */
+    public function toSms(object $notifiable): SmsMessage
+    {
+        $businessName = $this->invitation->business->name;
+        $url = route('invitations.show', $this->plainToken);
+
+        if ($this->invitation->role === Role::BUSINESS_OWNER) {
+            return new SmsMessage("You've been invited to run {$businessName} on StalloHub. Open: {$url}");
+        }
+
+        $inviterName = $this->invitation->inviter->name ?? __('Someone');
+
+        return new SmsMessage("{$inviterName} invited you to join {$businessName} on StalloHub. Open: {$url}");
     }
 
     /**

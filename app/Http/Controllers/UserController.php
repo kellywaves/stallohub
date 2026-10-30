@@ -45,7 +45,7 @@ final class UserController extends Controller implements HasMiddleware
         $query = User::query()->with('roles');
 
         $this->applySearch($query, $request, [
-            'columns' => ['name', 'email'],
+            'columns' => ['name', 'email', 'phone'],
         ]);
 
         $users = $query->orderBy('name')
@@ -69,7 +69,9 @@ final class UserController extends Controller implements HasMiddleware
         $user = User::query()->create([
             'name' => $request->validated('name'),
             'email' => $request->validated('email'),
-            'password' => $request->validated('password'),
+            'phone' => $request->validated('phone'),
+            'password' => null,
+            'phone_verified_at' => null,
             'status' => UserStatus::Active,
         ]);
 
@@ -77,7 +79,7 @@ final class UserController extends Controller implements HasMiddleware
             $user->syncRoles($roles);
         }
 
-        $user->notify(new UserWelcomeNotification($request->validated('password')));
+        $user->notify(new UserWelcomeNotification);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('User created.')]);
 
@@ -92,7 +94,16 @@ final class UserController extends Controller implements HasMiddleware
         $data = [
             'name' => $request->validated('name'),
             'email' => $request->validated('email'),
+            'phone' => $request->validated('phone'),
         ];
+
+        if ($data['phone'] !== $user->phone) {
+            $data['phone_verified_at'] = null;
+        }
+
+        if ($data['email'] !== $user->email) {
+            $data['email_verified_at'] = null;
+        }
 
         if ($password = $request->validated('password')) {
             $data['password'] = $password;

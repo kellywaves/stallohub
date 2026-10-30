@@ -9,13 +9,14 @@ use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'welcome')->name('home');
 
-Route::middleware(['auth', 'verified'])->group(function (): void {
+Route::middleware(['auth', 'phone.verified'])->group(function (): void {
     Route::get('dashboard', DashboardController::class)->middleware(EnsureBusinessOnboarded::class)->name('dashboard');
 
     Route::post('invitations/pending/{invitation}/accept', [PendingInvitationAcceptanceController::class, 'store'])
         ->name('invitations.pending.accept');
 });
 
+require __DIR__.'/auth.php';
 require __DIR__.'/business.php';
 require __DIR__.'/admin.php';
 require __DIR__.'/onboarding.php';

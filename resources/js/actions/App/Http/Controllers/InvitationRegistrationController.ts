@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\InvitationRegistrationController::store
-* @see app/Http/Controllers/InvitationRegistrationController.php:20
+* @see app/Http/Controllers/InvitationRegistrationController.php:19
 * @route '/invitations/{token}/register'
 */
 export const store = (args: { token: string | number } | [token: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ store.definition = {
 
 /**
 * @see \App\Http\Controllers\InvitationRegistrationController::store
-* @see app/Http/Controllers/InvitationRegistrationController.php:20
+* @see app/Http/Controllers/InvitationRegistrationController.php:19
 * @route '/invitations/{token}/register'
 */
 store.url = (args: { token: string | number } | [token: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ store.url = (args: { token: string | number } | [token: string | number ] | stri
 
 /**
 * @see \App\Http\Controllers\InvitationRegistrationController::store
-* @see app/Http/Controllers/InvitationRegistrationController.php:20
+* @see app/Http/Controllers/InvitationRegistrationController.php:19
 * @route '/invitations/{token}/register'
 */
 store.post = (args: { token: string | number } | [token: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -53,7 +53,7 @@ store.post = (args: { token: string | number } | [token: string | number ] | str
 
 /**
 * @see \App\Http\Controllers\InvitationRegistrationController::store
-* @see app/Http/Controllers/InvitationRegistrationController.php:20
+* @see app/Http/Controllers/InvitationRegistrationController.php:19
 * @route '/invitations/{token}/register'
 */
 const storeForm = (args: { token: string | number } | [token: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -63,7 +63,7 @@ const storeForm = (args: { token: string | number } | [token: string | number ] 
 
 /**
 * @see \App\Http\Controllers\InvitationRegistrationController::store
-* @see app/Http/Controllers/InvitationRegistrationController.php:20
+* @see app/Http/Controllers/InvitationRegistrationController.php:19
 * @route '/invitations/{token}/register'
 */
 storeForm.post = (args: { token: string | number } | [token: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

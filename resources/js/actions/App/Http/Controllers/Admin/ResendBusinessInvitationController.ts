@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Admin\ResendBusinessInvitationController::__invoke
-* @see app/Http/Controllers/Admin/ResendBusinessInvitationController.php:19
+* @see app/Http/Controllers/Admin/ResendBusinessInvitationController.php:20
 * @route '/admin/businesses/{business}/invitations/{invitation}/resend'
 */
 const ResendBusinessInvitationController = (args: { business: string | { slug: string }, invitation: string | { id: string } } | [business: string | { slug: string }, invitation: string | { id: string } ], options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ ResendBusinessInvitationController.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\ResendBusinessInvitationController::__invoke
-* @see app/Http/Controllers/Admin/ResendBusinessInvitationController.php:19
+* @see app/Http/Controllers/Admin/ResendBusinessInvitationController.php:20
 * @route '/admin/businesses/{business}/invitations/{invitation}/resend'
 */
 ResendBusinessInvitationController.url = (args: { business: string | { slug: string }, invitation: string | { id: string } } | [business: string | { slug: string }, invitation: string | { id: string } ], options?: RouteQueryOptions) => {
@@ -46,7 +46,7 @@ ResendBusinessInvitationController.url = (args: { business: string | { slug: str
 
 /**
 * @see \App\Http\Controllers\Admin\ResendBusinessInvitationController::__invoke
-* @see app/Http/Controllers/Admin/ResendBusinessInvitationController.php:19
+* @see app/Http/Controllers/Admin/ResendBusinessInvitationController.php:20
 * @route '/admin/businesses/{business}/invitations/{invitation}/resend'
 */
 ResendBusinessInvitationController.post = (args: { business: string | { slug: string }, invitation: string | { id: string } } | [business: string | { slug: string }, invitation: string | { id: string } ], options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -56,7 +56,7 @@ ResendBusinessInvitationController.post = (args: { business: string | { slug: st
 
 /**
 * @see \App\Http\Controllers\Admin\ResendBusinessInvitationController::__invoke
-* @see app/Http/Controllers/Admin/ResendBusinessInvitationController.php:19
+* @see app/Http/Controllers/Admin/ResendBusinessInvitationController.php:20
 * @route '/admin/businesses/{business}/invitations/{invitation}/resend'
 */
 const ResendBusinessInvitationControllerForm = (args: { business: string | { slug: string }, invitation: string | { id: string } } | [business: string | { slug: string }, invitation: string | { id: string } ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -66,7 +66,7 @@ const ResendBusinessInvitationControllerForm = (args: { business: string | { slu
 
 /**
 * @see \App\Http\Controllers\Admin\ResendBusinessInvitationController::__invoke
-* @see app/Http/Controllers/Admin/ResendBusinessInvitationController.php:19
+* @see app/Http/Controllers/Admin/ResendBusinessInvitationController.php:20
 * @route '/admin/businesses/{business}/invitations/{invitation}/resend'
 */
 ResendBusinessInvitationControllerForm.post = (args: { business: string | { slug: string }, invitation: string | { id: string } } | [business: string | { slug: string }, invitation: string | { id: string } ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

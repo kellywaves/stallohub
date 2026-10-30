@@ -58,13 +58,16 @@ export default function ReviewStep({
 
             <ReviewSection title="Owner" onEdit={() => onEditStep(1)}>
                 <ReviewRow label="Name" value={data.owner_name} />
-                <ReviewRow label="Email" value={data.owner_email} />
                 <ReviewRow label="Phone" value={data.owner_phone} />
+                <ReviewRow label="Email" value={data.owner_email} />
             </ReviewSection>
 
             <p className="text-sm text-muted-foreground">
                 The business will be created as <strong>pending</strong> and an
-                invitation valid for 7 days will be sent to {data.owner_email}.
+                invitation valid for 7 days will be texted to {data.owner_phone}
+                {data.owner_email !== '' &&
+                    ` and emailed to ${data.owner_email}`}
+                .
             </p>
         </div>
     );

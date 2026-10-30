@@ -11,6 +11,11 @@ enum UserStatus: string
     case Suspended = 'suspended';
     case Inactive = 'inactive';
 
+    public function canLogIn(): bool
+    {
+        return $this !== self::Suspended && $this !== self::Inactive;
+    }
+
     public function label(): string
     {
         return match ($this) {

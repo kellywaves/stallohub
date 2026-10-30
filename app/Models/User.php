@@ -30,12 +30,12 @@ use Spatie\Permission\Traits\HasRoles;
 /**
  * @property string $id
  * @property string $name
- * @property string $email
- * @property string|null $phone
+ * @property string|null $email
+ * @property string $phone
  * @property UserStatus $status
  * @property CarbonImmutable|null $email_verified_at
  * @property CarbonImmutable|null $phone_verified_at
- * @property string $password
+ * @property string|null $password
  * @property string|null $remember_token
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
@@ -89,6 +89,24 @@ final class User extends Authenticatable implements PasskeyUser
         return $this->belongsToMany(Business::class, 'business_users')
             ->using(BusinessUser::class)
             ->withTimestamps();
+    }
+
+    /**
+     * Text messages go to the user's phone number.
+     */
+    public function routeNotificationForSms(): string
+    {
+        return $this->phone;
+    }
+
+    /**
+     * How to reach the user: by email when they have one, otherwise by text message.
+     *
+     * @return list<string>
+     */
+    public function preferredChannels(): array
+    {
+        return $this->email === null ? ['sms'] : ['mail'];
     }
 
     /**

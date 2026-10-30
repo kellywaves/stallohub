@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\ResendTeamInvitationController::__invoke
-* @see app/Http/Controllers/ResendTeamInvitationController.php:19
+* @see app/Http/Controllers/ResendTeamInvitationController.php:20
 * @route '/team/invitations/{invitation}/resend'
 */
 const ResendTeamInvitationController = (args: { invitation: string | { id: string } } | [invitation: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ ResendTeamInvitationController.definition = {
 
 /**
 * @see \App\Http\Controllers\ResendTeamInvitationController::__invoke
-* @see app/Http/Controllers/ResendTeamInvitationController.php:19
+* @see app/Http/Controllers/ResendTeamInvitationController.php:20
 * @route '/team/invitations/{invitation}/resend'
 */
 ResendTeamInvitationController.url = (args: { invitation: string | { id: string } } | [invitation: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions) => {
@@ -49,7 +49,7 @@ ResendTeamInvitationController.url = (args: { invitation: string | { id: string 
 
 /**
 * @see \App\Http\Controllers\ResendTeamInvitationController::__invoke
-* @see app/Http/Controllers/ResendTeamInvitationController.php:19
+* @see app/Http/Controllers/ResendTeamInvitationController.php:20
 * @route '/team/invitations/{invitation}/resend'
 */
 ResendTeamInvitationController.post = (args: { invitation: string | { id: string } } | [invitation: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -59,7 +59,7 @@ ResendTeamInvitationController.post = (args: { invitation: string | { id: string
 
 /**
 * @see \App\Http\Controllers\ResendTeamInvitationController::__invoke
-* @see app/Http/Controllers/ResendTeamInvitationController.php:19
+* @see app/Http/Controllers/ResendTeamInvitationController.php:20
 * @route '/team/invitations/{invitation}/resend'
 */
 const ResendTeamInvitationControllerForm = (args: { invitation: string | { id: string } } | [invitation: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -69,7 +69,7 @@ const ResendTeamInvitationControllerForm = (args: { invitation: string | { id: s
 
 /**
 * @see \App\Http\Controllers\ResendTeamInvitationController::__invoke
-* @see app/Http/Controllers/ResendTeamInvitationController.php:19
+* @see app/Http/Controllers/ResendTeamInvitationController.php:20
 * @route '/team/invitations/{invitation}/resend'
 */
 ResendTeamInvitationControllerForm.post = (args: { invitation: string | { id: string } } | [invitation: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

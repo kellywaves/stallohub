@@ -46,7 +46,7 @@ test('a new owner activates their account and their business goes live', functio
 
     $this->assertAuthenticatedAs($user);
 
-    expect($user->hasVerifiedEmail())->toBeTrue()
+    expect($user->hasVerifiedEmail())->toBeFalse()
         ->and($user->phone)->toBe('+233241111111')
         ->and($business->status)->toBe(BusinessStatus::Active)
         ->and($business->members->pluck('id')->all())->toBe([$user->id])
@@ -54,8 +54,7 @@ test('a new owner activates their account and their business goes live', functio
         ->and($invitation->refresh()->accepted_at)->not->toBeNull();
 });
 
-test('activation does not copy a phone number another account already uses', function (): void {
-    User::factory()->create(['phone' => '+233241111111']);
+test('activation copies the invitation phone number to the new account', function (): void {
     BusinessInvitation::factory()->withPlainToken('token')->create(['email' => 'kofi@example.com', 'phone' => '+233241111111']);
 
     $this->post(route('invitations.register', 'token'), [
@@ -64,7 +63,7 @@ test('activation does not copy a phone number another account already uses', fun
         'password_confirmation' => 'Password123!',
     ])->assertRedirect(route('dashboard'));
 
-    expect(User::query()->where('email', 'kofi@example.com')->value('phone'))->toBeNull();
+    expect(User::query()->where('email', 'kofi@example.com')->value('phone'))->toBe('+233241111111');
 });
 
 test('activation requires a name and a confirmed password', function (): void {
@@ -179,20 +178,129 @@ test('an invitation to a deleted business cannot be opened, accepted or used to 
         ->and($invitation->refresh()->accepted_at)->toBeNull();
 });
 
-test('an unverified user is sent to verify their email and cannot accept yet', function (): void {
-    $user = User::factory()->unverified()->create(['email' => 'kofi@example.com']);
-    $invitation = BusinessInvitation::factory()->withPlainToken('token')->create(['email' => 'kofi@example.com']);
+test('a user with a matching but unverified phone cannot accept', function (): void {
+    $user = User::factory()->unverified()->create(['phone' => '+233241111111']);
+    $invitation = BusinessInvitation::factory()->withPlainToken('token')->create(['phone' => '+233241111111']);
 
     $this->actingAs($user)->get(route('invitations.show', 'token'))
-        ->assertRedirect(route('verification.notice'));
+        ->assertRedirect(route('phone-verification.show'));
 
     expect(session('url.intended'))->toBe(route('invitations.show', 'token'));
 
-    $this->actingAs($user)->post(route('invitations.accept', 'token'))->assertForbidden();
-    $this->actingAs($user)->post(route('invitations.pending.accept', $invitation))->assertForbidden();
+    $this->actingAs($user)->post(route('invitations.accept', 'token'))
+        ->assertForbidden()
+        ->assertSee('Verify your phone number before accepting.');
+    $this->actingAs($user)->post(route('invitations.pending.accept', $invitation))->assertRedirect(route('phone-verification.show'));
 
     expect($invitation->business->members)->toBeEmpty()
         ->and($invitation->refresh()->accepted_at)->toBeNull();
+});
+
+test('a user with a matching verified phone sees and can accept the invite', function (): void {
+    $user = User::factory()->withoutEmail()->create(['phone' => '+233241111111']);
+    $invitation = BusinessInvitation::factory()->withPlainToken('token')->create(['email' => 'kofi@example.com', 'phone' => '+233241111111']);
+
+    $this->actingAs($user)->get(route('dashboard'))
+        ->assertInertia(fn (Assert $page): Assert => $page->where('pendingInvitations.0.id', $invitation->id));
+
+    $this->actingAs($user)->get(route('invitations.show', 'token'))
+        ->assertInertia(fn (Assert $page): Assert => $page->component('invitations/accept'));
+
+    $this->actingAs($user)->post(route('invitations.accept', 'token'))
+        ->assertRedirect(route('dashboard'));
+
+    expect($invitation->business->members->pluck('id')->all())->toBe([$user->id])
+        ->and($invitation->refresh()->accepted_at)->not->toBeNull();
+});
+
+test('an unverified email does not match an invitation', function (): void {
+    $squatter = User::factory()->create(['email' => 'kofi@example.com', 'email_verified_at' => null]);
+    $invitation = BusinessInvitation::factory()->withPlainToken('token')->create(['email' => 'kofi@example.com']);
+
+    $this->actingAs($squatter)->get(route('dashboard'))->assertRedirect(route('onboarding.show'));
+
+    $this->actingAs($squatter)->post(route('invitations.accept', 'token'))->assertForbidden();
+
+    expect($invitation->business->members)->toBeEmpty();
+});
+
+test('registering from an sms-only invite marks the phone verified', function (): void {
+    BusinessInvitation::factory()->withoutEmail()->withPlainToken('token')->create(['phone' => '+233241111111']);
+
+    $this->get(route('invitations.show', 'token'))
+        ->assertInertia(fn (Assert $page): Assert => $page
+            ->component('invitations/register')
+            ->where('invitation.phone', '+233241111111')
+            ->where('invitation.email', null));
+
+    $this->post(route('invitations.register', 'token'), [
+        'name' => 'Kofi Mensah',
+        'password' => 'Password123!',
+        'password_confirmation' => 'Password123!',
+    ])->assertRedirect(route('dashboard'));
+
+    $user = User::query()->where('phone', '+233241111111')->sole();
+
+    expect($user->phone_verified_at)->not->toBeNull()
+        ->and($user->email)->toBeNull()
+        ->and($user->email_verified_at)->toBeNull();
+
+    $this->actingAs($user)->get(route('dashboard'))->assertOk();
+});
+
+test('registering from an invite with an email leaves both phone and email unverified', function (): void {
+    $invitation = BusinessInvitation::factory()->withPlainToken('token')->create(['email' => 'kofi@example.com', 'phone' => '+233241111111']);
+
+    $this->post(route('invitations.register', 'token'), [
+        'name' => 'Kofi Mensah',
+        'password' => 'Password123!',
+        'password_confirmation' => 'Password123!',
+    ])->assertRedirect(route('dashboard'));
+
+    $user = User::query()->where('phone', '+233241111111')->sole();
+
+    expect($user->phone_verified_at)->toBeNull()
+        ->and($user->email_verified_at)->toBeNull()
+        ->and($invitation->business->members->pluck('id')->all())->toBe([$user->id]);
+
+    $this->actingAs($user)->get(route('dashboard'))->assertRedirect(route('phone-verification.show'));
+});
+
+test('an invite to a phone that already has an account goes through login', function (): void {
+    User::factory()->create(['phone' => '+233241111111', 'email' => 'someone@example.com']);
+    BusinessInvitation::factory()->withPlainToken('token')->create(['email' => 'kofi@example.com', 'phone' => '+233241111111']);
+
+    $this->get(route('invitations.show', 'token'))->assertRedirect(route('login'));
+
+    $this->post(route('invitations.register', 'token'), [
+        'name' => 'Kofi Mensah',
+        'password' => 'Password123!',
+        'password_confirmation' => 'Password123!',
+    ])->assertRedirect(route('login'));
+
+    $this->assertGuest();
+    expect(User::query()->count())->toBe(1);
+});
+
+test('someone squatting the invitee email unverified does not block registering from the invite', function (): void {
+    $squatter = User::factory()->create(['email' => 'kofi@example.com', 'email_verified_at' => null]);
+    $invitation = BusinessInvitation::factory()->withPlainToken('token')->create(['email' => 'kofi@example.com', 'phone' => '+233241111111']);
+
+    $this->get(route('invitations.show', 'token'))
+        ->assertInertia(fn (Assert $page): Assert => $page->component('invitations/register'));
+
+    $this->post(route('invitations.register', 'token'), [
+        'name' => 'Kofi Mensah',
+        'password' => 'Password123!',
+        'password_confirmation' => 'Password123!',
+    ])->assertRedirect(route('dashboard'));
+
+    $user = User::query()->where('phone', '+233241111111')->sole();
+
+    expect($user->email)->toBeNull()
+        ->and($user->email_verified_at)->toBeNull()
+        ->and($squatter->refresh()->email)->toBe('kofi@example.com')
+        ->and($invitation->business->members->pluck('id')->all())->toBe([$user->id]);
 });
 
 test('an unknown token shows the invalid page', function (): void {
@@ -231,4 +339,22 @@ test('accepting a staff invitation does not activate a pending business', functi
 
     expect($invitation->business->refresh()->status)->toBe(BusinessStatus::Pending)
         ->and(hasRoleIn($user, $invitation->business, Role::STAFF))->toBeTrue();
+});
+
+test('an account registered from an invite cannot pick up later invitations to that email', function (): void {
+    BusinessInvitation::factory()->withPlainToken('crafted')->create(['email' => 'victim@example.com', 'phone' => '+233241111111']);
+
+    $this->post(route('invitations.register', 'crafted'), [
+        'name' => 'Attacker',
+        'password' => 'Password123!',
+        'password_confirmation' => 'Password123!',
+    ]);
+
+    $attacker = User::query()->where('phone', '+233241111111')->sole();
+    $attacker->forceFill(['phone_verified_at' => now()])->save();
+
+    $laterInvitation = BusinessInvitation::factory()->create(['email' => 'victim@example.com', 'phone' => '+233249999999']);
+
+    expect($laterInvitation->isFor($attacker))->toBeFalse()
+        ->and(BusinessInvitation::query()->forUser($attacker)->whereKey($laterInvitation->id)->exists())->toBeFalse();
 });

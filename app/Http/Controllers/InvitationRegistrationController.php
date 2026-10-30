@@ -9,7 +9,6 @@ use App\Actions\RegisterUserFromInvitation;
 use App\Http\Controllers\Concerns\RedirectsAfterJoiningBusiness;
 use App\Http\Requests\RegisterFromInvitationRequest;
 use App\Models\BusinessInvitation;
-use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 
@@ -31,7 +30,7 @@ final class InvitationRegistrationController extends Controller
 
         abort_if($reason !== null, 403, $reason ?? '');
 
-        if (User::query()->whereRaw('lower(email) = ?', [mb_strtolower($invitation->email)])->exists()) {
+        if ($invitation->inviteeHasAccount()) {
             return redirect()->guest(route('login'));
         }
 

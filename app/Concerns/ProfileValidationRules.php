@@ -42,13 +42,30 @@ trait ProfileValidationRules
     protected function emailRules(?string $userId = null): array
     {
         return [
-            'required',
+            'nullable',
             'string',
             'email',
             'max:255',
             $userId === null
                 ? Rule::unique(User::class)
                 : Rule::unique(User::class)->ignore($userId),
+        ];
+    }
+
+    /**
+     * Get the validation rules used to validate a phone number, already normalised.
+     *
+     * @return array<int, ValidationRule|Unique|array<mixed>|string>
+     */
+    protected function phoneRules(?string $userId = null): array
+    {
+        return [
+            'required',
+            'string',
+            'regex:/^\+\d{9,15}$/',
+            $userId === null
+                ? Rule::unique(User::class, 'phone')
+                : Rule::unique(User::class, 'phone')->ignore($userId),
         ];
     }
 }

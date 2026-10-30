@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests;
 
+use App\Concerns\NormalizesPhoneInput;
 use App\Models\Business;
 use App\Models\Role;
 use Closure;
@@ -14,6 +15,8 @@ use Illuminate\Validation\Rule;
 
 final class StoreTeamInvitationRequest extends FormRequest
 {
+    use NormalizesPhoneInput;
+
     /**
      * Determine if the user is authorized to make this request.
      */
@@ -30,23 +33,38 @@ final class StoreTeamInvitationRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => ['nullable', 'string', 'max:255'],
-            'email' => ['required', 'string', 'email', 'max:255', $this->notAlreadyAMember(...)],
-            'phone' => ['nullable', 'string', 'max:20'],
+            'name' => ['required', 'string', 'max:255'],
+            'phone' => ['required', 'string', 'regex:'.self::PHONE_PATTERN, $this->notAlreadyAMember(...)],
+            'email' => ['nullable', 'string', 'email', 'max:255'],
             'role' => ['required', 'string', Rule::in(Role::assignableInBusiness())],
         ];
     }
 
     /**
-     * @return array{email: string, name: string|null, phone: string|null}
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'phone.regex' => __('Enter a valid phone number.'),
+        ];
+    }
+
+    /**
+     * @return array{name: string, phone: string, email: string|null}
      */
     public function invitee(): array
     {
         return [
-            'email' => $this->string('email')->toString(),
-            'name' => $this->input('name'),
-            'phone' => $this->input('phone'),
+            'name' => $this->string('name')->toString(),
+            'phone' => $this->string('phone')->toString(),
+            'email' => $this->filled('email') ? $this->string('email')->toString() : null,
         ];
+    }
+
+    protected function prepareForValidation(): void
+    {
+        $this->normalizePhoneInput('phone');
     }
 
     /**
@@ -56,7 +74,7 @@ final class StoreTeamInvitationRequest extends FormRequest
     {
         $isMember = is_string($value) && Business::query()
             ->whereKey(getPermissionsTeamId())
-            ->whereHas('members', fn (Builder $query): Builder => $query->whereRaw('lower(email) = ?', [mb_strtolower($value)]))
+            ->whereHas('members', fn (Builder $query): Builder => $query->where('phone', $value))
             ->exists();
 
         if ($isMember) {

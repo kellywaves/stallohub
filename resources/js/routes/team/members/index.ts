@@ -82,7 +82,7 @@ index.form = indexForm
 
 /**
 * @see \App\Http\Controllers\BusinessUserController::update
-* @see app/Http/Controllers/BusinessUserController.php:68
+* @see app/Http/Controllers/BusinessUserController.php:69
 * @route '/team/members/{membership}'
 */
 export const update = (args: { membership: string | { id: string } } | [membership: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -97,7 +97,7 @@ update.definition = {
 
 /**
 * @see \App\Http\Controllers\BusinessUserController::update
-* @see app/Http/Controllers/BusinessUserController.php:68
+* @see app/Http/Controllers/BusinessUserController.php:69
 * @route '/team/members/{membership}'
 */
 update.url = (args: { membership: string | { id: string } } | [membership: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions) => {
@@ -130,7 +130,7 @@ update.url = (args: { membership: string | { id: string } } | [membership: strin
 
 /**
 * @see \App\Http\Controllers\BusinessUserController::update
-* @see app/Http/Controllers/BusinessUserController.php:68
+* @see app/Http/Controllers/BusinessUserController.php:69
 * @route '/team/members/{membership}'
 */
 update.put = (args: { membership: string | { id: string } } | [membership: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -140,7 +140,7 @@ update.put = (args: { membership: string | { id: string } } | [membership: strin
 
 /**
 * @see \App\Http\Controllers\BusinessUserController::update
-* @see app/Http/Controllers/BusinessUserController.php:68
+* @see app/Http/Controllers/BusinessUserController.php:69
 * @route '/team/members/{membership}'
 */
 update.patch = (args: { membership: string | { id: string } } | [membership: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
@@ -150,7 +150,7 @@ update.patch = (args: { membership: string | { id: string } } | [membership: str
 
 /**
 * @see \App\Http\Controllers\BusinessUserController::update
-* @see app/Http/Controllers/BusinessUserController.php:68
+* @see app/Http/Controllers/BusinessUserController.php:69
 * @route '/team/members/{membership}'
 */
 const updateForm = (args: { membership: string | { id: string } } | [membership: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -165,7 +165,7 @@ const updateForm = (args: { membership: string | { id: string } } | [membership:
 
 /**
 * @see \App\Http\Controllers\BusinessUserController::update
-* @see app/Http/Controllers/BusinessUserController.php:68
+* @see app/Http/Controllers/BusinessUserController.php:69
 * @route '/team/members/{membership}'
 */
 updateForm.put = (args: { membership: string | { id: string } } | [membership: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -180,7 +180,7 @@ updateForm.put = (args: { membership: string | { id: string } } | [membership: s
 
 /**
 * @see \App\Http\Controllers\BusinessUserController::update
-* @see app/Http/Controllers/BusinessUserController.php:68
+* @see app/Http/Controllers/BusinessUserController.php:69
 * @route '/team/members/{membership}'
 */
 updateForm.patch = (args: { membership: string | { id: string } } | [membership: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -197,7 +197,7 @@ update.form = updateForm
 
 /**
 * @see \App\Http\Controllers\BusinessUserController::destroy
-* @see app/Http/Controllers/BusinessUserController.php:79
+* @see app/Http/Controllers/BusinessUserController.php:80
 * @route '/team/members/{membership}'
 */
 export const destroy = (args: { membership: string | { id: string } } | [membership: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -212,7 +212,7 @@ destroy.definition = {
 
 /**
 * @see \App\Http\Controllers\BusinessUserController::destroy
-* @see app/Http/Controllers/BusinessUserController.php:79
+* @see app/Http/Controllers/BusinessUserController.php:80
 * @route '/team/members/{membership}'
 */
 destroy.url = (args: { membership: string | { id: string } } | [membership: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions) => {
@@ -245,7 +245,7 @@ destroy.url = (args: { membership: string | { id: string } } | [membership: stri
 
 /**
 * @see \App\Http\Controllers\BusinessUserController::destroy
-* @see app/Http/Controllers/BusinessUserController.php:79
+* @see app/Http/Controllers/BusinessUserController.php:80
 * @route '/team/members/{membership}'
 */
 destroy.delete = (args: { membership: string | { id: string } } | [membership: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -255,7 +255,7 @@ destroy.delete = (args: { membership: string | { id: string } } | [membership: s
 
 /**
 * @see \App\Http\Controllers\BusinessUserController::destroy
-* @see app/Http/Controllers/BusinessUserController.php:79
+* @see app/Http/Controllers/BusinessUserController.php:80
 * @route '/team/members/{membership}'
 */
 const destroyForm = (args: { membership: string | { id: string } } | [membership: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -270,7 +270,7 @@ const destroyForm = (args: { membership: string | { id: string } } | [membership
 
 /**
 * @see \App\Http\Controllers\BusinessUserController::destroy
-* @see app/Http/Controllers/BusinessUserController.php:79
+* @see app/Http/Controllers/BusinessUserController.php:80
 * @route '/team/members/{membership}'
 */
 destroyForm.delete = (args: { membership: string | { id: string } } | [membership: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

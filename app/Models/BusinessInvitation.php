@@ -23,8 +23,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $id
  * @property string $business_id
  * @property string|null $name
- * @property string $email
- * @property string|null $phone
+ * @property string|null $email
+ * @property string $phone
  * @property string $role
  * @property string $token
  * @property string|null $invited_by
@@ -90,9 +90,38 @@ final class BusinessInvitation extends Model
         return $this->accepted_at === null && $this->revoked_at === null;
     }
 
+    /**
+     * The invitation belongs to a user who has proved the invited phone number,
+     * or the invited email address when the invitation has one.
+     */
     public function isFor(User $user): bool
     {
-        return mb_strtolower($this->email) === mb_strtolower($user->email);
+        if ($user->phone_verified_at !== null && $user->phone === $this->phone) {
+            return true;
+        }
+
+        return $this->email !== null
+            && $user->email !== null
+            && $user->email_verified_at !== null
+            && mb_strtolower($user->email) === mb_strtolower($this->email);
+    }
+
+    /**
+     * Whether an account already holds the invited phone, or has verified the invited email.
+     * Such a person accepts after logging in instead of registering a second account.
+     */
+    public function inviteeHasAccount(): bool
+    {
+        return User::withTrashed()
+            ->where(function (Builder $query): void {
+                $query->where('phone', $this->phone)
+                    ->when($this->email !== null, fn (Builder $query): Builder => $query->orWhere(
+                        fn (Builder $query): Builder => $query
+                            ->whereRaw('lower(email) = ?', [mb_strtolower((string) $this->email)])
+                            ->whereNotNull('email_verified_at'),
+                    ));
+            })
+            ->exists();
     }
 
     /**
@@ -110,9 +139,31 @@ final class BusinessInvitation extends Model
      * @param  Builder<$this>  $query
      */
     #[Scope]
-    protected function forEmail(Builder $query, string $email): void
+    protected function forPhone(Builder $query, string $phone): void
     {
-        $query->whereRaw('lower(email) = ?', [mb_strtolower($email)]);
+        $query->where('phone', $phone);
+    }
+
+    /**
+     * Invitations that isFor() would match for this user.
+     *
+     * @param  Builder<$this>  $query
+     */
+    #[Scope]
+    protected function forUser(Builder $query, User $user): void
+    {
+        $hasVerifiedPhone = $user->phone_verified_at !== null;
+        $hasVerifiedEmail = $user->email !== null && $user->email_verified_at !== null;
+
+        if (! $hasVerifiedPhone && ! $hasVerifiedEmail) {
+            $query->whereRaw('1 = 0');
+
+            return;
+        }
+
+        $query->where(fn (Builder $query): Builder => $query
+            ->when($hasVerifiedPhone, fn (Builder $query): Builder => $query->where('phone', $user->phone))
+            ->when($hasVerifiedEmail, fn (Builder $query): Builder => $query->orWhereRaw('lower(email) = ?', [mb_strtolower((string) $user->email)])));
     }
 
     /**

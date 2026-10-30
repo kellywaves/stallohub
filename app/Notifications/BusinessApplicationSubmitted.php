@@ -40,7 +40,7 @@ final class BusinessApplicationSubmitted extends Notification implements ShouldQ
             ->line("A new business application has been submitted for {$this->business->name} to sell on ".config('app.name').'.');
 
         if ($applicant !== null) {
-            $message->line("Submitted by: {$applicant->name} ({$applicant->email})");
+            $message->line("Submitted by: {$applicant->name} (".($applicant->email ?? $applicant->phone).')');
         }
 
         return $message

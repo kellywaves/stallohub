@@ -28,8 +28,8 @@ export const steps: Array<{
     },
     {
         title: 'Assign owner',
-        fields: ['owner_name', 'owner_email', 'owner_phone'],
-        required: ['owner_name', 'owner_email'],
+        fields: ['owner_name', 'owner_phone', 'owner_email'],
+        required: ['owner_name', 'owner_phone'],
     },
     {
         title: 'Review',
