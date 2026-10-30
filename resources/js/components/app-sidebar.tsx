@@ -1,10 +1,8 @@
 import { Link } from '@inertiajs/react';
 import {
-    BookOpen,
     Building2,
     ClipboardList,
     Contact,
-    FolderGit2,
     History,
     Package,
     Tags,
@@ -15,6 +13,7 @@ import {
     CreditCard,
     TicketPercent,
     Landmark,
+    LifeBuoy,
 } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavFooter } from '@/components/nav-footer';
@@ -29,7 +28,7 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
-import { dashboard } from '@/routes';
+import { dashboard, help } from '@/routes';
 import { index as adminBusinessesIndex } from '@/routes/admin/businesses';
 import { index as adminPaymentsIndex } from '@/routes/admin/payments';
 import { index as categoriesIndex } from '@/routes/categories';
@@ -134,14 +133,9 @@ const mainNavItems: NavItem[] = [
 
 const footerNavItems: NavItem[] = [
     {
-        title: 'Repository',
-        href: 'https://github.com/laravel/react-starter-kit',
-        icon: FolderGit2,
-    },
-    {
-        title: 'Documentation',
-        href: 'https://laravel.com/docs/starter-kits#react',
-        icon: BookOpen,
+        title: 'Help & support',
+        href: help(),
+        icon: LifeBuoy,
     },
 ];
 
@@ -165,7 +159,7 @@ export function AppSidebar() {
             </SidebarContent>
 
             <SidebarFooter>
-                {/* <NavFooter items={footerNavItems} className="mt-auto" /> */}
+                <NavFooter items={footerNavItems} className="mt-auto" />
                 <NavUser />
             </SidebarFooter>
         </Sidebar>

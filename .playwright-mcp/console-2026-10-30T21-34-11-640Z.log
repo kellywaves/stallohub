@@ -1,0 +1,4 @@
+[   13994ms] [LOG] 🔍 Browser logger active (MCP server detected). Posting to: https://stallohub.test/_boost/browser-logs @ https://stallohub.test/track?codes%5B0%5D=QWAM-BTE-1001:138
+[   14080ms] [INFO] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold @ https://stallohub.test/track?codes%5B0%5D=QWAM-BTE-1001:225
+[   14124ms] [LOG] ✨ %cHerd Studio %c Press ⇧⌘H to edit this site with Herd, ⇧⌘E to start a new chat, ⇧⌘U for a terminal color: white; border-radius: 3px 0 0 3px; padding: 2px 2px 1px 10px; background: #ef4444 color: black; border-radius: 0 3px 3px 0; padding: 2px 10px 1px 2px; background: #ffe8e8  @ https://stallohub.test/track?codes%5B0%5D=QWAM-BTE-1001:225
+[  114022ms] [LOG] [vite] server connection lost. Polling for restart... @ https://stallohub.test/track?codes%5B0%5D=QWAM-BTE-1001:225

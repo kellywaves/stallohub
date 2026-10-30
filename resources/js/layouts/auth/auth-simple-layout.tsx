@@ -1,6 +1,6 @@
 import { Link } from '@inertiajs/react';
 import AppLogoIcon from '@/components/app-logo-icon';
-import { home } from '@/routes';
+import { help, home, privacy, terms } from '@/routes';
 import type { AuthLayoutProps } from '@/types';
 
 export default function AuthSimpleLayout({
@@ -31,6 +31,11 @@ export default function AuthSimpleLayout({
                     {children}
                 </div>
             </div>
+            <nav className="flex gap-4 text-xs text-muted-foreground [&_a:hover]:text-foreground">
+                <Link href={help()}>Help</Link>
+                <Link href={terms()}>Terms</Link>
+                <Link href={privacy()}>Privacy</Link>
+            </nav>
         </div>
     );
 }

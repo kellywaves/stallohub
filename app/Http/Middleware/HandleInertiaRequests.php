@@ -43,6 +43,7 @@ final class HandleInertiaRequests extends Middleware
         return [
             ...parent::share($request),
             'name' => config('app.name'),
+            'support' => ['email' => config('app.support_email')],
             'auth' => [
                 'user' => fn (): ?array => $request->user() === null ? null : [
                     ...$request->user()->toArray(),

@@ -13,8 +13,11 @@ import type {
 } from '@/components/storefront/types';
 import { useCart } from '@/components/storefront/use-cart';
 import VariationSheet from '@/components/storefront/variation-sheet';
+import SiteFooter from '@/components/site-footer';
 import { formatMoney } from '@/lib/money';
+import { supportMailto, useSupportEmail } from '@/lib/support';
 import { index as shopsIndex } from '@/routes/shops';
+import { show as storeUrl } from '@/routes/storefront';
 
 interface Props {
     business: Business;
@@ -38,6 +41,8 @@ export default function Storefront({ business, categories, products }: Props) {
             product.name.toLowerCase().includes(query.trim().toLowerCase()),
     );
 
+    const supportEmail = useSupportEmail();
+
     const addProduct = (product: Product) => {
         if (product.has_variations) {
             setChoosing(product);
@@ -52,8 +57,8 @@ export default function Storefront({ business, categories, products }: Props) {
         <>
             <Head title={business.name} />
 
-            <div className="min-h-svh bg-muted/40 pb-28">
-                <div className="mx-auto flex max-w-3xl flex-col gap-5 px-4 py-6">
+            <div className="flex min-h-svh flex-col bg-muted/40">
+                <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-5 px-4 py-6">
                     <StoreHeader business={business} />
 
                     <ProductFilters
@@ -89,7 +94,23 @@ export default function Storefront({ business, categories, products }: Props) {
                     >
                         Discover more shops near you
                     </Link>
+
+                    <a
+                        href={supportMailto(
+                            supportEmail,
+                            `Report a shop: ${business.name}`,
+                            `Shop: ${business.name} (${storeUrl.url(business.slug)})\nWhat's wrong:`,
+                        )}
+                        className="text-center text-xs text-muted-foreground underline-offset-4 hover:underline"
+                    >
+                        Report this shop
+                    </a>
                 </div>
+
+                {/* Room for the fixed cart bar, only while it shows, in the footer's own colour. */}
+                <SiteFooter
+                    className={cart.itemCount > 0 ? 'pb-20' : undefined}
+                />
             </div>
 
             <CartBar

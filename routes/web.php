@@ -9,6 +9,11 @@ use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'welcome')->name('home');
 
+Route::inertia('help', 'legal/help')->name('help');
+Route::inertia('privacy', 'legal/privacy')->name('privacy');
+Route::inertia('terms', 'legal/terms')->name('terms');
+Route::inertia('refunds', 'legal/refunds')->name('refunds');
+
 Route::middleware(['auth', 'phone.verified'])->group(function (): void {
     Route::get('dashboard', DashboardController::class)->middleware(EnsureBusinessOnboarded::class)->name('dashboard');
 
