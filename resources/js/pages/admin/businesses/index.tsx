@@ -113,7 +113,7 @@ export default function BusinessesIndex({
                         href={businessesIndex({
                             query: { status: 'under_review' },
                         })}
-                        className="flex items-center justify-between gap-3 rounded-lg border border-sky-500/40 bg-sky-500/5 p-4 text-sm hover:bg-sky-500/10"
+                        className="flex items-center justify-between gap-3 border border-sky-500/40 bg-sky-500/5 p-4 text-sm hover:bg-sky-500/10"
                     >
                         <span>
                             <strong>{awaitingReview}</strong>{' '}

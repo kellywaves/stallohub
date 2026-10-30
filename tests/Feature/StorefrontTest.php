@@ -12,7 +12,11 @@ use App\Models\Coupon;
 use App\Models\Customer;
 use App\Models\Order;
 use App\Models\Product;
+use App\Notifications\OrderPaymentReceived;
+use App\Notifications\OrderPlacedOnDelivery;
+use Illuminate\Notifications\AnonymousNotifiable;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Notification;
 use Inertia\Testing\AssertableInertia as Assert;
 
 beforeEach(function (): void {
@@ -123,10 +127,15 @@ test('paying online sends the customer to Paystack', function (): void {
         ]),
     ]);
 
+    Notification::fake();
+
     $this->post(route('storefront.orders.store', $this->business), checkoutPayload($this->variation->id, ['payment_option' => 'online']))
         ->assertRedirect('https://checkout.paystack.com/store123');
 
     expect(Order::query()->sole()->payment_method)->toBe(PaymentMethod::Online);
+
+    // Online payers are only texted once the payment goes through.
+    Notification::assertNothingSent();
 });
 
 test('online payment is refused when the business cannot take it', function (): void {
@@ -212,4 +221,20 @@ test('a storefront order placed with a coupon gets its discount', function (): v
     expect(Order::query()->sole())
         ->coupon_discount->toBe('30.00')
         ->total->toBe('270.00');
+});
+
+test('a customer paying on delivery is texted their order link at checkout', function (): void {
+    Notification::fake();
+
+    $this->post(route('storefront.orders.store', $this->business), checkoutPayload($this->variation->id));
+
+    $order = Order::query()->sole();
+
+    Notification::assertSentOnDemand(
+        OrderPlacedOnDelivery::class,
+        fn (OrderPlacedOnDelivery $notification, array $channels, AnonymousNotifiable $notifiable): bool => $channels === ['sms']
+            && $notifiable->routes === ['sms' => '+233241234567']
+            && $notification->toSms($notifiable)->content === 'Kofi Threads: order #1001 received (GHS 300.00). Pay on delivery. Track & chat: '.route('public-orders.show', $order->public_token),
+    );
+    Notification::assertNotSentTo(new AnonymousNotifiable, OrderPaymentReceived::class);
 });

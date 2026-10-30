@@ -156,3 +156,18 @@ test('the confirmed location is saved to the customer and used for their next or
     expect($nextOrder->delivery_address)->toBe('4 Ring Road')
         ->and($nextOrder->delivery_landmark)->toBe('Behind the Total station');
 });
+
+test('the order page lets the customer chat with the shop on WhatsApp', function (): void {
+    $this->business->forceFill(['phone' => '+233201112222'])->save();
+
+    $this->get(route('public-orders.show', $this->order->public_token))
+        ->assertInertia(fn (Assert $page): Assert => $page
+            ->where('business.whatsapp_url', 'https://wa.me/233201112222?text='.rawurlencode('Hi Kofi Threads, about my order #1001')));
+});
+
+test('the WhatsApp chat is left out when the shop has no phone number', function (): void {
+    $this->business->forceFill(['phone' => null])->save();
+
+    $this->get(route('public-orders.show', $this->order->public_token))
+        ->assertInertia(fn (Assert $page): Assert => $page->where('business.whatsapp_url', null));
+});

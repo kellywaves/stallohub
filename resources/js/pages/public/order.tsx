@@ -1,10 +1,12 @@
 import { Head, Link } from '@inertiajs/react';
+import { MessageCircle } from 'lucide-react';
 import DeliveryDetails from '@/components/public-order/delivery-details';
 import OrderHeader from '@/components/public-order/order-header';
 import OrderPayment from '@/components/public-order/order-payment';
 import OrderStatusPanel from '@/components/public-order/order-status-panel';
 import OrderSummary from '@/components/public-order/order-summary';
 import OrderTimeline from '@/components/public-order/order-timeline';
+import { Button } from '@/components/ui/button';
 import type {
     OrderBusiness,
     PublicOrder,
@@ -54,6 +56,22 @@ export default function PublicOrderPage({ order, business }: Props) {
                             paysOnDelivery={paysOnDelivery}
                             money={money}
                         />
+                    )}
+
+                    {business.whatsapp_url && (
+                        <Button
+                            asChild
+                            className="bg-[#25D366] text-white hover:bg-[#1ebe5a]"
+                        >
+                            <a
+                                href={business.whatsapp_url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                            >
+                                <MessageCircle className="mr-2 size-4" />
+                                Chat with {business.name} on WhatsApp
+                            </a>
+                        </Button>
                     )}
 
                     {business.store_url && (

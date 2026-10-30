@@ -24,7 +24,7 @@ export default function OrderStatusPanel({
 }) {
     if (isClosed) {
         return (
-            <div className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm">
+            <div className="border border-destructive/30 bg-destructive/5 p-4 text-sm">
                 This order was{' '}
                 {order.status === 'expired'
                     ? 'not paid in time and has expired'
@@ -38,7 +38,7 @@ export default function OrderStatusPanel({
         const isConfirmed = order.status === 'confirmed';
 
         return (
-            <div className="flex gap-3 rounded-xl border bg-background p-4 text-sm">
+            <div className="flex gap-3 border bg-background p-4 text-sm">
                 {isConfirmed ? (
                     <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-emerald-600" />
                 ) : (
@@ -62,7 +62,7 @@ export default function OrderStatusPanel({
 
     if (!isPaid) {
         return (
-            <div className="flex gap-3 rounded-xl border bg-background p-4 text-sm">
+            <div className="flex gap-3 border bg-background p-4 text-sm">
                 <Clock className="mt-0.5 size-4 shrink-0 text-amber-600" />
                 <div>
                     <p className="font-medium">Waiting for payment</p>
@@ -78,7 +78,7 @@ export default function OrderStatusPanel({
     }
 
     return (
-        <div className="flex gap-3 rounded-xl border bg-background p-4 text-sm">
+        <div className="flex gap-3 border bg-background p-4 text-sm">
             <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-emerald-600" />
             <div>
                 <p className="font-medium">

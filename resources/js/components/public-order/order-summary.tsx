@@ -13,7 +13,7 @@ export default function OrderSummary({
     money: FormatMoney;
 }) {
     return (
-        <section className="rounded-xl border bg-background p-4">
+        <section className="border bg-background p-4">
             <h2 className="mb-3 font-medium">Your order</h2>
             <ul className="divide-y text-sm">
                 {order.items.map((item) => (

@@ -43,6 +43,7 @@ export type OrderBusiness = {
     name: string;
     logo_url: string | null;
     store_url: string | null;
+    whatsapp_url: string | null;
 };
 
 export type FormatMoney = (amount: string) => string;

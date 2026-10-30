@@ -17,7 +17,7 @@ export default function BusinessReviewBanner() {
 
     if (business.status === 'under_review') {
         return (
-            <div className="mx-4 mt-4 flex gap-3 rounded-lg border border-sky-500/40 bg-sky-500/5 p-4 text-sm">
+            <div className="mx-4 mt-4 flex gap-3 border border-sky-500/40 bg-sky-500/5 p-4 text-sm">
                 <Clock className="mt-0.5 size-4 shrink-0 text-sky-600" />
                 <div>
                     <p className="font-medium">
@@ -35,7 +35,7 @@ export default function BusinessReviewBanner() {
 
     if (business.status === 'changes_requested') {
         return (
-            <div className="mx-4 mt-4 flex gap-3 rounded-lg border border-amber-500/40 bg-amber-500/5 p-4 text-sm">
+            <div className="mx-4 mt-4 flex gap-3 border border-amber-500/40 bg-amber-500/5 p-4 text-sm">
                 <CircleAlert className="mt-0.5 size-4 shrink-0 text-amber-600" />
                 <div className="grid gap-1">
                     <p className="font-medium">
@@ -59,7 +59,7 @@ export default function BusinessReviewBanner() {
 
     if (business.status === 'rejected') {
         return (
-            <div className="mx-4 mt-4 flex gap-3 rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-sm">
+            <div className="mx-4 mt-4 flex gap-3 border border-destructive/30 bg-destructive/5 p-4 text-sm">
                 <XCircle className="mt-0.5 size-4 shrink-0 text-destructive" />
                 <div className="grid gap-1">
                     <p className="font-medium">

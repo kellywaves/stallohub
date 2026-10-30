@@ -100,13 +100,13 @@ final class User extends Authenticatable implements PasskeyUser
     }
 
     /**
-     * How to reach the user: by email when they have one, otherwise by text message.
+     * How to reach the user: always by text message, and also by email when they have one.
      *
      * @return list<string>
      */
     public function preferredChannels(): array
     {
-        return $this->email === null ? ['sms'] : ['mail'];
+        return $this->email === null ? ['sms'] : ['sms', 'mail'];
     }
 
     /**

@@ -1,32 +1,33 @@
-import { Deferred, Head } from "@inertiajs/react";
-import { DollarSign, ShoppingBag, TrendingUp } from "lucide-react";
-import { ActionQueue } from "@/components/dashboard/action-queue";
-import { CouponPerformance } from "@/components/dashboard/coupon-performance";
-import { CustomerMix } from "@/components/dashboard/customer-mix";
-import { LowStock } from "@/components/dashboard/low-stock";
-import { OrderPipeline } from "@/components/dashboard/order-pipeline";
-import { PayoutSummary } from "@/components/dashboard/payout-summary";
-import { PlatformDashboard } from "@/components/dashboard/platform/platform-dashboard";
-import { RangeSwitcher } from "@/components/dashboard/range-switcher";
-import { RecentOrders } from "@/components/dashboard/recent-orders";
-import { RevenueChart } from "@/components/dashboard/revenue-chart";
-import { StatCard } from "@/components/dashboard/stat-card";
-import { TeamActivity } from "@/components/dashboard/team-activity";
-import { TopProducts } from "@/components/dashboard/top-products";
-import { WidgetSkeleton } from "@/components/dashboard/widget-skeleton";
-import PendingInvitationsBanner from "@/components/pending-invitations-banner";
-import { Badge } from "@/components/ui/badge";
-import { useCan, useCurrentBusiness } from "@/lib/can";
-import { formatMoney } from "@/lib/money";
-import { dashboard } from "@/routes";
-import type { DashboardPageProps } from "@/types/dashboard";
+import { Deferred, Head } from '@inertiajs/react';
+import { DollarSign, ShoppingBag, TrendingUp } from 'lucide-react';
+import { ActionQueue } from '@/components/dashboard/action-queue';
+import { CouponPerformance } from '@/components/dashboard/coupon-performance';
+import { CustomerMix } from '@/components/dashboard/customer-mix';
+import { LowStock } from '@/components/dashboard/low-stock';
+import { OrderPipeline } from '@/components/dashboard/order-pipeline';
+import { PayoutSummary } from '@/components/dashboard/payout-summary';
+import { PlatformDashboard } from '@/components/dashboard/platform/platform-dashboard';
+import { RangeSwitcher } from '@/components/dashboard/range-switcher';
+import { RecentOrders } from '@/components/dashboard/recent-orders';
+import { RevenueChart } from '@/components/dashboard/revenue-chart';
+import { StatCard } from '@/components/dashboard/stat-card';
+import { TeamActivity } from '@/components/dashboard/team-activity';
+import { TopProducts } from '@/components/dashboard/top-products';
+import StoreLinkCard from '@/components/businesses/store-link-card';
+import { WidgetSkeleton } from '@/components/dashboard/widget-skeleton';
+import PendingInvitationsBanner from '@/components/pending-invitations-banner';
+import { Badge } from '@/components/ui/badge';
+import { useCan, useCurrentBusiness } from '@/lib/can';
+import { formatMoney } from '@/lib/money';
+import { dashboard } from '@/routes';
+import type { DashboardPageProps } from '@/types/dashboard';
 
 export default function Dashboard(props: DashboardPageProps) {
     const {
         variant,
         range,
         rangeOptions,
-        currency = "GHS",
+        currency = 'GHS',
         revenueSummary,
         pipeline,
         actionQueue,
@@ -38,13 +39,14 @@ export default function Dashboard(props: DashboardPageProps) {
         customerMix,
         teamActivity,
         payoutSummary,
+        storeUrl,
     } = props;
 
     const can = useCan();
     const currentBusiness = useCurrentBusiness();
 
     // 1. Super-admin platform dashboard view
-    if (variant === "platform") {
+    if (variant === 'platform') {
         return (
             <>
                 <Head title="Platform Dashboard" />
@@ -54,7 +56,7 @@ export default function Dashboard(props: DashboardPageProps) {
     }
 
     // 2. User has no business attached
-    if (variant === "no_business") {
+    if (variant === 'no_business') {
         return (
             <>
                 <Head title="Dashboard" />
@@ -66,7 +68,8 @@ export default function Dashboard(props: DashboardPageProps) {
                         </p>
                         <p className="mt-1">
                             You are not currently linked to any active business.
-                            Please accept an invitation above or complete onboarding.
+                            Please accept an invitation above or complete
+                            onboarding.
                         </p>
                     </div>
                 </div>
@@ -75,7 +78,7 @@ export default function Dashboard(props: DashboardPageProps) {
     }
 
     // 3. Business dashboard view (Owner, Admin, Staff)
-    const canCreateOrders = can("orders:create");
+    const canCreateOrders = can('orders:create');
     const canViewPayments = props.canViewPayments ?? false;
     const canViewPayouts = props.canViewPayouts ?? false;
 
@@ -85,7 +88,7 @@ export default function Dashboard(props: DashboardPageProps) {
                 title={
                     currentBusiness
                         ? `${currentBusiness.name} Dashboard`
-                        : "Dashboard"
+                        : 'Dashboard'
                 }
             />
 
@@ -97,7 +100,7 @@ export default function Dashboard(props: DashboardPageProps) {
                     <div>
                         <div className="flex items-center gap-2">
                             <h1 className="text-xl font-bold tracking-tight text-foreground md:text-2xl">
-                                {currentBusiness?.name ?? "Business"} Dashboard
+                                {currentBusiness?.name ?? 'Business'} Dashboard
                             </h1>
                             {currentBusiness?.status_label && (
                                 <Badge variant="outline" className="text-xs">
@@ -105,20 +108,32 @@ export default function Dashboard(props: DashboardPageProps) {
                                 </Badge>
                             )}
                         </div>
-                        <p className="text-xs text-muted-foreground mt-0.5">
-                            Real-time order fulfillment, catalogue alerts, and sales performance
+                        <p className="mt-0.5 text-xs text-muted-foreground">
+                            Real-time order fulfillment, catalogue alerts, and
+                            sales performance
                         </p>
                     </div>
 
                     <RangeSwitcher current={range} options={rangeOptions} />
                 </div>
 
+                {/* Store link: kept near the top so merchants can grab it and share it quickly */}
+                {storeUrl && (
+                    <StoreLinkCard
+                        url={storeUrl}
+                        businessName={currentBusiness?.name ?? 'our store'}
+                    />
+                )}
+
                 {/* Revenue KPI Summary (Hidden for Staff) */}
                 {canViewPayments && revenueSummary && (
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                         <StatCard
                             title="Total Revenue"
-                            value={formatMoney(revenueSummary.revenue.total, currency)}
+                            value={formatMoney(
+                                revenueSummary.revenue.total,
+                                currency,
+                            )}
                             delta={revenueSummary.revenue.delta}
                             icon={<DollarSign className="size-4" />}
                             trendLabel="vs previous period"
@@ -179,7 +194,9 @@ export default function Dashboard(props: DashboardPageProps) {
 
                 {/* Operations Grid: Recent Orders & Low Stock */}
                 <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-                    <div className={lowStock ? "lg:col-span-2" : "lg:col-span-3"}>
+                    <div
+                        className={lowStock ? 'lg:col-span-2' : 'lg:col-span-3'}
+                    >
                         {recentOrders && (
                             <RecentOrders
                                 orders={recentOrders}
@@ -298,7 +315,7 @@ export default function Dashboard(props: DashboardPageProps) {
 Dashboard.layout = {
     breadcrumbs: [
         {
-            title: "Dashboard",
+            title: 'Dashboard',
             href: dashboard(),
         },
     ],

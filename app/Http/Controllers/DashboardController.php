@@ -20,6 +20,7 @@ use App\Actions\Dashboard\PlatformOverview;
 use App\Actions\Dashboard\PlatformPaymentHealth;
 use App\Actions\Dashboard\PlatformRevenueTrend;
 use App\Actions\Dashboard\PlatformTopBusinesses;
+use App\Enums\BusinessStatus;
 use App\Enums\DashboardRange;
 use App\Models\Business;
 use App\Models\User;
@@ -95,6 +96,7 @@ final class DashboardController extends Controller
             'range' => $range->value,
             'rangeOptions' => DashboardRange::options(),
             'currency' => $business->currency ?? 'GHS',
+            'storeUrl' => $business->status === BusinessStatus::Active ? route('storefront.show', $business) : null,
             'canViewPayments' => $canViewPayments,
             'canViewPayouts' => $canViewPayouts,
             'pipeline' => $canViewOrders ? $businessOrderPipeline->handle($business) : null,

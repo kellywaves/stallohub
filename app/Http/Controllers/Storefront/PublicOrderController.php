@@ -19,7 +19,7 @@ final class PublicOrderController extends Controller
 {
     public function show(Order $order): Response
     {
-        $order->load(['business:id,name,slug,status,currency,paystack_subaccount_code', 'business.media', 'items', 'customer:id,name', 'coupon:id,code']);
+        $order->load(['business:id,name,slug,status,currency,phone,paystack_subaccount_code', 'business.media', 'items', 'customer:id,name', 'coupon:id,code']);
 
         return Inertia::render('public/order', [
             'order' => [
@@ -52,6 +52,9 @@ final class PublicOrderController extends Controller
                 'name' => $order->business->name,
                 'logo_url' => $order->business->logoUrl('thumb') ?: null,
                 'store_url' => $order->business->status === BusinessStatus::Active ? route('storefront.show', $order->business) : null,
+                'whatsapp_url' => $order->business->phone
+                    ? 'https://wa.me/'.preg_replace('/\D+/', '', $order->business->phone).'?text='.rawurlencode("Hi {$order->business->name}, about my order #{$order->order_number}")
+                    : null,
             ],
         ]);
     }
