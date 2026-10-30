@@ -1,5 +1,6 @@
-import { MapPin, ShoppingBag } from 'lucide-react';
+import { MapPin } from 'lucide-react';
 import { useState } from 'react';
+import { ShopCover, ShopLogo } from '@/components/shop-branding';
 import type { Business } from '@/components/storefront/types';
 import { cn } from '@/lib/utils';
 
@@ -23,30 +24,14 @@ export default function StoreHeader({ business }: { business: Business }) {
 
     return (
         <header className="overflow-hidden border bg-background">
-            {coverUrl ? (
-                <img
-                    src={coverUrl}
-                    alt=""
-                    className="aspect-[3/1] w-full object-cover sm:aspect-[4/1]"
-                />
-            ) : (
-                <div
-                    className="h-16 bg-gradient-to-r from-primary/80 to-primary/40 sm:h-20"
-                    aria-hidden
-                />
-            )}
+            <ShopCover
+                url={coverUrl}
+                className="aspect-[3/1] w-full sm:aspect-[4/1]"
+            />
 
             <div className="px-4 pb-4 sm:px-5 sm:pb-5">
                 <div className="relative -mt-10 flex size-20 items-center justify-center overflow-hidden border-4 border-background bg-background shadow-sm sm:-mt-12 sm:size-24">
-                    {logoUrl ? (
-                        <img
-                            src={logoUrl}
-                            alt={`${name} logo`}
-                            className="size-full object-cover"
-                        />
-                    ) : (
-                        <ShoppingBag className="size-7 text-muted-foreground" />
-                    )}
+                    <ShopLogo url={logoUrl} alt={`${name} logo`} fit="cover" />
                 </div>
 
                 <h1 className="mt-3 text-lg font-semibold break-words sm:text-2xl">

@@ -1,6 +1,7 @@
-import { MapPin, Store } from 'lucide-react';
+import { Link } from '@inertiajs/react';
+import { MapPin } from 'lucide-react';
+import { ShopCover, ShopLogo } from '@/components/shop-branding';
 import type { Shop } from '@/components/shops/types';
-import {Link} from '@inertiajs/react';
 
 export default function ShopCard({
     shop,
@@ -17,27 +18,13 @@ export default function ShopCard({
         >
             <Link href={shop.store_url} className="flex h-full flex-col">
                 <div className="relative">
-                    <div className="aspect-[3/1] bg-muted">
-                        {shop.cover_url && (
-                            <img
-                                src={shop.cover_url}
-                                alt=""
-                                loading="lazy"
-                                className="size-full object-cover"
-                            />
-                        )}
-                    </div>
+                    <ShopCover
+                        url={shop.cover_url}
+                        loading="lazy"
+                        className="aspect-[3/1] w-full bg-muted"
+                    />
                     <div className="absolute -bottom-6 left-3 flex size-12 items-center justify-center overflow-hidden rounded-lg border-2 border-background bg-background shadow-sm">
-                        {shop.logo_url ? (
-                            <img
-                                src={shop.logo_url}
-                                alt=""
-                                loading="lazy"
-                                className="size-full object-contain"
-                            />
-                        ) : (
-                            <Store className="size-5 text-muted-foreground" />
-                        )}
+                        <ShopLogo url={shop.logo_url} loading="lazy" />
                     </div>
                 </div>
                 <div className="flex flex-1 flex-col gap-1 p-3 pt-8">
