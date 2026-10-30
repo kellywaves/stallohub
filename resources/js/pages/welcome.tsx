@@ -1,15 +1,14 @@
 import { Head, usePage } from '@inertiajs/react';
+import SiteFooter from '@/components/site-footer';
 import { FeaturesSection } from '@/components/welcome/features-section';
 import { HeroSection } from '@/components/welcome/hero-section';
 import type { StartSelling } from '@/components/welcome/hero-section';
 import { HowItWorksSection } from '@/components/welcome/how-it-works-section';
-import { WelcomeFooter } from '@/components/welcome/welcome-footer';
 import { WelcomeHeader } from '@/components/welcome/welcome-header';
 import { dashboard, register } from '@/routes';
 import { show as onboardingShow } from '@/routes/onboarding';
 
 const appName = import.meta.env.VITE_APP_NAME ?? 'StalloHub';
-const currentYear = new Date().getFullYear();
 
 export default function Welcome() {
     const { auth } = usePage<{
@@ -37,7 +36,7 @@ export default function Welcome() {
                     <FeaturesSection startSelling={startSelling} />
                 </main>
 
-                <WelcomeFooter appName={appName} currentYear={currentYear} />
+                <SiteFooter />
             </div>
         </>
     );

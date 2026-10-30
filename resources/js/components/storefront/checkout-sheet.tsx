@@ -1,4 +1,5 @@
 import { useForm } from '@inertiajs/react';
+import { Lock } from 'lucide-react';
 import { useState } from 'react';
 import type { FormEvent, ReactElement } from 'react';
 import AddressPicker, { emptyAddress } from '@/components/address-picker';
@@ -29,6 +30,7 @@ import {
     SheetTitle,
 } from '@/components/ui/sheet';
 import { Spinner } from '@/components/ui/spinner';
+import { privacy, refunds, terms } from '@/routes';
 import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/utils';
 import { couponCheck } from '@/routes/storefront';
@@ -302,6 +304,39 @@ export default function CheckoutSheet({
                     </div>
 
                     <SheetFooter>
+                        <p className="text-center text-xs text-muted-foreground [&_a]:underline [&_a]:underline-offset-2">
+                            {payOnline && (
+                                <span className="mb-1 flex items-center justify-center gap-1">
+                                    <Lock className="size-3" />
+                                    Payment is processed securely by Paystack.
+                                </span>
+                            )}
+                            By placing this order, you agree to the{' '}
+                            <a
+                                href={terms.url()}
+                                target="_blank"
+                                rel="noopener"
+                            >
+                                Terms
+                            </a>
+                            ,{' '}
+                            <a
+                                href={privacy.url()}
+                                target="_blank"
+                                rel="noopener"
+                            >
+                                Privacy policy
+                            </a>{' '}
+                            and{' '}
+                            <a
+                                href={refunds.url()}
+                                target="_blank"
+                                rel="noopener"
+                            >
+                                Refund policy
+                            </a>
+                            .
+                        </p>
                         <Button
                             type="submit"
                             size="lg"

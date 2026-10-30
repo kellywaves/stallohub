@@ -11,7 +11,10 @@ import type {
     OrderBusiness,
     PublicOrder,
 } from '@/components/public-order/types';
+import SiteFooter from '@/components/site-footer';
 import { formatMoney } from '@/lib/money';
+import { supportMailto, useSupportEmail } from '@/lib/support';
+import { refunds } from '@/routes';
 
 interface Props {
     order: PublicOrder;
@@ -19,6 +22,7 @@ interface Props {
 }
 
 export default function PublicOrderPage({ order, business }: Props) {
+    const supportEmail = useSupportEmail();
     const money = (amount: string) => formatMoney(amount, order.currency);
     const isPaid = order.payment_status === 'paid';
     const isClosed = ['cancelled', 'expired'].includes(order.status);
@@ -74,6 +78,35 @@ export default function PublicOrderPage({ order, business }: Props) {
                         </Button>
                     )}
 
+                    <section className="grid gap-1 border bg-background p-4 text-sm">
+                        <p className="font-medium">
+                            Need help with this order?
+                        </p>
+                        <p className="text-muted-foreground">
+                            Message {business.name} first
+                            {business.whatsapp_url ? ' on WhatsApp' : ''}. For
+                            payment problems, or if the shop doesn't respond,{' '}
+                            <a
+                                className="font-medium text-primary underline-offset-4 hover:underline"
+                                href={supportMailto(
+                                    supportEmail,
+                                    `Help with order #${order.order_number} at ${business.name}`,
+                                    `Order link: ${window.location.href}\nWhat happened:`,
+                                )}
+                            >
+                                contact StalloHub support
+                            </a>
+                            . See our{' '}
+                            <Link
+                                href={refunds()}
+                                className="font-medium text-primary underline-offset-4 hover:underline"
+                            >
+                                refund policy
+                            </Link>
+                            .
+                        </p>
+                    </section>
+
                     {business.store_url && (
                         <Link
                             href={business.store_url}
@@ -83,6 +116,8 @@ export default function PublicOrderPage({ order, business }: Props) {
                         </Link>
                     )}
                 </div>
+
+                <SiteFooter />
             </div>
         </>
     );

@@ -127,6 +127,18 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Support
+    |--------------------------------------------------------------------------
+    |
+    | Where shoppers and businesses reach StalloHub. Shown on the help, legal and
+    | order pages, in the site footer, and in the dashboard.
+    |
+    */
+
+    'support_email' => env('SUPPORT_EMAIL', 'stallohub@proton.me'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Super Admin
     |--------------------------------------------------------------------------
     |

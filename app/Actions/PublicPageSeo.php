@@ -26,6 +26,22 @@ final readonly class PublicPageSeo
             'title' => 'Open your online shop',
             'description' => 'Sign up with your phone number, add your products and get a store link to share on WhatsApp, Instagram and Facebook. Customers pay with mobile money or card.',
         ],
+        'help' => [
+            'title' => 'Help & contact',
+            'description' => 'Questions about an order, a payment or selling on Stallohub? Find answers or contact our support team.',
+        ],
+        'privacy' => [
+            'title' => 'Privacy policy',
+            'description' => 'What personal information Stallohub collects, why, who we share it with, and the choices you have.',
+        ],
+        'terms' => [
+            'title' => 'Terms of service',
+            'description' => 'The rules for shopping and selling on Stallohub.',
+        ],
+        'refunds' => [
+            'title' => 'Refunds & disputes',
+            'description' => 'How refunds, returns and order problems are handled between shoppers, shops and Stallohub.',
+        ],
         'shops.index' => [
             'title' => 'Shops near you',
             'description' => 'Find shops near you on the map and order straight from their Stallohub store.',

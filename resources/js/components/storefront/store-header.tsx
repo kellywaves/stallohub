@@ -1,4 +1,4 @@
-import { MapPin } from 'lucide-react';
+import { BadgeCheck, MapPin } from 'lucide-react';
 import { useState } from 'react';
 import { ShopCover, ShopLogo } from '@/components/shop-branding';
 import type { Business } from '@/components/storefront/types';
@@ -37,6 +37,11 @@ export default function StoreHeader({ business }: { business: Business }) {
                 <h1 className="mt-3 text-lg font-semibold break-words sm:text-2xl">
                     {name}
                 </h1>
+
+                <p className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-primary">
+                    <BadgeCheck className="size-3.5" />
+                    Reviewed by StalloHub
+                </p>
 
                 {city && (
                     <p className="mt-1 flex flex-wrap items-center gap-1 text-sm text-muted-foreground">
