@@ -11,7 +11,8 @@ final readonly class ChargePaystackMobileMoney
 {
     /**
      * Sends a mobile money approval prompt to the customer's phone. Paystack answers "pay_offline"
-     * while it waits for the customer; the outcome arrives later through the webhook.
+     * while it waits for the customer; the outcome arrives later through the webhook. "send_otp"
+     * (the number needs a one-time code) and "success" (approved at once) are left to the caller.
      *
      * @param  array<string, mixed>  $payload  Must include mobile_money: {phone, provider}.
      * @return array<string, mixed> The charge data (status, display_text, reference).
@@ -25,7 +26,7 @@ final readonly class ChargePaystackMobileMoney
         $data = $response->json('data');
 
         if (! $response->successful() || $response->json('status') !== true || ! is_array($data)
-            || ! in_array($data['status'] ?? null, ['pay_offline', 'pending', 'success'], true)) {
+            || ! in_array($data['status'] ?? null, ['pay_offline', 'pending', 'success', 'send_otp'], true)) {
             $message = is_array($data) && is_string($data['message'] ?? null) ? $data['message'] : null;
 
             throw $message !== null

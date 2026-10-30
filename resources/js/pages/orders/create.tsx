@@ -32,11 +32,14 @@ import {
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import {
-    NativeSelect,
-    NativeSelectOption,
-} from '@/components/ui/native-select';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
 import { Spinner } from '@/components/ui/spinner';
 import { Textarea } from '@/components/ui/textarea';
 import { useMoney } from '@/lib/money';
@@ -477,26 +480,37 @@ export default function CreateOrder({
                                         htmlFor="payment_method"
                                         error={error('payment_method')}
                                     >
-                                        <NativeSelect
-                                            id="payment_method"
-                                            className="w-full"
+                                        <Select
                                             value={channel}
-                                            onChange={(event) =>
+                                            onValueChange={(value) =>
                                                 chooseCollection(
                                                     collection,
-                                                    event.target.value,
+                                                    value,
                                                 )
                                             }
                                         >
-                                            {paymentMethods.map((method) => (
-                                                <NativeSelectOption
-                                                    key={method.value}
-                                                    value={method.value}
-                                                >
-                                                    {method.label}
-                                                </NativeSelectOption>
-                                            ))}
-                                        </NativeSelect>
+                                            <SelectTrigger
+                                                id="payment_method"
+                                                className="w-full"
+                                                aria-invalid={Boolean(
+                                                    error('payment_method'),
+                                                )}
+                                            >
+                                                <SelectValue placeholder="Choose a payment method" />
+                                            </SelectTrigger>
+                                            <SelectContent>
+                                                {paymentMethods.map(
+                                                    (method) => (
+                                                        <SelectItem
+                                                            key={method.value}
+                                                            value={method.value}
+                                                        >
+                                                            {method.label}
+                                                        </SelectItem>
+                                                    ),
+                                                )}
+                                            </SelectContent>
+                                        </Select>
                                     </Field>
                                 )}
 
