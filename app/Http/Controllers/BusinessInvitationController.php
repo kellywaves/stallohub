@@ -23,15 +23,15 @@ final class BusinessInvitationController extends Controller
         $invitation = BusinessInvitation::findByPlainToken($token);
 
         if ($invitation === null) {
-            return $this->invalid(__('This invitation link is invalid. Check that you opened the full link from the email.'));
+            return $this->invalid(__('This invitation link is invalid. Check that you opened the full link from the message.'));
         }
 
         $user = $request->user();
 
-        if ($user instanceof User && $this->onlyNeedsVerifiedEmail($acceptInvitation, $invitation, $user)) {
+        if ($user instanceof User && $this->onlyNeedsVerifiedPhone($acceptInvitation, $invitation, $user)) {
             $request->session()->put('url.intended', $request->fullUrl());
 
-            return to_route('verification.notice');
+            return to_route('phone-verification.show');
         }
 
         $reason = $acceptInvitation->refusalReason($invitation, $user instanceof User ? $user : null);
@@ -49,7 +49,7 @@ final class BusinessInvitationController extends Controller
             return Inertia::render('invitations/accept', $props);
         }
 
-        if (User::query()->whereRaw('lower(email) = ?', [mb_strtolower($invitation->email)])->exists()) {
+        if ($invitation->inviteeHasAccount()) {
             Inertia::flash('toast', ['type' => 'info', 'message' => __('Log in to accept your invitation to :business.', ['business' => $invitation->business->name])]);
 
             return redirect()->guest(route('login'));
@@ -62,13 +62,13 @@ final class BusinessInvitationController extends Controller
     }
 
     /**
-     * The right person with a usable invitation, held back only by an unverified email: send them to verify,
-     * then Fortify returns them here through the intended URL.
+     * The invited phone's owner with a usable invitation, held back only by an unverified phone: send them
+     * to verify it, then the verification step returns them here through the intended URL.
      */
-    private function onlyNeedsVerifiedEmail(AcceptBusinessInvitation $acceptInvitation, BusinessInvitation $invitation, User $user): bool
+    private function onlyNeedsVerifiedPhone(AcceptBusinessInvitation $acceptInvitation, BusinessInvitation $invitation, User $user): bool
     {
-        return ! $user->hasVerifiedEmail()
-            && $invitation->isFor($user)
+        return $user->phone_verified_at === null
+            && ($acceptInvitation->awaitsPhoneVerification($invitation, $user) || $invitation->isFor($user))
             && $acceptInvitation->refusalReason($invitation) === null;
     }
 
@@ -78,13 +78,14 @@ final class BusinessInvitationController extends Controller
     }
 
     /**
-     * @return array{business: string, role: string, email: string, name: string|null, expires_at: string}
+     * @return array{business: string, role: string, phone: string, email: string|null, name: string|null, expires_at: string}
      */
     private function summary(BusinessInvitation $invitation): array
     {
         return [
             'business' => $invitation->business->name,
             'role' => str($invitation->role)->replace('-', ' ')->title()->toString(),
+            'phone' => $invitation->phone,
             'email' => $invitation->email,
             'name' => $invitation->name,
             'expires_at' => $invitation->expires_at->toIso8601String(),

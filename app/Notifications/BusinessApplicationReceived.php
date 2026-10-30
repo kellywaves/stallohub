@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Notifications;
 
 use App\Models\Business;
+use App\Models\User;
+use App\Notifications\Messages\SmsMessage;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -25,9 +27,14 @@ final class BusinessApplicationReceived extends Notification implements ShouldQu
     /**
      * @return array<int, string>
      */
-    public function via(object $notifiable): array
+    public function via(User $notifiable): array
     {
-        return ['mail'];
+        return $notifiable->preferredChannels();
+    }
+
+    public function toSms(User $notifiable): SmsMessage
+    {
+        return new SmsMessage("We've received your StalloHub application for {$this->business->name}. We'll text you once it's reviewed.");
     }
 
     public function toMail(object $notifiable): MailMessage

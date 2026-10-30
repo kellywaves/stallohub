@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Requests;
 
 use App\Concerns\LocationValidationRules;
+use App\Concerns\NormalizesPhoneInput;
 use App\Enums\BusinessType;
 use App\Models\Business;
 use Illuminate\Contracts\Validation\ValidationRule;
@@ -15,6 +16,7 @@ use Illuminate\Validation\Rules\File;
 final class OnboardBusinessRequest extends FormRequest
 {
     use LocationValidationRules;
+    use NormalizesPhoneInput;
 
     /**
      * @return array<string, array<int, string>>
@@ -23,8 +25,18 @@ final class OnboardBusinessRequest extends FormRequest
     {
         return [
             'owner_name' => ['required', 'string', 'max:255'],
-            'owner_email' => ['required', 'string', 'email', 'max:255'],
-            'owner_phone' => ['nullable', 'string', 'max:20'],
+            'owner_phone' => ['required', 'string', 'regex:'.self::PHONE_PATTERN],
+            'owner_email' => ['nullable', 'string', 'email', 'max:255'],
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public static function ownerMessages(): array
+    {
+        return [
+            'owner_phone.regex' => __('Enter a valid phone number.'),
         ];
     }
 
@@ -60,6 +72,14 @@ final class OnboardBusinessRequest extends FormRequest
     }
 
     /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return self::ownerMessages();
+    }
+
+    /**
      * @return array<string, mixed>
      */
     public function businessDetails(): array
@@ -68,14 +88,19 @@ final class OnboardBusinessRequest extends FormRequest
     }
 
     /**
-     * @return array{name: string, email: string, phone: string|null}
+     * @return array{name: string, phone: string, email: string|null}
      */
     public function owner(): array
     {
         return [
             'name' => $this->string('owner_name')->toString(),
-            'email' => $this->string('owner_email')->toString(),
-            'phone' => $this->input('owner_phone'),
+            'phone' => $this->string('owner_phone')->toString(),
+            'email' => $this->filled('owner_email') ? $this->string('owner_email')->toString() : null,
         ];
+    }
+
+    protected function prepareForValidation(): void
+    {
+        $this->normalizePhoneInput('owner_phone');
     }
 }

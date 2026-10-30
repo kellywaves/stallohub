@@ -33,7 +33,7 @@ import { store as reject } from '@/routes/admin/businesses/rejection';
 import type { RouteFormDefinition } from '@/wayfinder';
 
 export type BusinessApplication = {
-    applicant: { name: string; email: string; phone: string | null };
+    applicant: { name: string; email: string | null; phone: string };
     submitted_at: string | null;
     reviewed_at: string | null;
     reviewer: string | null;
@@ -79,9 +79,9 @@ export default function ApplicationReviewCard({
                 <CardTitle>Application</CardTitle>
                 <CardDescription>
                     Applied by {application.applicant.name} (
-                    {application.applicant.email}
-                    {application.applicant.phone &&
-                        `, ${application.applicant.phone}`}
+                    {[application.applicant.email, application.applicant.phone]
+                        .filter(Boolean)
+                        .join(', ')}
                     )
                     {application.submitted_at &&
                         ` · submitted ${new Date(application.submitted_at).toLocaleString()}`}

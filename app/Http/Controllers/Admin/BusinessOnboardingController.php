@@ -111,7 +111,7 @@ final class BusinessOnboardingController extends Controller
         $business->load([
             'creator:id,name,email,phone',
             'reviewer:id,name',
-            'members:id,name,email',
+            'members:id,name,email,phone',
             'invitations' => fn (HasMany $query): HasMany => $query->with('inviter:id,name')->latest(),
         ]);
 

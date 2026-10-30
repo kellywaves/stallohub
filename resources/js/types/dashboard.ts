@@ -33,7 +33,12 @@ export type PlatformOnboardingItem = {
     status: string;
     status_label: string;
     submitted_at: string | null;
-    creator: { id: number; name: string; email: string } | null;
+    creator: {
+        id: number;
+        name: string;
+        email: string | null;
+        phone: string;
+    } | null;
 };
 
 export type PlatformPaymentHealthData = {
@@ -180,7 +185,7 @@ export type PayoutSummaryData = {
 };
 
 export type DashboardPageProps = {
-    variant: "platform" | "business" | "no_business";
+    variant: 'platform' | 'business' | 'no_business';
     range: string;
     rangeOptions: RangeOption[];
     currency?: string;

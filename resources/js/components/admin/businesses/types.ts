@@ -22,7 +22,12 @@ export type BusinessListItem = {
     status: BusinessStatus;
     members_count: number;
     created_at: string;
-    invitations: Array<{ id: string; email: string; expires_at: string }>;
+    invitations: Array<{
+        id: string;
+        email: string | null;
+        phone: string;
+        expires_at: string;
+    }>;
 };
 
 export type BusinessDetails = {
@@ -45,14 +50,19 @@ export type BusinessDetails = {
     description: string | null;
     store_url: string;
     created_at: string;
-    members: Array<{ id: string; name: string; email: string }>;
+    members: Array<{
+        id: string;
+        name: string;
+        email: string | null;
+        phone: string;
+    }>;
 };
 
 export type BusinessInvitation = {
     id: string;
     name: string | null;
-    email: string;
-    phone: string | null;
+    email: string | null;
+    phone: string;
     role: string;
     expires_at: string;
     accepted_at: string | null;
@@ -65,7 +75,8 @@ export type BusinessInvitation = {
 export type InvitationSummary = {
     business: string;
     role: string;
-    email: string;
+    phone: string;
+    email: string | null;
     name: string | null;
     expires_at: string;
 };

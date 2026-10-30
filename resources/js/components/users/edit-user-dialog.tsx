@@ -1,5 +1,5 @@
 import { Form } from '@inertiajs/react';
-import { Mail, ShieldCheck, User as UserIcon } from 'lucide-react';
+import { Mail, Phone, ShieldCheck, User as UserIcon } from 'lucide-react';
 import { useState } from 'react';
 import type { ReactNode } from 'react';
 import UserController from '@/actions/App/Http/Controllers/UserController';
@@ -71,7 +71,7 @@ export default function EditUserDialog({
 
     const formFields = (errors: Record<string, string | undefined>) => (
         <div className="space-y-5">
-            <div className="mt-5  border bg-muted/30 p-4">
+            <div className="mt-5 border bg-muted/30 p-4">
                 <div className="mb-3 flex items-start gap-3">
                     <span className="flex size-9 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary">
                         <UserIcon className="size-4" />
@@ -99,7 +99,36 @@ export default function EditUserDialog({
                 <InputError message={errors.name} className="mt-1" />
             </div>
 
-            <div className=" border bg-muted/30 p-4">
+            <div className="border bg-muted/30 p-4">
+                <div className="mb-3 flex items-start gap-3">
+                    <span className="flex size-9 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary">
+                        <Phone className="size-4" />
+                    </span>
+                    <div className="min-w-0">
+                        <Label
+                            htmlFor="edit-phone"
+                            className="text-sm font-semibold"
+                        >
+                            Phone number
+                        </Label>
+                        <p className="mt-0.5 text-xs text-muted-foreground">
+                            Used to sign in with a code sent by SMS.
+                        </p>
+                    </div>
+                </div>
+                <Input
+                    id="edit-phone"
+                    name="phone"
+                    type="tel"
+                    placeholder="024 123 4567"
+                    defaultValue={user.phone}
+                    required
+                    autoComplete="tel"
+                />
+                <InputError message={errors.phone} className="mt-1" />
+            </div>
+
+            <div className="border bg-muted/30 p-4">
                 <div className="mb-3 flex items-start gap-3">
                     <span className="flex size-9 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary">
                         <Mail className="size-4" />
@@ -109,10 +138,10 @@ export default function EditUserDialog({
                             htmlFor="edit-email"
                             className="text-sm font-semibold"
                         >
-                            Email address
+                            Email address (optional)
                         </Label>
                         <p className="mt-0.5 text-xs text-muted-foreground">
-                            Used to sign in and receive notifications.
+                            Used to receive notifications.
                         </p>
                     </div>
                 </div>
@@ -120,13 +149,12 @@ export default function EditUserDialog({
                     id="edit-email"
                     name="email"
                     type="email"
-                    defaultValue={user.email}
-                    required
+                    defaultValue={user.email ?? ''}
                 />
                 <InputError message={errors.email} className="mt-1" />
             </div>
 
-            <div className="space-y-3  border bg-muted/30 p-4">
+            <div className="space-y-3 border bg-muted/30 p-4">
                 <div className="flex items-start gap-3">
                     <span className="flex size-9 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary">
                         <ShieldCheck className="size-4" />
@@ -158,7 +186,7 @@ export default function EditUserDialog({
             </div>
 
             {availableRoles.length > 0 && (
-                <div className="overflow-hidden  border">
+                <div className="overflow-hidden border">
                     <div className="border-b bg-muted/40 p-4">
                         <div className="flex items-start gap-3">
                             <span className="flex size-9 shrink-0 items-center justify-center rounded-md bg-background text-muted-foreground shadow-xs">

@@ -1,8 +1,8 @@
-import { Form } from "@inertiajs/react";
-import { useState } from "react";
-import type { ReactNode } from "react";
-import InputError from "@/components/input-error";
-import { Button } from "@/components/ui/button";
+import { Form } from '@inertiajs/react';
+import { useState } from 'react';
+import type { ReactNode } from 'react';
+import InputError from '@/components/input-error';
+import { Button } from '@/components/ui/button';
 import {
     Dialog,
     DialogContent,
@@ -11,11 +11,11 @@ import {
     DialogHeader,
     DialogTitle,
     DialogTrigger,
-} from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Spinner } from "@/components/ui/spinner";
-import { update as updateOwner } from "@/routes/admin/businesses/owner";
+} from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Spinner } from '@/components/ui/spinner';
+import { update as updateOwner } from '@/routes/admin/businesses/owner';
 
 interface ChangeOwnerDialogProps {
     businessSlug: string;
@@ -36,7 +36,8 @@ export default function ChangeOwnerDialog({
                     <DialogTitle>Change owner</DialogTitle>
                     <DialogDescription>
                         The current owner invitation will be revoked and a new
-                        one sent to this person.
+                        one texted to this person, and emailed too if you add an
+                        email.
                     </DialogDescription>
                 </DialogHeader>
 
@@ -59,29 +60,31 @@ export default function ChangeOwnerDialog({
                             </div>
 
                             <div className="grid gap-2">
-                                <Label htmlFor="owner_email">Owner email</Label>
+                                <Label htmlFor="owner_phone">Owner phone</Label>
                                 <Input
-                                    id="owner_email"
-                                    name="owner_email"
-                                    type="email"
+                                    id="owner_phone"
+                                    name="owner_phone"
+                                    type="tel"
+                                    autoComplete="tel"
+                                    placeholder="024 111 1111"
                                     required
                                 />
-                                <InputError message={errors.owner_email} />
+                                <InputError message={errors.owner_phone} />
                             </div>
 
                             <div className="grid gap-2">
-                                <Label htmlFor="owner_phone">
-                                    Owner phone{" "}
+                                <Label htmlFor="owner_email">
+                                    Owner email{' '}
                                     <span className="font-normal text-muted-foreground">
                                         (optional)
                                     </span>
                                 </Label>
                                 <Input
-                                    id="owner_phone"
-                                    name="owner_phone"
-                                    type="tel"
+                                    id="owner_email"
+                                    name="owner_email"
+                                    type="email"
                                 />
-                                <InputError message={errors.owner_phone} />
+                                <InputError message={errors.owner_email} />
                             </div>
 
                             <DialogFooter>

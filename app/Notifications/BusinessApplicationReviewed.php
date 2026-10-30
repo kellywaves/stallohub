@@ -6,6 +6,8 @@ namespace App\Notifications;
 
 use App\Enums\BusinessStatus;
 use App\Models\Business;
+use App\Models\User;
+use App\Notifications\Messages\SmsMessage;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -26,9 +28,20 @@ final class BusinessApplicationReviewed extends Notification implements ShouldQu
     /**
      * @return array<int, string>
      */
-    public function via(object $notifiable): array
+    public function via(User $notifiable): array
     {
-        return ['mail'];
+        return $notifiable->preferredChannels();
+    }
+
+    public function toSms(User $notifiable): SmsMessage
+    {
+        $name = $this->business->name;
+
+        return new SmsMessage(match ($this->business->status) {
+            BusinessStatus::Active => "Good news! {$name} is now live on StalloHub.",
+            BusinessStatus::ChangesRequested => "Your StalloHub application for {$name} needs changes: ".route('onboarding.show'),
+            default => "Your StalloHub application for {$name} was not approved: {$this->business->review_note}",
+        });
     }
 
     public function toMail(object $notifiable): MailMessage

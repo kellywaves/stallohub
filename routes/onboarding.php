@@ -14,7 +14,7 @@ use App\Http\Controllers\Onboarding\ApplicationSubmissionController;
 use App\Http\Controllers\Onboarding\BusinessApplicationController;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware(['auth', 'verified'])->prefix('onboarding')->name('onboarding.')->group(function (): void {
+Route::middleware(['auth', 'phone.verified'])->prefix('onboarding')->name('onboarding.')->group(function (): void {
     Route::get('/', [BusinessApplicationController::class, 'show'])->name('show');
     Route::post('/', [BusinessApplicationController::class, 'store'])->name('start');
     Route::get('details', [ApplicationDetailsController::class, 'edit'])->name('details.edit');

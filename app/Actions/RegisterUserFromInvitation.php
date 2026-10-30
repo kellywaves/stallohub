@@ -17,35 +17,48 @@ final readonly class RegisterUserFromInvitation
     }
 
     /**
-     * The invitation link was delivered to this email address, so opening it proves ownership of the address.
+     * Creates the account for someone opening an invitation link, which was texted to the
+     * invitation phone and, when the invitation has an email, emailed there too.
+     *
+     * An SMS-only link proves the phone, so it is marked verified. When the link was also emailed
+     * there is no telling which copy was opened, so neither is verified and the phone must be
+     * confirmed by code; the inviter chose both values, so trusting the email would let a crafted
+     * invitation claim someone else's address. The email is only copied when no other account
+     * holds it; callers send people whose phone already has an account to log in instead.
      */
     public function handle(BusinessInvitation $invitation, string $name, string $password): User
     {
         return DB::transaction(function () use ($invitation, $name, $password): User {
+            $email = $this->unclaimedEmail($invitation);
+
             $user = User::query()->create([
                 'name' => $name,
-                'email' => $invitation->email,
-                'phone' => $this->unclaimedPhone($invitation->phone),
+                'email' => $email,
+                'phone' => $invitation->phone,
                 'password' => $password,
                 'status' => UserStatus::Active,
-                'email_verified_at' => now(),
+                'phone_verified_at' => $invitation->email === null ? now() : null,
             ]);
 
-            $this->acceptInvitation->handle($invitation, $user);
+            $this->acceptInvitation->forNewAccount($invitation, $user);
 
             return $user;
         });
     }
 
     /**
-     * Phone numbers are unique per user, so only carry it over when no other account already uses it.
+     * The invitation email, unless another account (even an unverified or deleted one) already uses it.
      */
-    private function unclaimedPhone(?string $phone): ?string
+    private function unclaimedEmail(BusinessInvitation $invitation): ?string
     {
-        if ($phone === null || User::query()->where('phone', $phone)->exists()) {
+        if ($invitation->email === null) {
             return null;
         }
 
-        return $phone;
+        $isTaken = User::withTrashed()
+            ->whereRaw('lower(email) = ?', [mb_strtolower($invitation->email)])
+            ->exists();
+
+        return $isTaken ? null : $invitation->email;
     }
 }

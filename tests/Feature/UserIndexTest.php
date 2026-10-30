@@ -33,3 +33,21 @@ test('the users list shows roles a user holds inside businesses', function (): v
                 ['role' => Role::BUSINESS_OWNER, 'business' => 'Qwamtech GH'],
             ]));
 });
+
+test('admins can update a user and clear their email', function (): void {
+    $admin = User::factory()->create();
+    setPermissionsTeamId(null);
+    $admin->assignRole(Role::SUPER_ADMIN);
+    $user = User::factory()->create();
+
+    $this->actingAs($admin)->put(route('users.update', $user), [
+        'name' => 'Ama Mensah',
+        'phone' => '0241234567',
+        'email' => '',
+    ])->assertSessionHasNoErrors()->assertRedirect(route('users.index'));
+
+    expect($user->refresh())
+        ->name->toBe('Ama Mensah')
+        ->phone->toBe('+233241234567')
+        ->email->toBeNull();
+});

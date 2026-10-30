@@ -12,8 +12,9 @@ export default function OwnerStep({ form, field }: Props) {
     return (
         <div className="grid gap-4">
             <p className="text-sm text-muted-foreground">
-                We'll email this person a link to activate the business. If they
-                already have an account, they'll accept after logging in.
+                We'll text this person a link to activate the business, and
+                email it too if you add an email. If they already have an
+                account, they'll accept after logging in.
             </p>
 
             <FormField
@@ -29,27 +30,28 @@ export default function OwnerStep({ form, field }: Props) {
             </FormField>
 
             <FormField
+                label="Owner phone"
+                htmlFor="owner_phone"
+                error={form.errors.owner_phone}
+            >
+                <Input
+                    {...field('owner_phone')}
+                    type="tel"
+                    autoComplete="tel"
+                    placeholder="024 111 1111"
+                />
+            </FormField>
+
+            <FormField
                 label="Owner email"
                 htmlFor="owner_email"
                 error={form.errors.owner_email}
+                optional
             >
                 <Input
                     {...field('owner_email')}
                     type="email"
                     placeholder="kofi@example.com"
-                />
-            </FormField>
-
-            <FormField
-                label="Owner phone"
-                htmlFor="owner_phone"
-                error={form.errors.owner_phone}
-                optional
-            >
-                <Input
-                    {...field('owner_phone')}
-                    type="tel"
-                    placeholder="024 111 1111"
                 />
             </FormField>
 

@@ -65,7 +65,7 @@ export default function BusinessesIndex({
                 if (invitation) {
                     return (
                         <span className="text-sm text-muted-foreground">
-                            Invited {invitation.email}
+                            Invited {invitation.email ?? invitation.phone}
                         </span>
                     );
                 }

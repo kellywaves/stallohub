@@ -30,7 +30,7 @@ final class UserFactory extends Factory
         return [
             'name' => fake()->name(),
             'email' => fake()->unique()->safeEmail(),
-            'phone' => fake()->unique()->e164PhoneNumber(),
+            'phone' => '+23324'.fake()->unique()->numerify('#######'),
             'status' => UserStatus::Active,
             'email_verified_at' => now(),
             'phone_verified_at' => now(),
@@ -43,11 +43,33 @@ final class UserFactory extends Factory
     }
 
     /**
-     * Indicate that the model's email address should be unverified.
+     * Indicate that the model's email and phone number should be unverified.
      */
     public function unverified(): static
     {
         return $this->state(fn (array $attributes): array => [
+            'email_verified_at' => null,
+            'phone_verified_at' => null,
+        ]);
+    }
+
+    /**
+     * Indicate that the model has no password.
+     */
+    public function withoutPassword(): static
+    {
+        return $this->state(fn (array $attributes): array => [
+            'password' => null,
+        ]);
+    }
+
+    /**
+     * Indicate that the model has no email address.
+     */
+    public function withoutEmail(): static
+    {
+        return $this->state(fn (array $attributes): array => [
+            'email' => null,
             'email_verified_at' => null,
         ]);
     }

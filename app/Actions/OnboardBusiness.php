@@ -24,7 +24,7 @@ final readonly class OnboardBusiness
 
     /**
      * @param  array<string, mixed>  $details
-     * @param  array{email: string, name?: string|null, phone?: string|null}  $owner
+     * @param  array{phone: string, name?: string|null, email?: string|null}  $owner
      */
     public function handle(array $details, array $owner, User $admin, ?UploadedFile $logo = null, ?UploadedFile $cover = null): Business
     {

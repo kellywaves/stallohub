@@ -249,5 +249,23 @@ test('the onboarding pages need a verified account', function (): void {
 
     $this->actingAs(User::factory()->unverified()->create())
         ->get(route('onboarding.show'))
-        ->assertRedirect(route('verification.notice'));
+        ->assertRedirect(route('phone-verification.show'));
+});
+
+test('an applicant without email is notified by sms when the application is received', function (): void {
+    $merchant = User::factory()->withoutEmail()->create();
+    $business = completeApplication($merchant);
+
+    $this->actingAs($merchant)->post(route('onboarding.submit'))->assertRedirect(route('onboarding.review'));
+
+    Notification::assertSentTo($merchant, BusinessApplicationReceived::class, fn (BusinessApplicationReceived $notification, array $channels): bool => $channels === ['sms']
+        && $notification->toSms($merchant)->content === "We've received your StalloHub application for {$business->name}. We'll text you once it's reviewed.");
+});
+
+test('an applicant with email still gets mail when the application is received', function (): void {
+    completeApplication($this->merchant);
+
+    $this->actingAs($this->merchant)->post(route('onboarding.submit'));
+
+    Notification::assertSentTo($this->merchant, BusinessApplicationReceived::class, fn ($notification, array $channels): bool => $channels === ['mail']);
 });

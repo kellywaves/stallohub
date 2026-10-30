@@ -1,12 +1,12 @@
-import { Form, Head } from "@inertiajs/react";
-import type { InvitationSummary } from "@/components/admin/businesses/types";
-import InputError from "@/components/input-error";
-import PasswordInput from "@/components/password-input";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Spinner } from "@/components/ui/spinner";
-import { register } from "@/routes/invitations";
+import { Form, Head } from '@inertiajs/react';
+import type { InvitationSummary } from '@/components/admin/businesses/types';
+import InputError from '@/components/input-error';
+import PasswordInput from '@/components/password-input';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Spinner } from '@/components/ui/spinner';
+import { register } from '@/routes/invitations';
 
 type Props = {
     token: string;
@@ -24,29 +24,42 @@ export default function RegisterFromInvitation({
             <Head title={`Join ${invitation.business}`} />
 
             <div className="mb-6 rounded-lg border bg-muted/40 p-4 text-sm">
-                You've been invited to <strong>{invitation.business}</strong> as{" "}
+                You've been invited to <strong>{invitation.business}</strong> as{' '}
                 <strong>{invitation.role}</strong>. Set a password to activate
                 your account.
             </div>
 
             <Form
                 {...register.form(token)}
-                resetOnError={["password", "password_confirmation"]}
+                resetOnError={['password', 'password_confirmation']}
                 disableWhileProcessing
                 className="flex flex-col gap-6"
             >
                 {({ processing, errors }) => (
                     <div className="grid gap-6">
                         <div className="grid gap-2">
-                            <Label htmlFor="email">Email address</Label>
+                            <Label htmlFor="phone">Phone number</Label>
                             <Input
-                                id="email"
-                                type="email"
-                                value={invitation.email}
+                                id="phone"
+                                type="tel"
+                                value={invitation.phone}
                                 disabled
                                 readOnly
                             />
                         </div>
+
+                        {invitation.email && (
+                            <div className="grid gap-2">
+                                <Label htmlFor="email">Email address</Label>
+                                <Input
+                                    id="email"
+                                    type="email"
+                                    value={invitation.email}
+                                    disabled
+                                    readOnly
+                                />
+                            </div>
+                        )}
 
                         <div className="grid gap-2">
                             <Label htmlFor="name">Name</Label>
@@ -56,7 +69,7 @@ export default function RegisterFromInvitation({
                                 required
                                 autoFocus
                                 autoComplete="name"
-                                defaultValue={invitation.name ?? ""}
+                                defaultValue={invitation.name ?? ''}
                             />
                             <InputError message={errors.name} />
                         </div>
@@ -101,6 +114,6 @@ export default function RegisterFromInvitation({
 }
 
 RegisterFromInvitation.layout = {
-    title: "Activate your account",
-    description: "Finish setting up your account to get started",
+    title: 'Activate your account',
+    description: 'Finish setting up your account to get started',
 };

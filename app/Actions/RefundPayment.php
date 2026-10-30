@@ -48,7 +48,7 @@ final readonly class RefundPayment
                     (string) $payment->provider_transaction_id,
                     $amountMinor,
                     $currency,
-                    __('Refund for :reference by :email', ['reference' => $payment->reference, 'email' => $requestedBy->email]),
+                    __('Refund for :reference by :email', ['reference' => $payment->reference, 'email' => $requestedBy->email ?? $requestedBy->phone]),
                 );
             } catch (PaystackException $exception) {
                 throw ValidationException::withMessages(['refund' => $exception->getMessage()]);

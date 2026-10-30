@@ -258,7 +258,7 @@ export function PlatformDashboard({
                                                 </Badge>
                                             </div>
                                             <div className="text-[11px] text-muted-foreground">
-                                                Applicant: {biz.creator?.name ?? "—"} ({biz.creator?.email ?? "—"})
+                                                Applicant: {biz.creator?.name ?? "—"} ({biz.creator?.email ?? biz.creator?.phone ?? "—"})
                                             </div>
                                         </div>
 
