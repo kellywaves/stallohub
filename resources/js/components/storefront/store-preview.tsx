@@ -11,12 +11,11 @@ import { formatMoney } from '@/lib/money';
  * at a new one) to change what the landing page shows.
  */
 const images = {
-    cover: 'https://img.magnific.com/free-photo/amazed-young-woman-shopaholic-holding-colorful-shopping-bags-look-amused-shop-buying-thi_1258-119761.jpg?semt=ais_hybrid&w=740&q=80',
-    // cover: '/images/store-preview/cover.svg',
-    logo: 'https://img.magnific.com/free-vector/hand-drawn-shop-local-logo-design_23-2149575766.jpg?semt=ais_hybrid&w=740&q=80',
-    kenteShirt: 'https://m.media-amazon.com/images/I/B1pppR4gVKL._CLa%7C2140%2C2000%7C81vHZJz6VPL.png%7C0%2C0%2C2140%2C2000%2B0.0%2C0.0%2C2140.0%2C2000.0_AC_UY1000_.png',
-    batikDress: 'https://thumbs.dreamstime.com/b/close-up-traditional-javanese-batik-cloths-sale-travel-photography-fashion-store-semarang-central-java-indonesia-452402678.jpg',
-    toteBag: 'https://threesixtyfivecollective.com/cdn/shop/files/b681d3d418a27877ba962a499d7a8348c3255473a43cbd980d5852592ea62c04.webp?v=1779542158&width=1154',
+    cover: '/images/store-preview/cover.jpg',
+    logo: '/images/store-preview/logo.jpg',
+    kenteShirt: '/images/store-preview/kente-shirt.jpg',
+    batikDress: '/images/store-preview/batik-dress.jpg',
+    toteBag: '/images/store-preview/tote-bag.jpg',
 };
 
 const sampleBusiness: Business = {
