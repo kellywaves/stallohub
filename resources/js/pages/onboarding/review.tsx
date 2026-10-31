@@ -5,7 +5,7 @@ import OnboardingShell from '@/components/onboarding/onboarding-shell';
 import type { ApplicationSummary } from '@/components/onboarding/onboarding-shell';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
-import { dashboard } from '@/routes';
+import { dashboard, terms } from '@/routes';
 import { submit } from '@/routes/onboarding';
 import { edit as detailsEdit } from '@/routes/onboarding/details';
 import { edit as paymentEdit } from '@/routes/onboarding/payment';
@@ -162,6 +162,19 @@ export default function ApplicationReview({
                                 Finish the steps marked above to submit.
                             </p>
                         )}
+                        <p className="text-xs text-muted-foreground">
+                            Once your store is live, StalloHub charges a monthly
+                            subscription fee. Our team will tell you the amount
+                            and how to pay before you go live. By submitting,
+                            you agree to our{' '}
+                            <Link
+                                href={terms()}
+                                className="underline underline-offset-2"
+                            >
+                                terms of service
+                            </Link>
+                            .
+                        </p>
                     </>
                 )}
             </Form>

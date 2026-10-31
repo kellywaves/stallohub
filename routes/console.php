@@ -12,3 +12,4 @@ Artisan::command('inspire', function (): void {
 
 Schedule::command('orders:expire')->everyFiveMinutes()->withoutOverlapping();
 Schedule::command('payments:settle-requests')->everyMinute()->withoutOverlapping();
+Schedule::command('subscriptions:pause-overdue')->dailyAt('08:00')->withoutOverlapping();

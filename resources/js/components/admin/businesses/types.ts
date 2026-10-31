@@ -2,6 +2,7 @@ export type BusinessStatus =
     | 'pending'
     | 'active'
     | 'suspended'
+    | 'paused'
     | 'inactive'
     | 'draft'
     | 'under_review'
@@ -79,4 +80,28 @@ export type InvitationSummary = {
     email: string | null;
     name: string | null;
     expires_at: string;
+};
+
+export type BusinessSubscription = {
+    paid_until: string;
+    grace_ends_on: string | null;
+    is_overdue: boolean;
+    is_paused: boolean;
+    monthly_fee: string | null;
+    currency: string;
+    methods: Option[];
+    payments: Array<{
+        id: string;
+        receipt_number: string;
+        amount: string;
+        currency: string;
+        months: number;
+        covers_from: string;
+        covers_until: string;
+        method: string;
+        reference: string | null;
+        note: string | null;
+        paid_on: string;
+        recorder: string | null;
+    }>;
 };

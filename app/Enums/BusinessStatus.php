@@ -12,6 +12,11 @@ enum BusinessStatus: string
     case Pending = 'pending';
     case Active = 'active';
     case Suspended = 'suspended';
+
+    /**
+     * Live store taken offline because its monthly fee is overdue; recording a payment brings it back.
+     */
+    case Paused = 'paused';
     case Inactive = 'inactive';
 
     /**
@@ -28,6 +33,7 @@ enum BusinessStatus: string
             self::Pending => 'Pending',
             self::Active => 'Active',
             self::Suspended => 'Suspended',
+            self::Paused => 'Paused (fee overdue)',
             self::Inactive => 'Inactive',
             self::Draft => 'Draft',
             self::UnderReview => 'Under review',

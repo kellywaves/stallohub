@@ -7,6 +7,7 @@ import BusinessOwnerController from './BusinessOwnerController'
 import BusinessApprovalController from './BusinessApprovalController'
 import BusinessChangeRequestController from './BusinessChangeRequestController'
 import BusinessRejectionController from './BusinessRejectionController'
+import SubscriptionPaymentController from './SubscriptionPaymentController'
 
 const Admin = {
     BusinessOnboardingController: Object.assign(BusinessOnboardingController, BusinessOnboardingController),
@@ -18,6 +19,7 @@ const Admin = {
     BusinessApprovalController: Object.assign(BusinessApprovalController, BusinessApprovalController),
     BusinessChangeRequestController: Object.assign(BusinessChangeRequestController, BusinessChangeRequestController),
     BusinessRejectionController: Object.assign(BusinessRejectionController, BusinessRejectionController),
+    SubscriptionPaymentController: Object.assign(SubscriptionPaymentController, SubscriptionPaymentController),
 }
 
 export default Admin

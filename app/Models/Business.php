@@ -50,6 +50,7 @@ use Spatie\Sluggable\SlugOptions;
  * @property CarbonImmutable|null $reviewed_at
  * @property string|null $reviewed_by
  * @property string|null $review_note
+ * @property CarbonImmutable|null $subscription_paid_until The monthly fee is due again on this date; null until the store first goes live.
  * @property-read User|null $creator
  * @property-read User|null $reviewer
  * @property CarbonImmutable|null $created_at
@@ -63,6 +64,7 @@ use Spatie\Sluggable\SlugOptions;
  * @property-read Collection<int, Payment> $payments
  * @property-read Collection<int, Coupon> $coupons
  * @property-read Collection<int, BusinessInvitation> $invitations
+ * @property-read Collection<int, SubscriptionPayment> $subscriptionPayments
  * @property PayoutMethod|null $payout_method
  * @property string|null $payout_bank_code
  * @property string|null $payout_bank_name
@@ -73,7 +75,7 @@ use Spatie\Sluggable\SlugOptions;
  * @method static BusinessFactory factory($count = null, $state = [])
  */
 #[Hidden(['payout_account_number', 'paystack_subaccount_code'])]
-#[Fillable(['name', 'type', 'description', 'email', 'phone', 'address', 'city', 'region', 'country', 'latitude', 'longitude', 'mapbox_id', 'currency', 'status', 'created_by', 'submitted_at', 'reviewed_at', 'reviewed_by', 'review_note'])]
+#[Fillable(['name', 'type', 'description', 'email', 'phone', 'address', 'city', 'region', 'country', 'latitude', 'longitude', 'mapbox_id', 'currency', 'status', 'created_by', 'submitted_at', 'reviewed_at', 'reviewed_by', 'review_note', 'subscription_paid_until'])]
 final class Business extends Model implements HasMedia
 {
     /** @use HasFactory<BusinessFactory> */
@@ -186,6 +188,22 @@ final class Business extends Model implements HasMedia
     }
 
     /**
+     * @return HasMany<SubscriptionPayment, $this>
+     */
+    public function subscriptionPayments(): HasMany
+    {
+        return $this->hasMany(SubscriptionPayment::class);
+    }
+
+    /**
+     * The last day the store stays live without paying its overdue fee.
+     */
+    public function subscriptionGraceEndsOn(): ?CarbonImmutable
+    {
+        return $this->subscription_paid_until?->addDays((int) config('app.subscription.grace_days'));
+    }
+
+    /**
      * Customers can pay online once the business has a Paystack subaccount to settle into.
      */
     public function acceptsOnlinePayments(): bool
@@ -269,6 +287,13 @@ final class Business extends Model implements HasMedia
         self::creating(function (Business $business): void {
             $business->order_prefix ??= app(GenerateBusinessOrderPrefix::class)->handle($business->name);
         });
+
+        // The monthly fee is first due on the day the store goes live, however it got there.
+        self::saving(function (Business $business): void {
+            if ($business->status === BusinessStatus::Active && $business->subscription_paid_until === null) {
+                $business->subscription_paid_until = now()->startOfDay();
+            }
+        });
     }
 
     /**
@@ -285,6 +310,7 @@ final class Business extends Model implements HasMedia
             'payout_account_number' => 'encrypted',
             'submitted_at' => 'datetime',
             'reviewed_at' => 'datetime',
+            'subscription_paid_until' => 'date',
         ];
     }
 }

@@ -139,6 +139,22 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Monthly Subscription
+    |--------------------------------------------------------------------------
+    |
+    | Businesses pay a monthly fee to an agent, outside the app. The fee
+    | prefills the "Record payment" form; a store whose fee is more than
+    | grace_days overdue is paused until a payment is recorded.
+    |
+    */
+
+    'subscription' => [
+        'monthly_fee' => env('SUBSCRIPTION_MONTHLY_FEE'),
+        'grace_days' => (int) env('SUBSCRIPTION_GRACE_DAYS', 14),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Super Admin
     |--------------------------------------------------------------------------
     |

@@ -5,6 +5,7 @@ const labels: Record<BusinessStatus, string> = {
     pending: 'Pending',
     active: 'Active',
     suspended: 'Suspended',
+    paused: 'Paused (fee overdue)',
     inactive: 'Inactive',
     draft: 'Draft',
     under_review: 'Under review',
@@ -25,7 +26,11 @@ export default function BusinessStatusBadge({
         return <Badge>{labels[status]}</Badge>;
     }
 
-    if (status === 'suspended' || status === 'rejected') {
+    if (
+        status === 'suspended' ||
+        status === 'paused' ||
+        status === 'rejected'
+    ) {
         return <Badge variant="destructive">{labels[status]}</Badge>;
     }
 
