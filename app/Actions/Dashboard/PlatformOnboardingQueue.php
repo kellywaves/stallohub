@@ -18,14 +18,14 @@ final readonly class PlatformOnboardingQueue
      *     status: string,
      *     status_label: string,
      *     submitted_at: string|null,
-     *     creator: array{id: int, name: string, email: string}|null
+     *     creator: array{id: string, name: string, email: string|null, phone: string}|null
      * }>
      */
     public function handle(): array
     {
         return Business::query()
             ->whereIn('status', [BusinessStatus::UnderReview, BusinessStatus::ChangesRequested])
-            ->with('creator:id,name,email')
+            ->with('creator:id,name,email,phone')
             ->orderBy('submitted_at')
             ->limit(8)
             ->get()
