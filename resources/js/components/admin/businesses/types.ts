@@ -83,7 +83,7 @@ export type InvitationSummary = {
 };
 
 export type BusinessSubscription = {
-    paid_until: string;
+    paid_until: string | null;
     grace_ends_on: string | null;
     is_overdue: boolean;
     is_paused: boolean;
@@ -96,8 +96,8 @@ export type BusinessSubscription = {
         amount: string;
         currency: string;
         months: number;
-        covers_from: string;
-        covers_until: string;
+        covers_from: string | null;
+        covers_until: string | null;
         method: string;
         reference: string | null;
         note: string | null;

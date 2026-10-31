@@ -23,8 +23,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $amount
  * @property string $currency
  * @property int $months
- * @property CarbonImmutable $covers_from
- * @property CarbonImmutable $covers_until
+ * @property CarbonImmutable|null $covers_from Null while the store isn't live yet; filled in the day it goes live.
+ * @property CarbonImmutable|null $covers_until
  * @property SubscriptionPaymentMethod $method
  * @property string|null $reference
  * @property string|null $note

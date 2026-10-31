@@ -34,6 +34,6 @@ final class SubscriptionFeeOverdue extends Notification implements ShouldQueue
     {
         $pausesOn = $this->business->subscriptionGraceEndsOn()?->addDay()->format('j M');
 
-        return new SmsMessage("StalloHub: the monthly fee for {$this->business->name} is overdue. Your store will be paused on {$pausesOn} unless it is paid. Our agent will call you. Help: ".config('app.support_email'));
+        return new SmsMessage("StalloHub: the monthly fee for {$this->business->name} is overdue. Your store will be paused on {$pausesOn} unless it is paid. Pay {$this->business->subscriptionPaymentInstructions()}.");
     }
 }

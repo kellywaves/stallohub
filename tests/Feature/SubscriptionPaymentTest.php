@@ -102,12 +102,35 @@ test('a transaction ID is required unless paid in cash', function (): void {
     recordFee(['reference' => null, 'method' => 'cash'])->assertSessionHasNoErrors();
 });
 
-test('a store that has never gone live cannot be charged', function (): void {
+test('a fee paid during review starts counting the day the store goes live', function (): void {
     $this->business->update(['status' => BusinessStatus::UnderReview, 'subscription_paid_until' => null]);
+
+    recordFee(['months' => 2])->assertSessionHasNoErrors();
+
+    $payment = $this->business->subscriptionPayments()->sole();
+    expect($payment->covers_from)->toBeNull();
+
+    Notification::assertSentTo(new AnonymousNotifiable, SubscriptionPaymentReceived::class, fn (SubscriptionPaymentReceived $notification, array $channels, AnonymousNotifiable $notifiable): bool => str_contains($notification->toSms($notifiable)->content, 'Starts when your store goes live.'));
+
+    $this->travelTo('2026-11-25 10:00:00');
+    $this->business->refresh()->update(['status' => BusinessStatus::Active]);
+
+    expect($payment->refresh()->covers_from->toDateString())->toBe('2026-11-25')
+        ->and($payment->covers_until->toDateString())->toBe('2027-01-25')
+        ->and($this->business->refresh()->subscription_paid_until->toDateString())->toBe('2027-01-25');
+});
+
+test('a rejected business cannot be charged', function (): void {
+    $this->business->update(['status' => BusinessStatus::Rejected, 'subscription_paid_until' => null]);
 
     recordFee()->assertSessionHasErrors('amount');
 
     expect($this->business->subscriptionPayments()->count())->toBe(0);
+});
+
+test('the payment instructions name the fee, the account and the shop', function (): void {
+    expect($this->business->subscriptionPaymentInstructions())
+        ->toBe('GHS 50 by mobile money to 0592348450 (Osei Junior Kyeremeh), reference: Ama Styles');
 });
 
 test('only super-admins can record payments', function (): void {

@@ -17,3 +17,28 @@ export function supportMailto(
 
     return `mailto:${email}?${query.toString().replace(/\+/g, '%20')}`;
 }
+
+export type SubscriptionTerms = {
+    fee: string;
+    currency: string;
+    grace_days: number;
+    pay_to_number: string;
+    pay_to_name: string;
+};
+
+/** The monthly fee and where to pay it, shared with every page as subscriptionTerms. */
+export function useSubscriptionTerms(): SubscriptionTerms {
+    const { subscriptionTerms } = usePage<{
+        subscriptionTerms?: SubscriptionTerms;
+    }>().props;
+
+    return (
+        subscriptionTerms ?? {
+            fee: '50',
+            currency: 'GHS',
+            grace_days: 14,
+            pay_to_number: '0592348450',
+            pay_to_name: 'Osei Junior Kyeremeh',
+        }
+    );
+}

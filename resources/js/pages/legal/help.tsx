@@ -9,7 +9,11 @@ import {
     AccordionTrigger,
 } from '@/components/ui/accordion';
 import { Button } from '@/components/ui/button';
-import { supportMailto, useSupportEmail } from '@/lib/support';
+import {
+    supportMailto,
+    useSubscriptionTerms,
+    useSupportEmail,
+} from '@/lib/support';
 import { refunds, register, terms } from '@/routes';
 import { show as trackOrder } from '@/routes/order-tracking';
 
@@ -17,6 +21,7 @@ type Question = { question: string; answer: ReactNode };
 
 export default function Help() {
     const supportEmail = useSupportEmail();
+    const fee = useSubscriptionTerms();
 
     const shopperQuestions: Question[] = [
         {
@@ -104,10 +109,10 @@ export default function Help() {
             answer: (
                 <>
                     Signing up and setting up your store is free. Once your
-                    store is live, you pay a monthly subscription fee; our team
-                    tells you the amount before your store goes live. Shoppers
-                    never pay StalloHub anything. See section 6 of our{' '}
-                    <Link href={terms()}>terms of service</Link>.
+                    store is live, StalloHub costs {fee.currency} {fee.fee} a
+                    month, and you have {fee.grace_days} days to pay the first
+                    month. Shoppers never pay StalloHub anything. See section 6
+                    of our <Link href={terms()}>terms of service</Link>.
                 </>
             ),
         },
@@ -115,10 +120,12 @@ export default function Help() {
             question: 'How do I pay my monthly fee?',
             answer: (
                 <>
-                    You don't pay in the app. A StalloHub agent calls you each
-                    month and gives you the StalloHub account to pay to. Our
-                    agents will never ask for your mobile money PIN, a code from
-                    an SMS or your password. Not sure a caller is from us? Don't
+                    Pay by mobile money to <strong>{fee.pay_to_number}</strong>{' '}
+                    ({fee.pay_to_name}), with your shop name as the reference.
+                    You'll get an SMS receipt from StalloHub. A StalloHub agent
+                    may call to remind you, but will never ask for your mobile
+                    money PIN, a code from an SMS or your password, or ask you
+                    to pay any other number. Not sure a caller is from us? Don't
                     pay. Email{' '}
                     <a
                         href={supportMailto(

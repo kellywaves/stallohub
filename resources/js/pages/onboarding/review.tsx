@@ -5,6 +5,7 @@ import OnboardingShell from '@/components/onboarding/onboarding-shell';
 import type { ApplicationSummary } from '@/components/onboarding/onboarding-shell';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
+import { useSubscriptionTerms } from '@/lib/support';
 import { dashboard, terms } from '@/routes';
 import { submit } from '@/routes/onboarding';
 import { edit as detailsEdit } from '@/routes/onboarding/details';
@@ -51,6 +52,8 @@ export default function ApplicationReview({
     business,
     checklist,
 }: Props) {
+    const fee = useSubscriptionTerms();
+
     if (!application.is_editable) {
         return (
             <OnboardingShell
@@ -163,10 +166,12 @@ export default function ApplicationReview({
                             </p>
                         )}
                         <p className="text-xs text-muted-foreground">
-                            Once your store is live, StalloHub charges a monthly
-                            subscription fee. Our team will tell you the amount
-                            and how to pay before you go live. By submitting,
-                            you agree to our{' '}
+                            Once your store is live, StalloHub costs{' '}
+                            {fee.currency} {fee.fee} a month, paid within{' '}
+                            {fee.grace_days} days by mobile money to{' '}
+                            {fee.pay_to_number} ({fee.pay_to_name}) with your
+                            shop name as the reference. By submitting, you agree
+                            to our{' '}
                             <Link
                                 href={terms()}
                                 className="underline underline-offset-2"

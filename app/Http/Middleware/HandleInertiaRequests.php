@@ -44,6 +44,13 @@ final class HandleInertiaRequests extends Middleware
             ...parent::share($request),
             'name' => config('app.name'),
             'support' => ['email' => config('app.support_email')],
+            'subscriptionTerms' => fn (): array => [
+                'fee' => (string) config('app.subscription.monthly_fee'),
+                'currency' => config('app.subscription.currency'),
+                'grace_days' => (int) config('app.subscription.grace_days'),
+                'pay_to_number' => config('app.subscription.pay_to_number'),
+                'pay_to_name' => config('app.subscription.pay_to_name'),
+            ],
             'auth' => [
                 'user' => fn (): ?array => $request->user() === null ? null : [
                     ...$request->user()->toArray(),

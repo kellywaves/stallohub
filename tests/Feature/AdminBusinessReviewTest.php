@@ -111,10 +111,19 @@ test('an applicant without email is notified by sms when the application is revi
     Notification::assertSentTo($this->applicant, BusinessApplicationReviewed::class, fn (BusinessApplicationReviewed $notification, array $channels): bool => $channels === ['sms']
         && $notification->toSms($this->applicant)->content === str_replace('{url}', route('onboarding.show'), $text));
 })->with([
-    'approved' => ['admin.businesses.approval.store', [], 'Good news! Ama Styles is now live on StalloHub.'],
+    'approved' => ['admin.businesses.approval.store', [], 'Good news! Ama Styles is now live on StalloHub. Please pay your first monthly fee within 14 days: GHS 50 by mobile money to 0592348450 (Osei Junior Kyeremeh), reference: Ama Styles.'],
     'changes requested' => ['admin.businesses.changes-request.store', ['note' => 'Please upload a real logo.'], 'Your StalloHub application for Ama Styles needs changes: {url}'],
     'rejected' => ['admin.businesses.rejection.store', ['note' => 'Not a real business.'], 'Your StalloHub application for Ama Styles was not approved: Not a real business.'],
 ]);
+
+test('an applicant who paid during review is told how long the fee covers instead of the deadline', function (): void {
+    $this->travelTo('2026-11-20 09:00:00');
+    App\Models\SubscriptionPayment::factory()->for($this->business)->create(['months' => 1, 'covers_from' => null, 'covers_until' => null]);
+
+    $this->actingAs($this->admin)->post(route('admin.businesses.approval.store', $this->business));
+
+    Notification::assertSentTo($this->applicant, BusinessApplicationReviewed::class, fn (BusinessApplicationReviewed $notification): bool => $notification->toSms($this->applicant)->content === 'Good news! Ama Styles is now live on StalloHub. Your monthly fee is paid until 20 Dec 2026.');
+});
 
 test('an applicant with email gets both sms and mail when the application is reviewed', function (): void {
     $this->actingAs($this->admin)->post(route('admin.businesses.approval.store', $this->business));

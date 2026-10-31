@@ -1,7 +1,11 @@
 import { Link } from '@inertiajs/react';
 import { CircleAlert } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { supportMailto, useSupportEmail } from '@/lib/support';
+import {
+    supportMailto,
+    useSubscriptionTerms,
+    useSupportEmail,
+} from '@/lib/support';
 import { terms } from '@/routes';
 import type { SubscriptionNotice } from '@/types/dashboard';
 
@@ -23,6 +27,7 @@ export default function SubscriptionNoticeBanner({
     notice: SubscriptionNotice;
 }) {
     const supportEmail = useSupportEmail();
+    const fee = useSubscriptionTerms();
 
     return (
         <Alert variant={notice.is_paused ? 'destructive' : 'default'}>
@@ -37,9 +42,10 @@ export default function SubscriptionNoticeBanner({
                     {notice.is_paused
                         ? "Customers can't see your store or place orders until the fee is paid. Your products, orders and settings are saved."
                         : `Your store will be paused on ${notice.pauses_on ? formatDay(notice.pauses_on) : 'soon'} unless it is paid.`}{' '}
-                    A StalloHub agent will call you, and you'll get an SMS
-                    receipt from StalloHub when you pay. Our agents never ask
-                    for your PIN.{' '}
+                    Pay {fee.currency} {fee.fee} by mobile money to{' '}
+                    <strong>{fee.pay_to_number}</strong> ({fee.pay_to_name}),
+                    with your shop name as the reference. You'll get an SMS
+                    receipt from StalloHub. We never ask for your PIN.{' '}
                     <a
                         href={supportMailto(
                             supportEmail,

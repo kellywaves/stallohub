@@ -1,15 +1,16 @@
 import { Link } from '@inertiajs/react';
 import { LegalPage, LegalSection } from '@/components/legal/legal-page';
-import { useSupportEmail } from '@/lib/support';
+import { useSubscriptionTerms, useSupportEmail } from '@/lib/support';
 import { privacy, refunds } from '@/routes';
 
 export default function Terms() {
     const supportEmail = useSupportEmail();
+    const fee = useSubscriptionTerms();
 
     return (
         <LegalPage
             title="Terms of service"
-            updated="31 October 2026"
+            updated="1 November 2026"
             intro="These terms apply to everyone who uses StalloHub: businesses that sell, their staff, and the shoppers who order from them. By using StalloHub, you agree to them."
         >
             <LegalSection title="1. What StalloHub is">
@@ -127,28 +128,34 @@ export default function Terms() {
                 </p>
                 <ul>
                     <li>
-                        Our team tells you the current fee before your store
-                        goes live. We will give you at least 30 days' notice
-                        before it changes.
+                        The fee is{' '}
+                        <strong>
+                            {fee.currency} {fee.fee} a month
+                        </strong>
+                        , first due the day your store goes live. You have{' '}
+                        {fee.grace_days} days to pay it. We will give you at
+                        least 30 days' notice before the fee changes.
                     </li>
                     <li>
-                        The fee isn't paid in the app. A StalloHub agent calls
-                        you each month to collect it, and you pay to the
-                        StalloHub payment account the agent gives you.
+                        The fee isn't paid in the app. Pay it by mobile money to{' '}
+                        <strong>{fee.pay_to_number}</strong> ({fee.pay_to_name}
+                        ), with your shop name as the reference. A StalloHub
+                        agent may call to remind you. We text you a receipt from
+                        StalloHub for every payment.
                     </li>
                     <li>
                         Our agents will <strong>never</strong> ask for your
                         mobile money PIN, a code from an SMS, or your StalloHub
-                        password. If a caller does, or you aren't sure a caller
-                        works for us, don't pay: email{' '}
+                        password, and never ask you to pay a number other than
+                        the one above. If a caller does, don't pay: email{' '}
                         <a href={`mailto:${supportEmail}`}>{supportEmail}</a>{' '}
                         first.
                     </li>
                     <li>
-                        If a month's fee is more than 14 days late, we may pause
-                        your store until it is paid. Your products, orders and
-                        settings stay saved, and your store comes back once you
-                        pay.
+                        If a month's fee is more than {fee.grace_days} days
+                        late, we may pause your store until it is paid. Your
+                        products, orders and settings stay saved, and your store
+                        comes back once you pay.
                     </li>
                     <li>
                         You can stop at any time by telling us before your next

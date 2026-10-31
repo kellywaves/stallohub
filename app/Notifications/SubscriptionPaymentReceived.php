@@ -40,6 +40,10 @@ final class SubscriptionPaymentReceived extends Notification implements ShouldQu
         $payment = $this->payment;
         $months = $payment->months === 1 ? '1 month' : "{$payment->months} months";
 
-        return new SmsMessage("StalloHub receipt {$payment->receiptNumber()}: {$payment->currency} {$payment->amount} received from {$this->business->name} for {$months}. Paid until {$payment->covers_until->format('j M Y')}. We never ask for your PIN.");
+        $period = $payment->covers_until === null
+            ? 'Starts when your store goes live.'
+            : "Paid until {$payment->covers_until->format('j M Y')}.";
+
+        return new SmsMessage("StalloHub receipt {$payment->receiptNumber()}: {$payment->currency} {$payment->amount} received from {$this->business->name} for {$months}. {$period} We never ask for your PIN.");
     }
 }

@@ -38,7 +38,7 @@ final class BusinessApplicationReviewed extends Notification implements ShouldQu
         $name = $this->business->name;
 
         return new SmsMessage(match ($this->business->status) {
-            BusinessStatus::Active => "Good news! {$name} is now live on StalloHub.",
+            BusinessStatus::Active => "Good news! {$name} is now live on StalloHub. ".$this->feeReminder(),
             BusinessStatus::ChangesRequested => "Your StalloHub application for {$name} needs changes: ".route('onboarding.show'),
             default => "Your StalloHub application for {$name} was not approved: {$this->business->review_note}",
         });
@@ -54,6 +54,7 @@ final class BusinessApplicationReviewed extends Notification implements ShouldQu
                 ->subject("Congratulations! {$name} is now live")
                 ->line("We're delighted to let you know that your application for {$name} has been approved. Your store is now live and open to customers.")
                 ->line('To start receiving orders, we recommend sharing your store link with your customers on WhatsApp, Instagram and Facebook.')
+                ->line($this->hasPaidAhead() ? $this->feeReminder() : BusinessApplicationReceived::feeLine($this->business))
                 ->action('Go to your dashboard', route('dashboard'))
                 ->line('Thank you for choosing '.config('app.name').'. We look forward to supporting your growth.'),
             BusinessStatus::ChangesRequested => $message
@@ -68,5 +69,26 @@ final class BusinessApplicationReviewed extends Notification implements ShouldQu
                 ->line('Reason: '.$this->business->review_note)
                 ->line("You're welcome to submit a new application once the points above have been addressed. If you have any questions, our support team will be happy to help."),
         };
+    }
+
+    /**
+     * A business that paid during review is told how long it is covered; anyone else gets the
+     * fee, the deadline and where to pay.
+     */
+    private function feeReminder(): string
+    {
+        if ($this->hasPaidAhead()) {
+            return __('Your monthly fee is paid until :date.', ['date' => $this->business->subscription_paid_until->format('j M Y')]);
+        }
+
+        return __('Please pay your first monthly fee within :days days: :instructions.', [
+            'days' => config('app.subscription.grace_days'),
+            'instructions' => $this->business->subscriptionPaymentInstructions(),
+        ]);
+    }
+
+    private function hasPaidAhead(): bool
+    {
+        return $this->business->subscription_paid_until?->isAfter(today()) ?? false;
     }
 }

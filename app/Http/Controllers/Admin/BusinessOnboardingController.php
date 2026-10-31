@@ -144,13 +144,13 @@ final class BusinessOnboardingController extends Controller
                     'account_name' => $business->payout_account_name,
                 ],
             ],
-            'subscription' => $business->subscription_paid_until === null ? null : [
-                'paid_until' => $business->subscription_paid_until->toDateString(),
+            'subscription' => in_array($business->status, [BusinessStatus::Rejected, BusinessStatus::Inactive], true) && $business->subscription_paid_until === null ? null : [
+                'paid_until' => $business->subscription_paid_until?->toDateString(),
                 'grace_ends_on' => $business->subscriptionGraceEndsOn()?->toDateString(),
-                'is_overdue' => $business->subscription_paid_until->lt(today()),
+                'is_overdue' => $business->subscription_paid_until?->lt(today()) ?? false,
                 'is_paused' => $business->status === BusinessStatus::Paused,
                 'monthly_fee' => config('app.subscription.monthly_fee'),
-                'currency' => $business->currency ?? 'GHS',
+                'currency' => config('app.subscription.currency'),
                 'methods' => SubscriptionPaymentMethod::options(),
                 'payments' => $business->subscriptionPayments()->with('recorder:id,name')->latest()->limit(12)->get()
                     ->map(fn (SubscriptionPayment $payment): array => [
@@ -159,8 +159,8 @@ final class BusinessOnboardingController extends Controller
                         'amount' => $payment->amount,
                         'currency' => $payment->currency,
                         'months' => $payment->months,
-                        'covers_from' => $payment->covers_from->toDateString(),
-                        'covers_until' => $payment->covers_until->toDateString(),
+                        'covers_from' => $payment->covers_from?->toDateString(),
+                        'covers_until' => $payment->covers_until?->toDateString(),
                         'method' => $payment->method->label(),
                         'reference' => $payment->reference,
                         'note' => $payment->note,
