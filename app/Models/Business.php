@@ -204,6 +204,23 @@ final class Business extends Model implements HasMedia
     }
 
     /**
+     * How to pay the monthly fee ("GHS 50 by mobile money to …, reference: Shop"), worded the same
+     * in every message so a business can always check an agent's request against it.
+     */
+    public function subscriptionPaymentInstructions(): string
+    {
+        $subscription = config('app.subscription');
+
+        return __(':currency :fee by mobile money to :number (:name), reference: :shop', [
+            'currency' => $subscription['currency'],
+            'fee' => $subscription['monthly_fee'],
+            'number' => $subscription['pay_to_number'],
+            'name' => $subscription['pay_to_name'],
+            'shop' => $this->name,
+        ]);
+    }
+
+    /**
      * Customers can pay online once the business has a Paystack subaccount to settle into.
      */
     public function acceptsOnlinePayments(): bool
@@ -288,11 +305,23 @@ final class Business extends Model implements HasMedia
             $business->order_prefix ??= app(GenerateBusinessOrderPrefix::class)->handle($business->name);
         });
 
-        // The monthly fee is first due on the day the store goes live, however it got there.
+        // The monthly fee is first due on the day the store goes live, however it got there. Any
+        // months paid while the application was in review start counting from that day.
         self::saving(function (Business $business): void {
-            if ($business->status === BusinessStatus::Active && $business->subscription_paid_until === null) {
-                $business->subscription_paid_until = now()->startOfDay();
+            if ($business->status !== BusinessStatus::Active || $business->subscription_paid_until !== null) {
+                return;
             }
+
+            $paidUntil = now()->startOfDay()->toImmutable();
+
+            if ($business->exists) {
+                $business->subscriptionPayments()->whereNull('covers_from')->oldest()->get()
+                    ->each(function (SubscriptionPayment $payment) use (&$paidUntil): void {
+                        $payment->update(['covers_from' => $paidUntil, 'covers_until' => $paidUntil = $paidUntil->addMonthsNoOverflow($payment->months)]);
+                    });
+            }
+
+            $business->subscription_paid_until = $paidUntil;
         });
     }
 

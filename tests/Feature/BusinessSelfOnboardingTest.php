@@ -261,7 +261,7 @@ test('an applicant without email is notified by sms when the application is rece
     $this->actingAs($merchant)->post(route('onboarding.submit'))->assertRedirect(route('onboarding.review'));
 
     Notification::assertSentTo($merchant, BusinessApplicationReceived::class, fn (BusinessApplicationReceived $notification, array $channels): bool => $channels === ['sms']
-        && $notification->toSms($merchant)->content === "We've received your StalloHub application for {$business->name}. We'll text you once it's reviewed.");
+        && $notification->toSms($merchant)->content === "We've received your StalloHub application for {$business->name}. We'll text you once it's reviewed. Monthly fee once live: GHS 50 by mobile money to 0592348450 (Osei Junior Kyeremeh), reference: {$business->name}.");
 });
 
 test('an applicant with email gets both sms and mail when the application is received', function (): void {

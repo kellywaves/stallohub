@@ -65,7 +65,7 @@ test('the sign-up page has sharing tags so the link shows a preview on Facebook'
         ->assertOk()
         ->assertSee('<meta property="og:title" content="Open your online shop - '.config('app.name').'">', false)
         ->assertSee('<meta property="og:description" content="Sign up with your phone number, add your products and get a store link to share on WhatsApp, Instagram and Facebook. Customers pay with mobile money or card.">', false)
-        ->assertSee('<meta property="og:image" content="'.secure_url('/og-image.jpg').'">', false)
+        ->assertSee('<meta property="og:image" content="'.secure_url('/og-image.png').'">', false)
         ->assertSee('<meta property="og:image:width" content="1200">', false)
         ->assertSee('<meta property="og:image:height" content="630">', false)
         ->assertSee('<link rel="canonical" href="'.route('register').'">', false);

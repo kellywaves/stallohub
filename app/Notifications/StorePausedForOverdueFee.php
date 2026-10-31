@@ -29,6 +29,6 @@ final class StorePausedForOverdueFee extends Notification implements ShouldQueue
 
     public function toSms(object $notifiable): SmsMessage
     {
-        return new SmsMessage("StalloHub: {$this->business->name}'s store is paused because the monthly fee is overdue. Your products and orders are saved. Pay to go live again. Help: ".config('app.support_email'));
+        return new SmsMessage("StalloHub: {$this->business->name}'s store is paused because the monthly fee is overdue. Your products and orders are saved. To go live again, pay {$this->business->subscriptionPaymentInstructions()}.");
     }
 }

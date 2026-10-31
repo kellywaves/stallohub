@@ -142,15 +142,20 @@ return [
     | Monthly Subscription
     |--------------------------------------------------------------------------
     |
-    | Businesses pay a monthly fee to an agent, outside the app. The fee
-    | prefills the "Record payment" form; a store whose fee is more than
-    | grace_days overdue is paused until a payment is recorded.
+    | Businesses pay a monthly fee by mobile money to the account below,
+    | with their shop name as the reference, outside the app. The details
+    | are printed in the application messages and on the site so an
+    | agent's call never comes as a surprise. A store whose fee is more
+    | than grace_days overdue is paused until a payment is recorded.
     |
     */
 
     'subscription' => [
-        'monthly_fee' => env('SUBSCRIPTION_MONTHLY_FEE'),
+        'monthly_fee' => env('SUBSCRIPTION_MONTHLY_FEE', '50'),
+        'currency' => 'GHS',
         'grace_days' => (int) env('SUBSCRIPTION_GRACE_DAYS', 14),
+        'pay_to_number' => env('SUBSCRIPTION_PAY_TO_NUMBER', '0592348450'),
+        'pay_to_name' => env('SUBSCRIPTION_PAY_TO_NAME', 'Osei Junior Kyeremeh'),
     ],
 
     /*

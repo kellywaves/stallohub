@@ -106,9 +106,10 @@ export default function SubscriptionCard({
                                             </span>
                                         </p>
                                         <p className="text-muted-foreground">
-                                            {formatDate(payment.covers_from)} –{' '}
-                                            {formatDate(payment.covers_until)} ·{' '}
-                                            {payment.method}
+                                            {payment.covers_from
+                                                ? `${formatDate(payment.covers_from)} – ${formatDate(payment.covers_until)}`
+                                                : 'Starts when the store goes live'}{' '}
+                                            · {payment.method}
                                             {payment.reference &&
                                                 ` · ${payment.reference}`}
                                         </p>
@@ -143,6 +144,15 @@ function SubscriptionState({
 }: {
     subscription: BusinessSubscription;
 }) {
+    if (!subscription.paid_until) {
+        return (
+            <>
+                Not live yet. A fee paid now starts counting the day the store
+                goes live.
+            </>
+        );
+    }
+
     if (subscription.is_paused) {
         return (
             <span className="flex flex-wrap items-center gap-2">
@@ -198,9 +208,11 @@ function RecordPaymentDialog({
                 <DialogHeader>
                     <DialogTitle>Record subscription payment</DialogTitle>
                     <DialogDescription>
-                        The months paid start from{' '}
-                        {formatDate(subscription.paid_until)}. The business is
-                        texted a receipt from StalloHub straight away.
+                        {subscription.paid_until
+                            ? `The months paid start from ${formatDate(subscription.paid_until)}.`
+                            : 'The store isn’t live yet, so the months paid start the day it goes live.'}{' '}
+                        The business is texted a receipt from StalloHub straight
+                        away.
                     </DialogDescription>
                 </DialogHeader>
 

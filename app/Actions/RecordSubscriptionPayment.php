@@ -15,9 +15,9 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Records a monthly fee an agent collected. The months paid follow on from the current paid-until
- * date, so a late payment covers the time already used. A paused store goes live again, and the
- * business is texted a receipt it can check the agent against.
+ * Records a monthly fee a business paid. The months paid follow on from the current paid-until
+ * date, so a late payment covers the time already used; a fee paid during review starts counting
+ * when the store goes live. A paused store goes live again, and the business is texted a receipt.
  */
 final readonly class RecordSubscriptionPayment
 {
@@ -29,7 +29,7 @@ final readonly class RecordSubscriptionPayment
     /**
      * @param  array{amount: string, months: int, method: SubscriptionPaymentMethod, paid_on: CarbonImmutable, reference?: string|null, note?: string|null}  $details
      *
-     * @throws ValidationException when the store has never gone live.
+     * @throws ValidationException when the business isn't selling on StalloHub.
      */
     public function handle(Business $business, User $admin, array $details): SubscriptionPayment
     {
@@ -37,22 +37,27 @@ final readonly class RecordSubscriptionPayment
             Business::query()->whereKey($business->id)->lockForUpdate()->first();
             $business->refresh();
 
-            if ($business->subscription_paid_until === null) {
+            if ($business->subscription_paid_until === null && in_array($business->status, [BusinessStatus::Rejected, BusinessStatus::Inactive, BusinessStatus::Suspended], true)) {
                 throw ValidationException::withMessages([
-                    'amount' => __('This store has not gone live yet, so no fee is due.'),
+                    'amount' => __('This business is not selling on StalloHub, so no fee is due.'),
                 ]);
             }
 
+            // Paid before going live: the months start counting the day the store goes live.
             $coversFrom = $business->subscription_paid_until;
-            $coversUntil = $coversFrom->addMonthsNoOverflow($details['months']);
+            $coversUntil = $coversFrom?->addMonthsNoOverflow($details['months']);
 
             $payment = $business->subscriptionPayments()->create([
                 ...$details,
                 'recorded_by' => $admin->id,
-                'currency' => $business->currency ?? 'GHS',
+                'currency' => config('app.subscription.currency'),
                 'covers_from' => $coversFrom,
                 'covers_until' => $coversUntil,
             ]);
+
+            if ($coversUntil === null) {
+                return $payment;
+            }
 
             $business->subscription_paid_until = $coversUntil;
 
