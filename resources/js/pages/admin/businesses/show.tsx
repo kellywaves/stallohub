@@ -4,9 +4,11 @@ import ApplicationReviewCard from '@/components/admin/businesses/application-rev
 import type { BusinessApplication } from '@/components/admin/businesses/application-review-card';
 import BusinessStatusBadge from '@/components/admin/businesses/business-status-badge';
 import ChangeOwnerDialog from '@/components/admin/businesses/change-owner-dialog';
+import SubscriptionCard from '@/components/admin/businesses/subscription-card';
 import type {
     BusinessDetails,
     BusinessInvitation,
+    BusinessSubscription,
 } from '@/components/admin/businesses/types';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -31,6 +33,7 @@ interface Props {
     business: BusinessDetails;
     invitations: BusinessInvitation[];
     application: BusinessApplication | null;
+    subscription: BusinessSubscription | null;
 }
 
 function invitationState(invitation: BusinessInvitation): string {
@@ -49,6 +52,7 @@ export default function ShowBusiness({
     business,
     invitations,
     application,
+    subscription,
 }: Props) {
     const openInvitations = invitations.filter(
         (invitation) => !invitation.accepted_at && !invitation.revoked_at,
@@ -128,6 +132,13 @@ export default function ShowBusiness({
 
                 <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
                     <div className="grid gap-4">
+                        {subscription && (
+                            <SubscriptionCard
+                                businessSlug={business.slug}
+                                subscription={subscription}
+                            />
+                        )}
+
                         {application && (
                             <ApplicationReviewCard
                                 businessSlug={business.slug}

@@ -9,7 +9,7 @@ export default function Terms() {
     return (
         <LegalPage
             title="Terms of service"
-            updated="30 October 2026"
+            updated="31 October 2026"
             intro="These terms apply to everyone who uses StalloHub: businesses that sell, their staff, and the shoppers who order from them. By using StalloHub, you agree to them."
         >
             <LegalSection title="1. What StalloHub is">
@@ -119,7 +119,46 @@ export default function Terms() {
                 </ul>
             </LegalSection>
 
-            <LegalSection title="6. Messages we send">
+            <LegalSection title="6. Monthly subscription fee">
+                <p>
+                    Businesses pay StalloHub a monthly subscription fee to keep
+                    their store live. This is separate from Paystack's
+                    transaction fee. Shoppers never pay it.
+                </p>
+                <ul>
+                    <li>
+                        Our team tells you the current fee before your store
+                        goes live. We will give you at least 30 days' notice
+                        before it changes.
+                    </li>
+                    <li>
+                        The fee isn't paid in the app. A StalloHub agent calls
+                        you each month to collect it, and you pay to the
+                        StalloHub payment account the agent gives you.
+                    </li>
+                    <li>
+                        Our agents will <strong>never</strong> ask for your
+                        mobile money PIN, a code from an SMS, or your StalloHub
+                        password. If a caller does, or you aren't sure a caller
+                        works for us, don't pay: email{' '}
+                        <a href={`mailto:${supportEmail}`}>{supportEmail}</a>{' '}
+                        first.
+                    </li>
+                    <li>
+                        If a month's fee is more than 14 days late, we may pause
+                        your store until it is paid. Your products, orders and
+                        settings stay saved, and your store comes back once you
+                        pay.
+                    </li>
+                    <li>
+                        You can stop at any time by telling us before your next
+                        month starts. Fees already paid aren't refunded for part
+                        of a month, unless we closed your store by mistake.
+                    </li>
+                </ul>
+            </LegalSection>
+
+            <LegalSection title="7. Messages we send">
                 <p>
                     By giving us your phone number, you agree that we may send
                     you text messages about your account and orders, such as
@@ -128,7 +167,7 @@ export default function Terms() {
                 </p>
             </LegalSection>
 
-            <LegalSection title="7. Your content">
+            <LegalSection title="8. Your content">
                 <p>
                     Businesses keep ownership of their names, logos, photos and
                     descriptions. You allow us to show them on StalloHub and
@@ -136,7 +175,7 @@ export default function Terms() {
                 </p>
             </LegalSection>
 
-            <LegalSection title="8. Things no one may do">
+            <LegalSection title="9. Things no one may do">
                 <ul>
                     <li>Defraud, harass or mislead other users.</li>
                     <li>
@@ -150,16 +189,18 @@ export default function Terms() {
                 </ul>
             </LegalSection>
 
-            <LegalSection title="9. Suspension and closing accounts">
+            <LegalSection title="10. Suspension and closing accounts">
                 <p>
                     We may suspend or close an account or store that breaks
                     these terms, puts shoppers at risk, or receives repeated
-                    unresolved complaints. Where we can, we will tell you why.
-                    You can ask us to close your account at any time.
+                    unresolved complaints. We may also pause a store whose
+                    monthly fee is overdue, as described above. Where we can, we
+                    will tell you why. You can ask us to close your account at
+                    any time.
                 </p>
             </LegalSection>
 
-            <LegalSection title="10. Our responsibility">
+            <LegalSection title="11. Our responsibility">
                 <p>
                     We work to keep StalloHub available and secure, but we
                     provide it “as is” and can't promise it will always be
@@ -172,7 +213,7 @@ export default function Terms() {
                 </p>
             </LegalSection>
 
-            <LegalSection title="11. Law and changes">
+            <LegalSection title="12. Law and changes">
                 <p>
                     These terms are governed by the laws of Ghana. If we change
                     them, we will update the date at the top of this page and
@@ -181,7 +222,7 @@ export default function Terms() {
                 </p>
             </LegalSection>
 
-            <LegalSection title="12. Contact">
+            <LegalSection title="13. Contact">
                 <p>
                     Questions about these terms? Email{' '}
                     <a href={`mailto:${supportEmail}`}>{supportEmail}</a>. Read

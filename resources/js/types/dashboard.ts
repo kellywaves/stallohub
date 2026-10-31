@@ -192,6 +192,7 @@ export type DashboardPageProps = {
     canViewPayments?: boolean;
     canViewPayouts?: boolean;
     storeUrl?: string | null;
+    subscriptionNotice?: SubscriptionNotice | null;
 
     // Platform
     overview?: PlatformOverviewData;
@@ -213,4 +214,10 @@ export type DashboardPageProps = {
 
     // Deferred timeseries
     revenueTrend?: RevenueTrendPoint[];
+};
+
+export type SubscriptionNotice = {
+    is_paused: boolean;
+    due_on: string;
+    pauses_on: string | null;
 };

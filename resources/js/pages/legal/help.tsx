@@ -100,6 +100,40 @@ export default function Help() {
             ),
         },
         {
+            question: 'Is StalloHub free?',
+            answer: (
+                <>
+                    Signing up and setting up your store is free. Once your
+                    store is live, you pay a monthly subscription fee; our team
+                    tells you the amount before your store goes live. Shoppers
+                    never pay StalloHub anything. See section 6 of our{' '}
+                    <Link href={terms()}>terms of service</Link>.
+                </>
+            ),
+        },
+        {
+            question: 'How do I pay my monthly fee?',
+            answer: (
+                <>
+                    You don't pay in the app. A StalloHub agent calls you each
+                    month and gives you the StalloHub account to pay to. Our
+                    agents will never ask for your mobile money PIN, a code from
+                    an SMS or your password. Not sure a caller is from us? Don't
+                    pay. Email{' '}
+                    <a
+                        href={supportMailto(
+                            supportEmail,
+                            'Is this caller from StalloHub?',
+                            "Business name:\nCaller's phone number:\nWhat they asked for:",
+                        )}
+                    >
+                        {supportEmail}
+                    </a>{' '}
+                    first.
+                </>
+            ),
+        },
+        {
             question: 'Why was my application not approved yet?',
             answer: (
                 <>

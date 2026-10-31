@@ -16,6 +16,7 @@ use App\Http\Controllers\Admin\BusinessRejectionController;
 use App\Http\Controllers\Admin\PaymentController as AdminPaymentController;
 use App\Http\Controllers\Admin\PaymentEventController;
 use App\Http\Controllers\Admin\ResendBusinessInvitationController;
+use App\Http\Controllers\Admin\SubscriptionPaymentController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
@@ -44,5 +45,7 @@ Route::middleware(['auth', 'phone.verified'])->group(function (): void {
             ->name('businesses.changes-request.store');
         Route::post('businesses/{business}/rejection', [BusinessRejectionController::class, 'store'])
             ->name('businesses.rejection.store');
+        Route::post('businesses/{business}/subscription-payments', [SubscriptionPaymentController::class, 'store'])
+            ->name('businesses.subscription-payments.store');
     });
 });

@@ -9,7 +9,7 @@ export default function Refunds() {
     return (
         <LegalPage
             title="Refunds & disputes"
-            updated="30 October 2026"
+            updated="31 October 2026"
             intro="Each shop on StalloHub handles its own returns and refunds. Here is how that works, and when StalloHub steps in."
         >
             <LegalSection title="1. Start with the shop">
@@ -101,6 +101,16 @@ export default function Refunds() {
                     page (“Report this shop”) or on our{' '}
                     <Link href={help()}>help page</Link>. We review every
                     report.
+                </p>
+            </LegalSection>
+
+            <LegalSection title="7. For businesses: subscription fees">
+                <p>
+                    The monthly fee businesses pay StalloHub isn't refunded for
+                    part of a month. If we paused or closed your store by
+                    mistake, or you were charged twice, email us and we will
+                    refund or credit you. See section 6 of our{' '}
+                    <Link href={terms()}>terms of service</Link>.
                 </p>
             </LegalSection>
         </LegalPage>

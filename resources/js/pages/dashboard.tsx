@@ -14,6 +14,7 @@ import { StatCard } from '@/components/dashboard/stat-card';
 import { TeamActivity } from '@/components/dashboard/team-activity';
 import { TopProducts } from '@/components/dashboard/top-products';
 import StoreLinkCard from '@/components/businesses/store-link-card';
+import SubscriptionNoticeBanner from '@/components/businesses/subscription-notice-banner';
 import { WidgetSkeleton } from '@/components/dashboard/widget-skeleton';
 import PendingInvitationsBanner from '@/components/pending-invitations-banner';
 import { Badge } from '@/components/ui/badge';
@@ -40,6 +41,7 @@ export default function Dashboard(props: DashboardPageProps) {
         teamActivity,
         payoutSummary,
         storeUrl,
+        subscriptionNotice,
     } = props;
 
     const can = useCan();
@@ -116,6 +118,10 @@ export default function Dashboard(props: DashboardPageProps) {
 
                     <RangeSwitcher current={range} options={rangeOptions} />
                 </div>
+
+                {subscriptionNotice && (
+                    <SubscriptionNoticeBanner notice={subscriptionNotice} />
+                )}
 
                 {/* Store link: kept near the top so merchants can grab it and share it quickly */}
                 {storeUrl && (

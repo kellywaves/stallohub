@@ -97,6 +97,7 @@ final class DashboardController extends Controller
             'rangeOptions' => DashboardRange::options(),
             'currency' => $business->currency ?? 'GHS',
             'storeUrl' => $business->status === BusinessStatus::Active ? route('storefront.show', $business) : null,
+            'subscriptionNotice' => $this->subscriptionNotice($business),
             'canViewPayments' => $canViewPayments,
             'canViewPayouts' => $canViewPayouts,
             'pipeline' => $canViewOrders ? $businessOrderPipeline->handle($business) : null,
@@ -111,5 +112,25 @@ final class DashboardController extends Controller
             'teamActivity' => $canViewMembers ? Inertia::defer(fn (): array => $businessTeamActivity->handle($business, $range, $includeAmounts)) : null,
             'payoutSummary' => $canViewPayouts ? Inertia::defer(fn (): array => $businessPayoutSummary->handle($business, $range)) : null,
         ]);
+    }
+
+    /**
+     * Tells the business its fee is overdue before the store is paused, and that it is paused after.
+     *
+     * @return array{is_paused: bool, due_on: string, pauses_on: string|null}|null
+     */
+    private function subscriptionNotice(Business $business): ?array
+    {
+        $isPaused = $business->status === BusinessStatus::Paused;
+
+        if (! $isPaused && ($business->subscription_paid_until === null || $business->subscription_paid_until->gte(today()))) {
+            return null;
+        }
+
+        return [
+            'is_paused' => $isPaused,
+            'due_on' => $business->subscription_paid_until?->toDateString() ?? today()->toDateString(),
+            'pauses_on' => $isPaused ? null : $business->subscriptionGraceEndsOn()?->addDay()->toDateString(),
+        ];
     }
 }
