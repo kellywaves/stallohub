@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Enums\BusinessStatus;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentStatus;
 use App\Models\Business;
@@ -67,6 +68,27 @@ test('super admin receives platform dashboard overview and telemetry', function 
             ->where('overview.orders.total', 1)
             ->has('onboardingQueue')
             ->has('paymentHealth')
+        );
+});
+
+test('super admin onboarding queue includes the business creator contact details', function (): void {
+    $admin = createSuperAdmin();
+    $this->actingAs($admin);
+
+    $creator = User::factory()->create();
+    Business::factory()->create([
+        'status' => BusinessStatus::UnderReview,
+        'created_by' => $creator->id,
+        'submitted_at' => now(),
+    ]);
+
+    $response = $this->get(route('dashboard'));
+
+    $response->assertOk()
+        ->assertInertia(fn (Assert $page): Assert => $page
+            ->has('onboardingQueue', 1)
+            ->where('onboardingQueue.0.creator.phone', $creator->phone)
+            ->where('onboardingQueue.0.creator.email', $creator->email)
         );
 });
 
