@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Actions\Paystack\DisableTestKeysInProduction;
 use App\Http\Middleware\SetCurrentBusiness;
 use App\Models\User;
 use App\Notifications\Channels\SmsChannel;
@@ -72,6 +73,8 @@ final class AppServiceProvider extends ServiceProvider
      */
     private function configureHttpClients(): void
     {
+        app(DisableTestKeysInProduction::class)->handle();
+
         Http::macro('paystack', fn (): PendingRequest => Http::baseUrl((string) config('services.paystack.base_url'))
             ->withToken((string) config('services.paystack.secret_key'))
             ->acceptJson()
