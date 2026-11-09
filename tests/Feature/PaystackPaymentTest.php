@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Actions\CreateOrder;
 use App\Actions\ExpireOrder;
 use App\Actions\MarkOrderPaid;
+use App\Actions\Paystack\DisableTestKeysInProduction;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentAttemptStatus;
 use App\Enums\PaymentMethod;
@@ -312,3 +313,29 @@ test('a confirmed online payment texts the customer a receipt with their order l
             && $notification->toSms($notifiable)->content === "{$this->business->name}: payment of GHS 300.00 received for order #1001. Track & chat: ".route('public-orders.show', $this->order->public_token),
     );
 });
+
+test('test keys are dropped in production so no test payment can be taken', function (): void {
+    app()->detectEnvironment(fn (): string => 'production');
+    config(['services.paystack.public_key' => 'pk_test_public']);
+
+    app(DisableTestKeysInProduction::class)->handle();
+
+    expect(config('services.paystack.secret_key'))->toBeNull()
+        ->and(config('services.paystack.public_key'))->toBeNull()
+        ->and($this->business->acceptsOnlinePayments())->toBeFalse();
+
+    $this->postJson(route('webhooks.paystack'), ['event' => 'charge.success'], ['x-paystack-signature' => hash_hmac('sha512', '{}', 'sk_test_secret')])
+        ->assertUnauthorized();
+});
+
+test('test keys keep working outside production and live keys are kept in production', function (string $environment, string $key): void {
+    app()->detectEnvironment(fn (): string => $environment);
+    config(['services.paystack.secret_key' => $key, 'services.paystack.public_key' => null]);
+
+    app(DisableTestKeysInProduction::class)->handle();
+
+    expect(config('services.paystack.secret_key'))->toBe($key);
+})->with([
+    'test key locally' => ['local', 'sk_test_secret'],
+    'live key in production' => ['production', 'sk_live_secret'],
+]);
