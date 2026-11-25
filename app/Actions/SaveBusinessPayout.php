@@ -6,8 +6,6 @@ namespace App\Actions;
 
 use App\Enums\PayoutMethod;
 use App\Models\Business;
-use App\Models\Role;
-use App\Models\User;
 use App\Notifications\PayoutDetailsChanged;
 use Illuminate\Support\Facades\Notification;
 
@@ -18,7 +16,7 @@ use Illuminate\Support\Facades\Notification;
  */
 final readonly class SaveBusinessPayout
 {
-    public function __construct(private WithinBusinessScope $withinBusiness)
+    public function __construct(private ListBusinessOwners $owners)
     {
         //
     }
@@ -40,22 +38,11 @@ final readonly class SaveBusinessPayout
 
         if ($hadDetails && $changed) {
             Notification::send(
-                $this->owners($business),
+                $this->owners->handle($business),
                 new PayoutDetailsChanged($business, (string) $business->maskedPayoutAccount(), $providerName),
             );
         }
 
         return $business;
-    }
-
-    /**
-     * @return list<User>
-     */
-    private function owners(Business $business): array
-    {
-        return $this->withinBusiness->handle($business->id, fn (): array => $business->members()->get()
-            ->filter(fn (User $member): bool => $member->unsetRelation('roles')->hasRole(Role::BUSINESS_OWNER))
-            ->values()
-            ->all());
     }
 }

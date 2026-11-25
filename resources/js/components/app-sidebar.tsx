@@ -12,6 +12,7 @@ import {
     Users,
     CreditCard,
     TicketPercent,
+    HandCoins,
     Landmark,
     LifeBuoy,
 } from 'lucide-react';
@@ -31,6 +32,7 @@ import {
 import { dashboard, help } from '@/routes';
 import { index as adminBusinessesIndex } from '@/routes/admin/businesses';
 import { index as adminPaymentsIndex } from '@/routes/admin/payments';
+import { index as adminPayoutRequestsIndex } from '@/routes/admin/payout-requests';
 import { index as categoriesIndex } from '@/routes/categories';
 import { index as couponsIndex } from '@/routes/coupons';
 import { index as customersIndex } from '@/routes/customers';
@@ -127,6 +129,12 @@ const mainNavItems: NavItem[] = [
         title: 'All payments',
         href: adminPaymentsIndex(),
         icon: Landmark,
+        superAdminOnly: true,
+    },
+    {
+        title: 'Payout requests',
+        href: adminPayoutRequestsIndex(),
+        icon: HandCoins,
         superAdminOnly: true,
     },
 ];
