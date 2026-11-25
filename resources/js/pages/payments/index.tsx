@@ -67,7 +67,7 @@ export default function PaymentsIndex({
                         {formatMoney(payment.amount, payment.currency)}
                     </p>
                     <p className="text-xs text-muted-foreground">
-                        {payment.method ?? 'Paystack'}
+                        {payment.method ?? 'Online'}
                     </p>
                 </div>
             ),

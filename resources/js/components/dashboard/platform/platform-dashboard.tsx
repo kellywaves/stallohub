@@ -1,4 +1,4 @@
-import { Deferred, Link } from "@inertiajs/react";
+import { Deferred, Link } from '@inertiajs/react';
 import {
     Activity,
     AlertCircle,
@@ -10,25 +10,28 @@ import {
     Shield,
     ShoppingBag,
     Users,
-} from "lucide-react";
-import { RangeSwitcher } from "@/components/dashboard/range-switcher";
-import { RevenueChart } from "@/components/dashboard/revenue-chart";
-import { StatCard } from "@/components/dashboard/stat-card";
-import { WidgetSkeleton } from "@/components/dashboard/widget-skeleton";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+} from 'lucide-react';
+import { RangeSwitcher } from '@/components/dashboard/range-switcher';
+import { RevenueChart } from '@/components/dashboard/revenue-chart';
+import { StatCard } from '@/components/dashboard/stat-card';
+import { WidgetSkeleton } from '@/components/dashboard/widget-skeleton';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import {
     Card,
     CardContent,
     CardDescription,
     CardHeader,
     CardTitle,
-} from "@/components/ui/card";
-import { formatMoney } from "@/lib/money";
-import { index as adminBusinessesIndex, show as adminBusinessesShow } from "@/routes/admin/businesses";
-import { index as adminEventsIndex } from "@/routes/admin/payment-events";
-import { index as adminPaymentsIndex } from "@/routes/admin/payments";
-import type { DashboardPageProps } from "@/types/dashboard";
+} from '@/components/ui/card';
+import { formatMoney } from '@/lib/money';
+import {
+    index as adminBusinessesIndex,
+    show as adminBusinessesShow,
+} from '@/routes/admin/businesses';
+import { index as adminEventsIndex } from '@/routes/admin/payment-events';
+import { index as adminPaymentsIndex } from '@/routes/admin/payments';
+import type { DashboardPageProps } from '@/types/dashboard';
 
 export function PlatformDashboard({
     overview,
@@ -49,16 +52,24 @@ export function PlatformDashboard({
                         <h1 className="text-xl font-bold tracking-tight text-foreground md:text-2xl">
                             Platform Administration
                         </h1>
-                        <Badge variant="secondary" className="font-mono text-xs">
+                        <Badge
+                            variant="secondary"
+                            className="font-mono text-xs"
+                        >
                             Super-Admin
                         </Badge>
                     </div>
-                    <p className="text-xs text-muted-foreground mt-0.5">
-                        Network-wide multi-tenant metrics, onboarding pipeline, and payment telemetry
+                    <p className="mt-0.5 text-xs text-muted-foreground">
+                        Network-wide multi-tenant metrics, onboarding pipeline,
+                        and payment telemetry
                     </p>
                 </div>
 
-                <RangeSwitcher current={range} options={rangeOptions} view="platform" />
+                <RangeSwitcher
+                    current={range}
+                    options={rangeOptions}
+                    view="platform"
+                />
             </div>
 
             {/* Overview KPI Cards */}
@@ -66,7 +77,7 @@ export function PlatformDashboard({
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                     <StatCard
                         title="Platform GMV"
-                        value={formatMoney(overview.revenue.total, "GHS")}
+                        value={formatMoney(overview.revenue.total, 'GHS')}
                         delta={overview.revenue.delta}
                         icon={<DollarSign className="size-4" />}
                         trendLabel="vs previous period"
@@ -152,9 +163,11 @@ export function PlatformDashboard({
                                 </Link>
                             </CardHeader>
                             <CardContent className="pt-0">
-                                {(!topBusinesses || topBusinesses.length === 0) ? (
+                                {!topBusinesses ||
+                                topBusinesses.length === 0 ? (
                                     <div className="flex h-48 items-center justify-center text-xs text-muted-foreground">
-                                        No business sales recorded in this window.
+                                        No business sales recorded in this
+                                        window.
                                     </div>
                                 ) : (
                                     <div className="space-y-3">
@@ -169,19 +182,28 @@ export function PlatformDashboard({
                                                     </div>
                                                     <div>
                                                         <Link
-                                                            href={adminBusinessesShow.url({ business: shop.id })}
+                                                            href={adminBusinessesShow.url(
+                                                                {
+                                                                    business:
+                                                                        shop.id,
+                                                                },
+                                                            )}
                                                             className="text-xs font-medium text-foreground hover:text-primary hover:underline"
                                                         >
                                                             {shop.name}
                                                         </Link>
                                                         <div className="text-[11px] text-muted-foreground">
-                                                            {shop.orders_count} orders
+                                                            {shop.orders_count}{' '}
+                                                            orders
                                                         </div>
                                                     </div>
                                                 </div>
 
                                                 <div className="text-right text-xs font-semibold text-foreground">
-                                                    {formatMoney(shop.revenue, "GHS")}
+                                                    {formatMoney(
+                                                        shop.revenue,
+                                                        'GHS',
+                                                    )}
                                                 </div>
                                             </div>
                                         ))}
@@ -204,14 +226,20 @@ export function PlatformDashboard({
                                 <CardTitle className="text-base font-semibold">
                                     Merchant Review Queue
                                 </CardTitle>
-                                {overview && overview.businesses.under_review > 0 && (
-                                    <Badge variant="destructive" className="text-[10px]">
-                                        {overview.businesses.under_review} pending
-                                    </Badge>
-                                )}
+                                {overview &&
+                                    overview.businesses.under_review > 0 && (
+                                        <Badge
+                                            variant="destructive"
+                                            className="text-[10px]"
+                                        >
+                                            {overview.businesses.under_review}{' '}
+                                            pending
+                                        </Badge>
+                                    )}
                             </div>
                             <CardDescription className="text-xs">
-                                Self-onboarded shops awaiting verification & activation
+                                Self-onboarded shops awaiting verification &
+                                activation
                             </CardDescription>
                         </div>
                         <Link
@@ -223,13 +251,15 @@ export function PlatformDashboard({
                         </Link>
                     </CardHeader>
                     <CardContent className="pt-0">
-                        {(!onboardingQueue || onboardingQueue.length === 0) ? (
+                        {!onboardingQueue || onboardingQueue.length === 0 ? (
                             <div className="flex h-36 flex-col items-center justify-center gap-1 text-xs text-muted-foreground">
                                 <CheckCircle2 className="size-5 text-emerald-500" />
                                 <span className="font-medium text-foreground">
                                     Review queue is clear
                                 </span>
-                                <span>No merchant applications waiting for review.</span>
+                                <span>
+                                    No merchant applications waiting for review.
+                                </span>
                             </div>
                         ) : (
                             <div className="divide-y divide-sidebar-border/40">
@@ -241,16 +271,19 @@ export function PlatformDashboard({
                                         <div className="space-y-0.5">
                                             <div className="flex items-center gap-2">
                                                 <Link
-                                                    href={adminBusinessesShow.url({ business: biz.id })}
+                                                    href={adminBusinessesShow.url(
+                                                        { business: biz.id },
+                                                    )}
                                                     className="text-xs font-medium text-foreground hover:text-primary hover:underline"
                                                 >
                                                     {biz.name}
                                                 </Link>
                                                 <Badge
                                                     variant={
-                                                        biz.status === "under_review"
-                                                            ? "outline"
-                                                            : "secondary"
+                                                        biz.status ===
+                                                        'under_review'
+                                                            ? 'outline'
+                                                            : 'secondary'
                                                     }
                                                     className="text-[10px]"
                                                 >
@@ -258,7 +291,12 @@ export function PlatformDashboard({
                                                 </Badge>
                                             </div>
                                             <div className="text-[11px] text-muted-foreground">
-                                                Applicant: {biz.creator?.name ?? "—"} ({biz.creator?.email ?? biz.creator?.phone ?? "—"})
+                                                Applicant:{' '}
+                                                {biz.creator?.name ?? '—'} (
+                                                {biz.creator?.email ??
+                                                    biz.creator?.phone ??
+                                                    '—'}
+                                                )
                                             </div>
                                         </div>
 
@@ -268,7 +306,11 @@ export function PlatformDashboard({
                                             variant="outline"
                                             className="h-7 text-xs"
                                         >
-                                            <Link href={adminBusinessesShow.url({ business: biz.id })}>
+                                            <Link
+                                                href={adminBusinessesShow.url({
+                                                    business: biz.id,
+                                                })}
+                                            >
                                                 Review
                                             </Link>
                                         </Button>
@@ -291,7 +333,7 @@ export function PlatformDashboard({
                                     </CardTitle>
                                 </div>
                                 <CardDescription className="text-xs">
-                                    Paystack transaction success rates & refund ledger
+                                    Moolre payment success rates & refund ledger
                                 </CardDescription>
                             </div>
                             <div className="flex items-center gap-3">
@@ -310,7 +352,7 @@ export function PlatformDashboard({
                             </div>
                         </CardHeader>
                         <CardContent className="space-y-4 pt-0">
-                            <div className="grid grid-cols-3 gap-2  border border-sidebar-border/60 bg-muted/20 p-3">
+                            <div className="grid grid-cols-3 gap-2 border border-sidebar-border/60 bg-muted/20 p-3">
                                 <div>
                                     <span className="text-[11px] text-muted-foreground">
                                         Total Attempts
@@ -332,19 +374,22 @@ export function PlatformDashboard({
                                         Failed / Dropped
                                     </span>
                                     <div className="text-base font-bold text-rose-500">
-                                        {paymentHealth.failed_attempts + paymentHealth.abandoned_attempts}
+                                        {paymentHealth.failed_attempts +
+                                            paymentHealth.abandoned_attempts}
                                     </div>
                                 </div>
                             </div>
 
                             <div className="grid grid-cols-2 gap-3 text-xs">
-                                <div className=" border border-sidebar-border/40 p-2.5">
+                                <div className="border border-sidebar-border/40 p-2.5">
                                     <span className="text-muted-foreground">
                                         Failed Webhook Events
                                     </span>
                                     <div className="mt-1 flex items-center justify-between">
                                         <span className="font-semibold text-foreground">
-                                            {paymentHealth.failed_transactions_count}
+                                            {
+                                                paymentHealth.failed_transactions_count
+                                            }
                                         </span>
                                         <Link
                                             href={adminEventsIndex.url()}
@@ -355,16 +400,19 @@ export function PlatformDashboard({
                                     </div>
                                 </div>
 
-                                <div className=" border border-sidebar-border/40 p-2.5">
+                                <div className="border border-sidebar-border/40 p-2.5">
                                     <span className="text-muted-foreground">
                                         Outstanding Refunds
                                     </span>
                                     <div className="mt-1 flex items-center justify-between">
                                         <span className="font-semibold text-foreground">
-                                            {paymentHealth.outstanding_refunds_count} (
+                                            {
+                                                paymentHealth.outstanding_refunds_count
+                                            }{' '}
+                                            (
                                             {formatMoney(
                                                 paymentHealth.outstanding_refunds_amount,
-                                                "GHS",
+                                                'GHS',
                                             )}
                                             )
                                         </span>

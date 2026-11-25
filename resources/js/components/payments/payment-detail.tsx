@@ -20,10 +20,12 @@ import {
     DialogTitle,
     DialogTrigger,
 } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import { formatMoney } from '@/lib/money';
 import { cn } from '@/lib/utils';
-import { store as refundStore } from '@/routes/payments/refund';
+import { store as refundStore } from '@/routes/admin/payments/refund';
 import type { PaymentDetail as Payment } from './types';
 
 const dateTime = (value: string | null) =>
@@ -33,12 +35,12 @@ interface Props {
     payment: Payment;
     /** Link to the order, when the viewer can open it. */
     orderHref?: string;
-    /** Super-admins also see Paystack's raw payloads. */
+    /** Super-admins also see Moolre's raw payloads. */
     showRawData?: boolean;
 }
 
 /**
- * One payment attempt: what was charged, the refund if one is owed, and every event Paystack sent.
+ * One payment attempt: what was charged, the refund if one is owed, and every event Moolre sent.
  */
 export default function PaymentDetail({
     payment,
@@ -61,7 +63,7 @@ export default function PaymentDetail({
                     <CardHeader>
                         <CardTitle>Charge</CardTitle>
                         <CardDescription>
-                            What Paystack reported for this payment.
+                            What Moolre reported for this payment.
                         </CardDescription>
                     </CardHeader>
                     <CardContent>
@@ -70,22 +72,13 @@ export default function PaymentDetail({
                             <Row label="Order total">
                                 {money(payment.order_total)}
                             </Row>
-                            <Row label="Method">
-                                {payment.method ?? payment.charge.channel}
+                            <Row label="Method">{payment.method}</Row>
+                            <Row label="Paid from">{payment.charge.payer}</Row>
+                            <Row label="Moolre transaction">
+                                {payment.charge.transaction_id}
                             </Row>
-                            <Row label="Card">{payment.charge.card}</Row>
-                            <Row label="Bank / network">
-                                {payment.charge.provider}
-                            </Row>
-                            <Row label="Paystack fees">
-                                {payment.charge.fees &&
-                                    money(payment.charge.fees)}
-                            </Row>
-                            <Row label="Gateway response">
-                                {payment.charge.gateway_response}
-                            </Row>
-                            <Row label="Customer IP">
-                                {payment.charge.ip_address}
+                            <Row label="Network reference">
+                                {payment.charge.network_reference}
                             </Row>
                             <Row label="Paid">{dateTime(payment.paid_at)}</Row>
                         </dl>
@@ -103,7 +96,7 @@ export default function PaymentDetail({
                     <CardContent>
                         {payment.timeline.length === 0 ? (
                             <p className="text-sm text-muted-foreground">
-                                Nothing from Paystack yet. The customer may not
+                                Nothing from Moolre yet. The customer may not
                                 have finished checkout.
                             </p>
                         ) : (
@@ -162,7 +155,7 @@ export default function PaymentDetail({
                                     {payment.reference}
                                 </span>
                             </Row>
-                            <Row label="Paystack ID">
+                            <Row label="Moolre ID">
                                 {payment.provider_transaction_id}
                             </Row>
                             <Row label="Started">
@@ -212,28 +205,27 @@ function RefundCard({
                     {payment.refund_status_label ?? 'Refund needed'}
                 </CardTitle>
                 <CardDescription>
-                    {money(payment.amount)} was paid but could not be applied to
-                    the order. {refund.reason}
+                    {money(payment.refund_amount)} was paid but could not be
+                    applied to the order. {refund.reason}
                 </CardDescription>
             </CardHeader>
             <CardContent className="grid gap-4 text-sm">
-                {refund.requested_at && (
+                {refund.refunded_at ? (
                     <dl className="grid gap-2">
-                        <Row label="Requested by">{refund.requested_by}</Row>
-                        <Row label="Requested">
-                            {dateTime(refund.requested_at)}
-                        </Row>
                         <Row label="Refunded">
                             {dateTime(refund.refunded_at)}
                         </Row>
+                        <Row label="Reference">{refund.reference}</Row>
+                        <Row label="Recorded by">{refund.requested_by}</Row>
                     </dl>
-                )}
-
-                {payment.refund_status === 'needs-attention' && (
-                    <p className="text-muted-foreground">
-                        Paystack needs the customer's bank details to finish
-                        this refund. Complete it from your Paystack dashboard.
-                    </p>
+                ) : (
+                    !refund.can_refund && (
+                        <p className="text-muted-foreground">
+                            StalloHub will send this money back to the customer
+                            and record it here. It is not part of your payout
+                            balance.
+                        </p>
+                    )
                 )}
 
                 {refund.can_refund && (
@@ -241,21 +233,18 @@ function RefundCard({
                         <DialogTrigger asChild>
                             <Button className="w-full sm:w-auto sm:justify-self-start">
                                 <RotateCcw className="mr-2 size-4" />
-                                {payment.refund_status === 'failed'
-                                    ? 'Try the refund again'
-                                    : `Refund ${money(payment.amount)}`}
+                                Record refund of {money(payment.refund_amount)}
                             </Button>
                         </DialogTrigger>
                         <DialogContent>
                             <DialogHeader>
-                                <DialogTitle>Refund this payment?</DialogTitle>
+                                <DialogTitle>Record a refund</DialogTitle>
                                 <DialogDescription>
-                                    Paystack will send {money(payment.amount)}{' '}
-                                    back to{' '}
+                                    Send {money(payment.refund_amount)} back to{' '}
                                     {payment.order?.customer?.name ??
                                         'the customer'}{' '}
-                                    through the same channel they paid with.
-                                    This can't be undone.
+                                    from the Moolre wallet first, then enter the
+                                    transfer reference. This can't be undone.
                                 </DialogDescription>
                             </DialogHeader>
                             <Form
@@ -266,6 +255,20 @@ function RefundCard({
                             >
                                 {({ errors, processing }) => (
                                     <>
+                                        <div className="grid gap-2">
+                                            <Label htmlFor="refund_reference">
+                                                Transfer reference
+                                            </Label>
+                                            <Input
+                                                id="refund_reference"
+                                                name="reference"
+                                                maxLength={100}
+                                                required
+                                            />
+                                            <InputError
+                                                message={errors.reference}
+                                            />
+                                        </div>
                                         <InputError message={errors.refund} />
                                         <DialogFooter className="mt-4">
                                             <Button
@@ -281,7 +284,7 @@ function RefundCard({
                                                 disabled={processing}
                                             >
                                                 {processing && <Spinner />}
-                                                Refund
+                                                Record refund
                                             </Button>
                                         </DialogFooter>
                                     </>

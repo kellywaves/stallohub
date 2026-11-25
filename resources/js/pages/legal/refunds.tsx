@@ -41,10 +41,10 @@ export default function Refunds() {
             <LegalSection title="3. How refunds are paid">
                 <ul>
                     <li>
-                        <strong>Paid online:</strong> refunds go back through
-                        Paystack to the mobile money number or card you paid
-                        with. Your network or bank decides how long it takes to
-                        show, usually a few working days.
+                        <strong>Paid online:</strong> StalloHub sends the refund
+                        to the mobile money number you paid from, or another
+                        account you give us. We aim to send it within 3 working
+                        days of the refund being agreed.
                     </li>
                     <li>
                         <strong>Paid in cash on delivery:</strong> the shop
@@ -68,8 +68,9 @@ export default function Refunds() {
                     </li>
                 </ul>
                 <p>
-                    We check these with Paystack. Payments that don't match
-                    their order are flagged for refund automatically.
+                    We check these with Moolre, our payment provider. Payments
+                    that don't match their order are flagged for refund
+                    automatically.
                 </p>
             </LegalSection>
 

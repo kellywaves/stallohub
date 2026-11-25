@@ -33,7 +33,7 @@ final class StoreOrderRequest extends FormRequest
         $money = ['nullable', 'numeric', 'min:0', 'max:9999999999999.99', 'decimal:0,2'];
 
         return [
-            'customer_id' => ['nullable', 'string', Rule::exists('customers', 'id')
+            'customer_id' => ['bail', 'nullable', 'string', 'uuid', Rule::exists('customers', 'id')
                 ->where('business_id', getPermissionsTeamId())
                 ->withoutTrashed()],
             'customer' => ['required_without:customer_id', 'nullable', 'array'],
@@ -42,7 +42,7 @@ final class StoreOrderRequest extends FormRequest
             'customer.email' => ['nullable', 'string', 'email', 'max:255'],
 
             'items' => ['required', 'array', 'min:1', 'max:100'],
-            'items.*.product_variation_id' => ['required', 'string'],
+            'items.*.product_variation_id' => ['required', 'string', 'uuid'],
             'items.*.quantity' => ['required', 'integer', 'min:1', 'max:10000'],
 
             'notes' => ['nullable', 'string', 'max:2000'],
@@ -57,8 +57,8 @@ final class StoreOrderRequest extends FormRequest
     }
 
     /**
-     * "Online" means the customer pays through Paystack from their order link, so the business
-     * must be able to take online payments and the order cannot already be paid.
+     * "Online" means the customer pays through Moolre from their order link, so online payments
+     * must be switched on and the order cannot already be paid.
      *
      * @return array<int, callable(Validator): void>
      */
@@ -73,7 +73,7 @@ final class StoreOrderRequest extends FormRequest
                 if ($this->boolean('already_paid')) {
                     $validator->errors()->add('payment_method', __('Choose how the customer paid.'));
                 } elseif (Business::query()->find(getPermissionsTeamId())?->acceptsOnlinePayments() !== true) {
-                    $validator->errors()->add('payment_method', __('Set up payouts before taking online payments.'));
+                    $validator->errors()->add('payment_method', __('Online payment is not available right now.'));
                 }
             },
         ];

@@ -19,7 +19,7 @@ final class PublicOrderController extends Controller
 {
     public function show(Order $order): Response
     {
-        $order->load(['business:id,name,slug,status,currency,phone,paystack_subaccount_code', 'business.media', 'items', 'customer:id,name', 'coupon:id,code']);
+        $order->load(['business:id,name,slug,status,currency,phone', 'business.media', 'items', 'customer:id,name', 'coupon:id,code']);
 
         return Inertia::render('public/order', [
             'order' => [

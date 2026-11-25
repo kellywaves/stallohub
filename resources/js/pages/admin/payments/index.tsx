@@ -118,7 +118,7 @@ export default function AdminPaymentsIndex({
                     ]}
                     data={payments}
                     columns={columns}
-                    searchPlaceholder="Reference, Paystack ID or order number..."
+                    searchPlaceholder="Reference, Moolre ID or order number..."
                     searchUrl={adminPaymentsIndex.url()}
                     itemLabel="payments"
                     renderActions={(payment: PaymentListItem) => (

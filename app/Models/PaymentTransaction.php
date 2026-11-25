@@ -17,12 +17,13 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string|null $payment_id
  * @property string $event
  * @property string|null $reference
+ * @property string|null $provider_event_id
  * @property array<string, mixed> $payload
  * @property CarbonImmutable|null $processed_at
  * @property CarbonImmutable $created_at
  * @property-read Payment|null $payment
  */
-#[Fillable(['payment_id', 'event', 'reference', 'payload', 'processed_at'])]
+#[Fillable(['payment_id', 'event', 'reference', 'provider_event_id', 'payload', 'processed_at'])]
 final class PaymentTransaction extends Model
 {
     use HasUuids;
@@ -43,8 +44,13 @@ final class PaymentTransaction extends Model
     public function label(): string
     {
         return match ($this->event) {
-            'charge.success' => __('Paystack confirmed the charge'),
-            'callback.verify' => __('Checked with Paystack after checkout'),
+            'payment.succeeded' => __('Moolre confirmed the payment'),
+            'payment.failed' => __('Moolre reported the payment failed'),
+            'return.check' => __('Checked with Moolre after checkout'),
+            'request.check' => __('Checked with Moolre after the payment request'),
+            'link.check' => __('Checked with Moolre after no webhook arrived'),
+            'webhook.test' => __('Moolre test webhook'),
+            'refund.manual' => __('Refund sent by StalloHub'),
             'refund.requested' => __('Refund requested'),
             'refund.pending' => __('Refund pending'),
             'refund.processing' => __('Refund processing'),
@@ -64,8 +70,13 @@ final class PaymentTransaction extends Model
             'id' => $this->id,
             'event' => $this->event,
             'label' => $this->label(),
-            'status' => isset($this->payload['status']) ? (string) $this->payload['status'] : null,
-            'gateway_response' => $this->payload['gateway_response'] ?? null,
+            'status' => match (isset($this->payload['txstatus']) ? (int) $this->payload['txstatus'] : null) {
+                1 => 'success',
+                2 => 'failed',
+                0 => 'pending',
+                default => null,
+            },
+            'gateway_response' => $this->payload['reason'] ?? $this->payload['message'] ?? null,
             'processed' => $this->processed_at !== null,
             'created_at' => $this->created_at->toIso8601String(),
             'payload' => $withPayload ? $this->payload : null,

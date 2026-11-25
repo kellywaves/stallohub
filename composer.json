@@ -36,6 +36,7 @@
         "laravel/pao": "^1.0.6",
         "laravel/pint": "^1.27",
         "laravel/sail": "^1.53",
+        "michal78/laravel-sms-catcher": "^1.2",
         "mockery/mockery": "^1.6",
         "nunomaduro/collision": "^8.9.3",
         "pestphp/pest": "^5.2",
@@ -120,6 +121,10 @@
         ],
         "test:types": "./vendor/bin/phpstan analyse --memory-limit=-1",
         "test:type-coverage": "php -d memory_limit=-1 vendor/bin/pest --type-coverage",
+        "test:pgsql": [
+            "@php artisan config:clear --ansi",
+            "DB_CONNECTION=pgsql DB_DATABASE=${DB_TEST_DATABASE:-stallohub_testing} php artisan test --compact"
+        ],
         "test:unit": "pest"
     },
     "extra": {

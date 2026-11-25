@@ -7,6 +7,7 @@ namespace App\Models;
 use App\Actions\GenerateBusinessOrderPrefix;
 use App\Enums\BusinessStatus;
 use App\Enums\BusinessType;
+use App\Enums\MobileMoneyNetwork;
 use App\Enums\PayoutMethod;
 use Carbon\CarbonImmutable;
 use Database\Factories\BusinessFactory;
@@ -66,15 +67,13 @@ use Spatie\Sluggable\SlugOptions;
  * @property-read Collection<int, BusinessInvitation> $invitations
  * @property-read Collection<int, SubscriptionPayment> $subscriptionPayments
  * @property PayoutMethod|null $payout_method
- * @property string|null $payout_bank_code
  * @property string|null $payout_bank_name
  * @property string|null $payout_account_number
  * @property string|null $payout_account_name
- * @property string|null $paystack_subaccount_code
  *
  * @method static BusinessFactory factory($count = null, $state = [])
  */
-#[Hidden(['payout_account_number', 'paystack_subaccount_code'])]
+#[Hidden(['payout_account_number'])]
 #[Fillable(['name', 'type', 'description', 'email', 'phone', 'address', 'city', 'region', 'country', 'latitude', 'longitude', 'mapbox_id', 'currency', 'status', 'created_by', 'submitted_at', 'reviewed_at', 'reviewed_by', 'review_note', 'subscription_paid_until'])]
 final class Business extends Model implements HasMedia
 {
@@ -89,6 +88,28 @@ final class Business extends Model implements HasMedia
     public const string LOGO_COLLECTION = 'logo';
 
     public const string COVER_COLLECTION = 'cover';
+
+    /**
+     * Online payments are switched on (MOOLRE_ENABLED) and Moolre is configured, including the
+     * webhook secret: without it every webhook is refused and payments would go unconfirmed.
+     */
+    public static function onlinePaymentsEnabled(): bool
+    {
+        return (bool) config('services.moolre.enabled')
+            && self::moolreConfigured()
+            && filled(config('services.moolre.webhook_secret'));
+    }
+
+    /**
+     * Moolre credentials are set, whatever the switch says. Payments already under way are still
+     * confirmed after online payments are switched off.
+     */
+    public static function moolreConfigured(): bool
+    {
+        return filled(config('services.moolre.user'))
+            && filled(config('services.moolre.public_key'))
+            && filled(config('services.moolre.account_number'));
+    }
 
     public function getSlugOptions(): SlugOptions
     {
@@ -111,6 +132,14 @@ final class Business extends Model implements HasMedia
         return $this->belongsToMany(User::class, 'business_users')
             ->using(BusinessUser::class)
             ->withTimestamps();
+    }
+
+    /**
+     * @return HasMany<PayoutRequest, $this>
+     */
+    public function payoutRequests(): HasMany
+    {
+        return $this->hasMany(PayoutRequest::class)->latest();
     }
 
     /**
@@ -221,11 +250,31 @@ final class Business extends Model implements HasMedia
     }
 
     /**
-     * Customers can pay online once the business has a Paystack subaccount to settle into.
+     * Customers can pay online whenever the platform has online payments switched on; the money
+     * goes to the platform's Moolre wallet and the business requests it as a payout.
      */
     public function acceptsOnlinePayments(): bool
     {
-        return filled($this->paystack_subaccount_code) && filled(config('services.paystack.secret_key'));
+        return self::onlinePaymentsEnabled();
+    }
+
+    /**
+     * Where payouts go, for the payout forms, with the account number masked.
+     *
+     * @return array{method: string|null, provider: string|null, network: string|null, bank_name: string|null, account_number: string|null, account_name: string|null}
+     */
+    public function payoutDetails(): array
+    {
+        $network = collect(MobileMoneyNetwork::cases())->first(fn (MobileMoneyNetwork $network): bool => $network->label() === $this->payout_bank_name);
+
+        return [
+            'method' => $this->payout_method?->value,
+            'provider' => $this->payout_bank_name,
+            'network' => $this->payout_method === PayoutMethod::MobileMoney ? $network?->value : null,
+            'bank_name' => $this->payout_method === PayoutMethod::Bank ? $this->payout_bank_name : null,
+            'account_number' => $this->maskedPayoutAccount(),
+            'account_name' => $this->payout_account_name,
+        ];
     }
 
     /**

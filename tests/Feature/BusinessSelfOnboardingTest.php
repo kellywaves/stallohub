@@ -13,14 +13,13 @@ use App\Notifications\BusinessApplicationReceived;
 use App\Notifications\BusinessApplicationSubmitted;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Auth\Access\AuthorizationException;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Notification;
 use Inertia\Testing\AssertableInertia as Assert;
 
 beforeEach(function (): void {
     $this->seed(RoleSeeder::class);
     Notification::fake();
-    config(['services.paystack.secret_key' => null]);
+    configureMoolre(['enabled' => false]);
 
     $this->merchant = User::factory()->create(['name' => 'Ama Mensah', 'email' => 'ama@example.com']);
 });
@@ -161,25 +160,21 @@ test('the store link must be free, valid and not reserved', function (string $sl
     'invalid characters' => ['ama_styles!', 'Use lowercase letters, numbers and single dashes, e.g. kofi-threads.'],
 ]);
 
-test('a payout account is required where Paystack is set up', function (): void {
-    config(['services.paystack.secret_key' => 'sk_test_secret']);
-    Http::fake([
-        'api.paystack.co/bank*' => Http::response(['status' => true, 'data' => [['code' => 'MTN', 'name' => 'MTN', 'active' => true]]]),
-        'api.paystack.co/subaccount' => Http::response(['status' => true, 'data' => ['subaccount_code' => 'ACCT_ama', 'account_name' => 'AMA MENSAH']]),
-    ]);
+test('a payout account is required while online payments are switched on', function (): void {
+    configureMoolre();
     $business = completeApplication($this->merchant);
 
     $this->actingAs($this->merchant)->post(route('onboarding.submit'));
     expect($business->refresh()->status)->toBe(BusinessStatus::Draft);
 
     $this->actingAs($this->merchant)
-        ->put(route('onboarding.payment.update'), ['payout_method' => 'mobile_money', 'bank_code' => 'MTN', 'account_number' => '0241234567'])
+        ->put(route('onboarding.payment.update'), ['payout_method' => 'mobile_money', 'network' => 'mtn', 'account_number' => '0241234567', 'account_name' => 'Ama Mensah'])
         ->assertRedirect(route('onboarding.review'));
 
     $this->actingAs($this->merchant)->post(route('onboarding.submit'));
 
     expect($business->refresh()->status)->toBe(BusinessStatus::UnderReview)
-        ->and($business->paystack_subaccount_code)->toBe('ACCT_ama');
+        ->and($business->payout_account_name)->toBe('Ama Mensah');
 });
 
 test('while under review the store stays closed but the catalogue can be managed', function (): void {

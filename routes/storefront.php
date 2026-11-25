@@ -3,15 +3,15 @@
 declare(strict_types=1);
 
 /*
- * Public, customer-facing routes: the shop map, each business's store, order links, Paystack's
+ * Public, customer-facing routes: the shop map, each business's store, order links, Moolre's
  * callbacks and invitation links. None need an account; tokens and slugs identify what is shown.
  */
 
 use App\Http\Controllers\BusinessInvitationController;
 use App\Http\Controllers\InvitationAcceptanceController;
 use App\Http\Controllers\InvitationRegistrationController;
+use App\Http\Controllers\Storefront\OnlinePaymentReturnController;
 use App\Http\Controllers\Storefront\OrderTrackingController;
-use App\Http\Controllers\Storefront\PaystackCallbackController;
 use App\Http\Controllers\Storefront\PublicOrderController;
 use App\Http\Controllers\Storefront\PublicOrderCouponController;
 use App\Http\Controllers\Storefront\PublicOrderDeliveryController;
@@ -20,7 +20,7 @@ use App\Http\Controllers\Storefront\ShopDirectoryController;
 use App\Http\Controllers\Storefront\StorefrontController;
 use App\Http\Controllers\Storefront\StorefrontCouponCheckController;
 use App\Http\Controllers\Storefront\StorefrontOrderController;
-use App\Http\Controllers\Webhooks\PaystackWebhookController;
+use App\Http\Controllers\Webhooks\MoolreWebhookController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('shops', [ShopDirectoryController::class, 'index'])->middleware('throttle:60,1')->name('shops.index');
@@ -42,10 +42,10 @@ Route::middleware('throttle:60,1')->prefix('o/{order:public_token}')->name('publ
     Route::post('coupon', [PublicOrderCouponController::class, 'store'])->middleware('throttle:5,1')->name('coupon.store');
     Route::delete('coupon', [PublicOrderCouponController::class, 'destroy'])->middleware('throttle:10,1')->name('coupon.destroy');
     Route::post('payments', [PublicOrderPaymentController::class, 'store'])->middleware('throttle:10,1')->name('payments.store');
-    Route::get('payments/callback', PaystackCallbackController::class)->name('payments.callback');
+    Route::get('payments/return', OnlinePaymentReturnController::class)->name('payments.return');
 });
 
-Route::post('webhooks/paystack', PaystackWebhookController::class)->name('webhooks.paystack');
+Route::post('webhooks/moolre', MoolreWebhookController::class)->name('webhooks.moolre');
 
 Route::middleware('throttle:20,1')->prefix('invitations/{token}')->name('invitations.')->group(function (): void {
     Route::get('/', [BusinessInvitationController::class, 'show'])->name('show');

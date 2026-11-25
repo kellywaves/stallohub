@@ -31,7 +31,7 @@ final class StoreProductStockRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'product_variation_id' => ['required', 'string', Rule::exists('product_variations', 'id')->where('product_id', $this->product()->id)],
+            'product_variation_id' => ['bail', 'required', 'string', 'uuid', Rule::exists('product_variations', 'id')->where('product_id', $this->product()->id)],
             'type' => ['required', Rule::enum(InventoryTransactionType::class)->only(InventoryTransactionType::manual())],
             'quantity' => ['required', 'integer', 'min:1', 'max:1000000'],
             'direction' => ['required_if:type,'.InventoryTransactionType::Adjustment->value, 'nullable', Rule::in(['add', 'remove'])],

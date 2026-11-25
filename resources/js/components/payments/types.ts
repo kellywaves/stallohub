@@ -24,6 +24,8 @@ export type PaymentListItem = {
     refund_status: string | null;
     refund_status_label: string | null;
     refund_outstanding: boolean;
+    /** What the customer actually paid; owed back when refunded. */
+    refund_amount: string;
     paid_at: string | null;
     created_at: string;
     order: {
@@ -50,18 +52,16 @@ export type PaymentDetail = PaymentListItem & {
     provider_transaction_id: string | null;
     order_total: string | null;
     charge: {
-        channel: string | null;
-        card: string | null;
-        provider: string | null;
-        fees: string | null;
-        gateway_response: string | null;
-        ip_address: string | null;
+        transaction_id: string | null;
+        payer: string | null;
+        network_reference: string | null;
     };
     refund: {
         reason: string | null;
         requested_by: string | null;
         requested_at: string | null;
         refunded_at: string | null;
+        reference: string | null;
         can_refund: boolean;
     };
     metadata: Record<string, unknown> | null;

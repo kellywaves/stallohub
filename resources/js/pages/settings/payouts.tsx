@@ -2,10 +2,12 @@ import { Form, Head } from '@inertiajs/react';
 import { CheckCircle2, CircleAlert } from 'lucide-react';
 import Heading from '@/components/heading';
 import PayoutFields from '@/components/payouts/payout-fields';
+import PayoutRequestPanel from '@/components/payouts/payout-request-panel';
 import type {
-    PayoutProvider,
-    SavedPayout,
-} from '@/components/payouts/payout-fields';
+    PayoutBalance,
+    PayoutRequestItem,
+} from '@/components/payouts/payout-request-panel';
+import type { Option, SavedPayout } from '@/components/payouts/payout-fields';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { settingsMobileBack } from '@/layouts/settings/layout';
@@ -13,19 +15,26 @@ import { edit, update } from '@/routes/payouts';
 
 interface Props {
     payout: SavedPayout;
-    methods: Array<{ value: string; label: string }>;
-    providers?: Record<string, PayoutProvider[]>;
-    paystackConfigured: boolean;
+    methods: Option[];
+    networks: Option[];
+    onlinePaymentsEnabled: boolean;
     commissionPercent: number;
+    balance: PayoutBalance;
+    payoutRequests: PayoutRequestItem[];
 }
 
 export default function PayoutSettings({
     payout,
     methods,
-    providers,
-    paystackConfigured,
+    networks,
+    onlinePaymentsEnabled,
     commissionPercent,
+    balance,
+    payoutRequests,
 }: Props) {
+    const currency = payoutRequests[0]?.currency ?? 'GHS';
+    const hasPayout = payout.account_number !== null;
+
     return (
         <>
             <Head title="Payouts" />
@@ -36,18 +45,29 @@ export default function PayoutSettings({
                 <Heading
                     variant="small"
                     title="Payouts"
-                    description="Where you receive money when customers pay for orders online"
+                    description="Where StalloHub sends your money when you request a payout"
                 />
 
-                {payout.is_active ? (
+                <PayoutRequestPanel
+                    balance={balance}
+                    requests={payoutRequests}
+                    currency={currency}
+                    hasPayoutAccount={hasPayout}
+                />
+
+                <Heading
+                    variant="small"
+                    title="Payout account"
+                    description="The MoMo wallet or bank account we send your payouts to"
+                />
+
+                {hasPayout ? (
                     <div className="flex gap-3 border p-4 text-sm">
                         <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-emerald-600" />
                         <div>
-                            <p className="font-medium">
-                                Online payments are on
-                            </p>
+                            <p className="font-medium">Payout account saved</p>
                             <p className="text-muted-foreground">
-                                Paid out to {payout.bank_name}{' '}
+                                Payouts go to {payout.provider}{' '}
                                 {payout.account_number}
                                 {payout.account_name &&
                                     ` (${payout.account_name})`}
@@ -59,9 +79,9 @@ export default function PayoutSettings({
                     <div className="flex gap-3 border border-amber-500/40 bg-amber-500/5 p-4 text-sm">
                         <CircleAlert className="mt-0.5 size-4 shrink-0 text-amber-600" />
                         <p>
-                            {paystackConfigured
-                                ? 'Add where you want to be paid. Until then, customers can only pay you as agreed in your chat.'
-                                : 'Online payments are not set up on this platform yet.'}
+                            {onlinePaymentsEnabled
+                                ? 'Add where you want to be paid. You need this before you can request a payout of your online sales.'
+                                : 'Online payments are switched off right now, so customers pay on delivery. You can still save where you want to be paid.'}
                         </p>
                     </div>
                 )}
@@ -77,20 +97,21 @@ export default function PayoutSettings({
                             <PayoutFields
                                 payout={payout}
                                 methods={methods}
-                                providers={providers}
+                                networks={networks}
                                 errors={errors}
                             />
 
                             <p className="text-xs text-muted-foreground">
-                                Paystack's fee is deducted from each payment
+                                Online payments are collected by StalloHub
                                 {commissionPercent > 0 &&
-                                    `, plus a ${commissionPercent}% platform fee`}
-                                . The rest is settled to this account.
+                                    `, which keeps a ${commissionPercent}% platform fee`}
+                                . Request a payout and we send the rest to this
+                                account.
                             </p>
 
                             <Button
                                 type="submit"
-                                disabled={processing || !paystackConfigured}
+                                disabled={processing}
                                 className="w-full sm:w-auto"
                             >
                                 {processing && <Spinner />}

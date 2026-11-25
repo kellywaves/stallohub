@@ -173,8 +173,9 @@ export type TeamActivityItem = {
 
 export type PayoutSummaryData = {
     online_payments_volume: string;
-    fees_estimated: string;
-    net_volume: string;
+    commission: string;
+    available_balance: string;
+    pending_payout_amount: string;
     successful_payments_count: number;
     outstanding_refunds_count: number;
     outstanding_refunds_amount: string;

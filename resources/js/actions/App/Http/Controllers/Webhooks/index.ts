@@ -1,7 +1,7 @@
-import PaystackWebhookController from './PaystackWebhookController'
+import MoolreWebhookController from './MoolreWebhookController'
 
 const Webhooks = {
-    PaystackWebhookController: Object.assign(PaystackWebhookController, PaystackWebhookController),
+    MoolreWebhookController: Object.assign(MoolreWebhookController, MoolreWebhookController),
 }
 
 export default Webhooks

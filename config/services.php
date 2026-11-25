@@ -37,22 +37,33 @@ return [
         ],
     ],
 
+    // 'arkesel' sends real texts; 'log' writes them to the log and the SMS catcher inbox (/sms-catcher).
+    'sms' => [
+        'driver' => env('SMS_DRIVER', 'arkesel'),
+    ],
+
     'arkesel' => [
         'key' => env('ARKESEL_API_KEY'),
         'sender_id' => env('ARKESEL_SENDER_ID', 'StalloHub'),
         'url' => env('ARKESEL_URL', 'https://sms.arkesel.com/api/v2/sms/send'),
     ],
 
-    'paystack' => [
-        'public_key' => env('PAYSTACK_PUBLIC_KEY'),
-        'secret_key' => env('PAYSTACK_SECRET_KEY'),
-        'base_url' => env('PAYSTACK_BASE_URL', 'https://api.paystack.co'),
+    // Online payments: customers pay into the platform's Moolre wallet; businesses request payouts.
+    'moolre' => [
+        'enabled' => (bool) env('MOOLRE_ENABLED', false),
+        'base_url' => env('MOOLRE_BASE_URL', 'https://api.moolre.com'),
+        'user' => env('MOOLRE_API_USER'),
+        'public_key' => env('MOOLRE_PUBLIC_KEY'),
+        'webhook_secret' => env('MOOLRE_WEBHOOK_SECRET'),
+        'account_number' => env('MOOLRE_ACCOUNT_NUMBER'),
 
-        // Share of each online payment the platform keeps; the rest settles to the business.
-        'platform_commission_percent' => (float) env('PAYSTACK_PLATFORM_COMMISSION_PERCENT', 0),
+        // Moolre needs an email for every payment link; customers without one get an address on this domain.
+        'customer_email_domain' => env('MOOLRE_CUSTOMER_EMAIL_DOMAIN', 'customers.stallohub.com'),
+    ],
 
-        // Paystack needs an email for every charge; customers without one get an address on this domain.
-        'customer_email_domain' => env('PAYSTACK_CUSTOMER_EMAIL_DOMAIN', 'customers.stallohub.com'),
+    'payouts' => [
+        // Share of each online payment the platform keeps; the rest can be requested as a payout.
+        'commission_percent' => (float) env('PLATFORM_COMMISSION_PERCENT', 0),
     ],
 
     // Linked from the footer of the emails the app sends.

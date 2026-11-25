@@ -37,7 +37,6 @@ export type PaymentRequestProps = {
         phone: string | null;
         network: string | null;
         sent_at: string | null;
-        display_text: string | null;
     } | null;
 };
 
@@ -64,7 +63,7 @@ function guessNetwork(phone: string, networks: Network[]): string | null {
 
 /**
  * Lets staff send a mobile money approval prompt to the customer's phone, and shows it waiting
- * until Paystack confirms the payment. The order link keeps working alongside it.
+ * until Moolre confirms the payment. The order link keeps working alongside it.
  */
 export default function PaymentRequestPanel({
     orderId,
@@ -186,20 +185,19 @@ function RequestPaymentDialog({
                                 </p>
                                 {request.test_mode && (
                                     <p className="text-xs text-amber-700 dark:text-amber-400">
-                                        Paystack test mode: only{' '}
+                                        Moolre sandbox: only{' '}
                                         <button
                                             type="button"
                                             className="font-medium underline underline-offset-2"
                                             onClick={() => {
-                                                setPhone('055 123 4987');
+                                                setPhone('024 000 0111');
                                                 setNetwork('mtn');
                                                 setNetworkPicked(true);
                                             }}
                                         >
-                                            055 123 4987
+                                            024 000 0111
                                         </button>{' '}
-                                        (MTN) works, and it is approved at once
-                                        without a prompt.
+                                        (MTN) works, and it always succeeds.
                                     </p>
                                 )}
                                 <InputError message={errors.phone} />
@@ -288,14 +286,9 @@ function WaitingForApproval({
                 <span className="text-muted-foreground tabular-nums">
                     {secondsLeft > 0
                         ? `${Math.floor(secondsLeft / 60)}:${String(secondsLeft % 60).padStart(2, '0')} left`
-                        : 'Checking with Paystack…'}
+                        : 'Checking with Moolre…'}
                 </span>
             </p>
-            {waiting.display_text && (
-                <p className="w-full text-muted-foreground">
-                    Paystack: “{waiting.display_text}”
-                </p>
-            )}
         </div>
     );
 }

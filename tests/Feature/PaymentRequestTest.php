@@ -20,16 +20,11 @@ use Illuminate\Support\Facades\Http;
 use Inertia\Testing\AssertableInertia as Assert;
 
 beforeEach(function (): void {
-    config([
-        'services.paystack.secret_key' => 'sk_test_secret',
-        'services.paystack.base_url' => 'https://api.paystack.co',
-        'services.paystack.customer_email_domain' => 'customers.test',
-    ]);
+    configureMoolre(['base_url' => 'https://sandbox.moolre.com']);
 
     $this->seed(RoleSeeder::class);
 
     $this->business = Business::factory()->create(['currency' => 'GHS', 'country' => 'GH']);
-    $this->business->forceFill(['paystack_subaccount_code' => 'ACCT_kofi'])->save();
     $this->staff = paymentRequestMember($this->business, Role::STAFF);
 
     $variation = Product::factory()->for($this->business)->create(['price' => '150.00'])->variations()->sole();
@@ -57,13 +52,19 @@ function paymentRequestMember(Business $business, ?string $role): User
     return $user;
 }
 
-function fakePaystackPrompt(): void
+function fakeMoolrePrompt(): void
 {
     Http::fake([
-        'api.paystack.co/charge' => Http::response([
-            'status' => true,
-            'message' => 'Charge attempted',
-            'data' => ['reference' => 'ignored', 'status' => 'pay_offline', 'display_text' => 'Please complete authorization process on your mobile phone'],
+        'sandbox.moolre.com/open/transact/payment' => Http::response(['status' => 1, 'code' => 'TR099', 'message' => 'Prompt sent']),
+    ]);
+}
+
+function fakeMoolreRequestStatus(int $txstatus): void
+{
+    Http::fake([
+        'sandbox.moolre.com/open/transact/status' => Http::response([
+            'status' => 1, 'code' => 'SS01', 'message' => 'Status',
+            'data' => ['txstatus' => $txstatus, 'amount' => '300.00', 'transactionid' => '31772290'],
         ]),
     ]);
 }
@@ -76,7 +77,7 @@ function sendPaymentRequest(User $user, Order $order, array $overrides = []): Il
 }
 
 test('staff send a mobile money prompt for the order total to the phone they confirmed', function (): void {
-    fakePaystackPrompt();
+    fakeMoolrePrompt();
 
     sendPaymentRequest($this->staff, $this->order)->assertRedirect(route('orders.show', $this->order));
 
@@ -92,26 +93,24 @@ test('staff send a mobile money prompt for the order total to the phone they con
         ->and($this->order->customer->refresh()->phone)->toBe('+233241234567')
         ->and(session('inertia.flash_data.toast.type'))->toBe('success');
 
-    Http::assertSent(fn (Request $request): bool => $request->url() === 'https://api.paystack.co/charge'
-        && $request['amount'] === 30000
+    Http::assertSent(fn (Request $request): bool => $request->url() === 'https://sandbox.moolre.com/open/transact/payment'
+        && $request['amount'] === '300.00'
         && $request['currency'] === 'GHS'
-        && $request['reference'] === $payment->reference
-        && $request['subaccount'] === 'ACCT_kofi'
-        && $request['bearer'] === 'subaccount'
-        && $request['email'] === '233241234567@customers.test'
-        && $request['mobile_money'] === ['phone' => '0551234567', 'provider' => 'mtn']);
+        && $request['externalref'] === $payment->reference
+        && $request['channel'] === 'MTN'
+        && $request['payer'] === '0551234567');
 });
 
 test('a prompt replaces an unfinished checkout, and only one prompt can wait at a time', function (): void {
     $checkout = $this->order->payments()->create([
         'business_id' => $this->business->id,
         'reference' => 'SH-checkout',
-        'provider' => Payment::PROVIDER_PAYSTACK,
+        'provider' => Payment::PROVIDER_MOOLRE,
         'amount' => $this->order->total,
         'currency' => 'GHS',
         'status' => PaymentAttemptStatus::Pending,
     ]);
-    fakePaystackPrompt();
+    fakeMoolrePrompt();
 
     sendPaymentRequest($this->staff, $this->order);
     sendPaymentRequest($this->staff, $this->order);
@@ -121,10 +120,8 @@ test('a prompt replaces an unfinished checkout, and only one prompt can wait at 
         ->and(session('inertia.flash_data.toast.type'))->toBe('error');
 
     $this->travel(4)->minutes();
-    Http::fake([
-        'api.paystack.co/transaction/verify/*' => Http::response(['status' => true, 'data' => ['status' => 'failed']]),
-        'api.paystack.co/charge' => Http::response(['status' => true, 'data' => ['status' => 'pay_offline']]),
-    ]);
+    fakeMoolreRequestStatus(2);
+    fakeMoolrePrompt();
 
     sendPaymentRequest($this->staff, $this->order);
 
@@ -142,7 +139,7 @@ test('a prompt is refused when the order cannot be paid online', function (Closu
         ->and($this->order->payments()->exists())->toBeFalse();
     Http::assertNothingSent();
 })->with([
-    'no payout account' => fn (Order $order) => $order->business->forceFill(['paystack_subaccount_code' => null])->save(),
+    'online payments switched off' => fn () => configureMoolre(['enabled' => false]),
     'already paid' => fn (Order $order) => app(MarkOrderPaid::class)->handle($order),
 ]);
 
@@ -163,9 +160,9 @@ test('the phone must be a Ghana mobile number and the network a known one', func
     Http::assertNothingSent();
 });
 
-test('a prompt Paystack refuses is marked failed and staff see why', function (): void {
+test('a prompt Moolre refuses is marked failed and staff see why', function (): void {
     Http::fake([
-        'api.paystack.co/charge' => Http::response(['status' => false, 'message' => 'Charge attempted', 'data' => ['status' => 'failed', 'message' => 'Invalid phone number']], 400),
+        'sandbox.moolre.com/open/transact/payment' => Http::response(['status' => 0, 'code' => 'TP03', 'message' => 'Invalid phone number']),
     ]);
 
     sendPaymentRequest($this->staff, $this->order);
@@ -175,42 +172,38 @@ test('a prompt Paystack refuses is marked failed and staff see why', function ()
 });
 
 test('the webhook marks the order paid once the customer approves the prompt', function (): void {
-    fakePaystackPrompt();
+    fakeMoolrePrompt();
     sendPaymentRequest($this->staff, $this->order);
     $payment = $this->order->payments()->sole();
 
-    $raw = json_encode(['event' => 'charge.success', 'data' => [
-        'id' => 1, 'status' => 'success', 'reference' => $payment->reference,
-        'amount' => 30000, 'currency' => 'GHS', 'channel' => 'mobile_money',
+    $raw = json_encode(['event' => 'payment.succeeded', 'event_id' => 'evt_1', 'data' => [
+        'txstatus' => 1, 'externalref' => $payment->reference, 'amount' => '300.00', 'transactionid' => '1',
     ]], JSON_THROW_ON_ERROR);
+    $timestamp = now()->getTimestamp();
 
-    $this->call('POST', route('webhooks.paystack'), [], [], [], [
+    $this->call('POST', route('webhooks.moolre'), [], [], [], [
         'CONTENT_TYPE' => 'application/json',
-        'HTTP_X_PAYSTACK_SIGNATURE' => hash_hmac('sha512', $raw, 'sk_test_secret'),
+        'HTTP_X_MOOLRE_EVENT_ID' => 'evt_1',
+        'HTTP_X_MOOLRE_SIGNATURE' => 't='.$timestamp.',v1='.hash_hmac('sha256', $timestamp.'.'.$raw, 'whsec'),
     ], $raw)->assertOk();
 
     expect($this->order->refresh()->payment_status)->toBe(PaymentStatus::Paid)
         ->and($this->order->payment_method)->toBe(PaymentMethod::MobileMoney);
 });
 
-test('the order page shows the waiting prompt, then settles it with Paystack once the window passes', function (): void {
-    fakePaystackPrompt();
+test('the order page shows the waiting prompt, then settles it with Moolre once the window passes', function (): void {
+    fakeMoolrePrompt();
     sendPaymentRequest($this->staff, $this->order);
 
     $this->actingAs($this->staff)->get(route('orders.show', $this->order))
         ->assertInertia(fn (Assert $page) => $page
             ->where('paymentRequest.waiting.phone', '+233551234567')
             ->where('paymentRequest.waiting.network', 'MTN MoMo')
-            ->where('paymentRequest.waiting.display_text', 'Please complete authorization process on your mobile phone')
             ->where('paymentRequest.test_mode', true)
             ->where('actions.can_request_payment', false));
 
     $this->travel(4)->minutes();
-    Http::fake([
-        'api.paystack.co/transaction/verify/*' => Http::response(['status' => true, 'data' => [
-            'id' => 1, 'status' => 'success', 'amount' => 30000, 'currency' => 'GHS', 'channel' => 'mobile_money',
-        ]]),
-    ]);
+    fakeMoolreRequestStatus(1);
 
     $this->actingAs($this->staff)->get(route('orders.show', $this->order))
         ->assertInertia(fn (Assert $page) => $page
@@ -219,14 +212,12 @@ test('the order page shows the waiting prompt, then settles it with Paystack onc
             ->where('actions.can_request_payment', false));
 });
 
-test('a prompt Paystack never resolved is left behind so staff can send another', function (): void {
-    fakePaystackPrompt();
+test('a prompt Moolre never resolved is left behind so staff can send another', function (): void {
+    fakeMoolrePrompt();
     sendPaymentRequest($this->staff, $this->order);
 
     $this->travel(4)->minutes();
-    Http::fake([
-        'api.paystack.co/transaction/verify/*' => Http::response(['status' => true, 'data' => ['status' => 'ongoing']]),
-    ]);
+    fakeMoolreRequestStatus(0);
 
     $this->actingAs($this->staff)->get(route('orders.show', $this->order))
         ->assertInertia(fn (Assert $page) => $page
@@ -245,46 +236,39 @@ test('the network is guessed from the number prefix', function (string $phone, ?
     'not Ghana' => ['+2348031234567', null],
 ]);
 
-test('a declined prompt is sent to Paystack once, so staff see the real reason', function (): void {
+test('a declined prompt is sent to Moolre once, so staff see the real reason', function (): void {
     Http::fake([
-        'api.paystack.co/charge' => Http::response(['status' => false, 'message' => 'Charge attempted', 'data' => [
-            'status' => 'failed',
-            'message' => 'Declined. Please use the test mobile money number since you are doing a test transaction.',
-        ]], 400),
+        'sandbox.moolre.com/open/transact/payment' => Http::response(['status' => 0, 'code' => 'TP09', 'message' => 'Declined by the network.']),
     ]);
 
     sendPaymentRequest($this->staff, $this->order);
 
     Http::assertSentCount(1);
-    expect(session('inertia.flash_data.toast.message'))
-        ->toBe('Declined. Please use the test mobile money number since you are doing a test transaction.');
+    expect(session('inertia.flash_data.toast.message'))->toBe('Declined by the network.');
 });
 
-test('a prompt Paystack approves straight away marks the order paid without waiting for the webhook', function (): void {
+test('a prompt Moolre answers as still pending stays waiting instead of failing', function (): void {
     Http::fake([
-        'api.paystack.co/charge' => Http::response(['status' => true, 'message' => 'Charge attempted', 'data' => ['status' => 'success']]),
-        'api.paystack.co/transaction/verify/*' => Http::response(['status' => true, 'data' => [
-            'id' => 1, 'status' => 'success', 'amount' => 30000, 'currency' => 'GHS', 'channel' => 'mobile_money',
-        ]]),
+        'sandbox.moolre.com/open/transact/payment' => Http::response(['status' => 0, 'code' => 'TP18', 'message' => 'Network timeout']),
     ]);
 
     sendPaymentRequest($this->staff, $this->order);
 
-    expect($this->order->refresh()->payment_status)->toBe(PaymentStatus::Paid)
-        ->and($this->order->payments()->sole()->status)->toBe(PaymentAttemptStatus::Success)
+    expect($this->order->payments()->sole()->status)->toBe(PaymentAttemptStatus::Pending)
         ->and(session('inertia.flash_data.toast.type'))->toBe('success');
 });
 
 test('a number that needs a one-time code is refused with a way forward', function (): void {
     Http::fake([
-        'api.paystack.co/charge' => Http::response(['status' => true, 'message' => 'Charge attempted', 'data' => [
-            'status' => 'send_otp', 'display_text' => 'Please enter the OTP sent to your phone',
-        ]]),
+        'sandbox.moolre.com/open/transact/payment' => Http::response(['status' => 0, 'code' => 'TP14', 'message' => 'Verify phone number']),
     ]);
 
     sendPaymentRequest($this->staff, $this->order);
 
-    expect($this->order->payments()->sole()->status)->toBe(PaymentAttemptStatus::Failed)
+    $payment = $this->order->payments()->sole();
+
+    expect($payment->status)->toBe(PaymentAttemptStatus::Failed)
+        ->and($payment->metadata['error'])->toBe('otp_required')
         ->and(session('inertia.flash_data.toast'))->toMatchArray([
             'type' => 'error',
             'message' => 'This number needs a one-time code to pay. Share the order link so the customer can pay from their phone.',
@@ -292,15 +276,11 @@ test('a number that needs a one-time code is refused with a way forward', functi
 });
 
 test('expired prompts are settled on a schedule even when nobody opens the order', function (): void {
-    fakePaystackPrompt();
+    fakeMoolrePrompt();
     sendPaymentRequest($this->staff, $this->order);
 
     $this->travel(4)->minutes();
-    Http::fake([
-        'api.paystack.co/transaction/verify/*' => Http::response(['status' => true, 'data' => [
-            'id' => 1, 'status' => 'success', 'amount' => 30000, 'currency' => 'GHS', 'channel' => 'mobile_money',
-        ]]),
-    ]);
+    fakeMoolreRequestStatus(1);
 
     $this->artisan('payments:settle-requests')->assertSuccessful();
 

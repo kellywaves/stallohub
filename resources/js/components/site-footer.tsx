@@ -65,7 +65,7 @@ export default function SiteFooter({
                     <p>&copy; {year} StalloHub. All rights reserved.</p>
                     <p className="inline-flex items-center gap-1.5">
                         <Lock className="size-3" />
-                        Online payments are processed securely by Paystack.
+                        Online payments are processed securely by Moolre.
                     </p>
                 </div>
             </div>

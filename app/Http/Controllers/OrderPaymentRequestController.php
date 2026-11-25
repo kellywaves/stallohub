@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Actions\RequestOrderPayment;
-use App\Exceptions\PaystackException;
+use App\Exceptions\MoolreException;
 use App\Http\Requests\StorePaymentRequestRequest;
 use App\Models\Order;
 use Illuminate\Http\RedirectResponse;
@@ -20,7 +20,7 @@ final class OrderPaymentRequestController extends Controller
     {
         try {
             $requestPayment->handle($order, $request->string('phone')->toString(), $request->network(), $request->user());
-        } catch (PaystackException $exception) {
+        } catch (MoolreException $exception) {
             Inertia::flash('toast', ['type' => 'error', 'message' => $exception->getMessage()]);
 
             return back();

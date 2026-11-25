@@ -12,7 +12,7 @@ use App\Notifications\OrderPlacedOnDelivery;
 use Illuminate\Validation\ValidationException;
 
 /**
- * A customer checks out from the business's mini store. Online orders are paid through Paystack
+ * A customer checks out from the business's mini store. Online orders are paid through Moolre
  * from the order link; the rest are paid in cash when the rider arrives, and those customers are
  * texted their order link straight away (online payers get theirs once the payment goes through).
  */

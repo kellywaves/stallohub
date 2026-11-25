@@ -5,14 +5,23 @@ declare(strict_types=1);
 namespace App\Actions;
 
 use App\Exceptions\SmsDeliveryFailed;
+use App\Notifications\LoggedSms;
+use Illuminate\Notifications\AnonymousNotifiable;
+use Illuminate\Notifications\Events\NotificationSending;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use SmsCatcher\Storage\MessageRepository;
 use Throwable;
 
 final readonly class SendSms
 {
+    public function __construct(private MessageRepository $caughtMessages)
+    {
+        //
+    }
+
     /**
-     * Send a text message through Arkesel, or write it to the log when no API key is configured.
+     * Send a text message through the configured driver: Arkesel, or the log (and SMS catcher inbox).
      *
      * @throws SmsDeliveryFailed
      */
@@ -20,12 +29,34 @@ final readonly class SendSms
     {
         $key = config('services.arkesel.key');
 
-        if (! is_string($key) || $key === '') {
-            Log::info("SMS to {$phone}: {$message}");
+        if (config('services.sms.driver') === 'log' || ! is_string($key) || $key === '') {
+            $this->log($phone, $message);
 
             return;
         }
 
+        $this->sendThroughArkesel($key, $phone, $message);
+    }
+
+    /**
+     * Write the message to the application log and the SMS catcher inbox (/sms-catcher).
+     */
+    private function log(string $phone, string $message): void
+    {
+        Log::info("SMS to {$phone}: {$message}");
+
+        $recipient = (new AnonymousNotifiable)->route('sms', $phone);
+
+        $this->caughtMessages->storeFromEvent(
+            new NotificationSending($recipient, new LoggedSms($message), 'sms'),
+        );
+    }
+
+    /**
+     * @throws SmsDeliveryFailed
+     */
+    private function sendThroughArkesel(string $key, string $phone, string $message): void
+    {
         try {
             $response = Http::withHeaders(['api-key' => $key])
                 ->acceptJson()
