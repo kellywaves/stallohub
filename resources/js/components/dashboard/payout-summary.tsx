@@ -1,4 +1,4 @@
-import { Link } from "@inertiajs/react";
+import { Link } from '@inertiajs/react';
 import {
     AlertCircle,
     ArrowUpRight,
@@ -6,28 +6,25 @@ import {
     CheckCircle2,
     CreditCard,
     DollarSign,
-} from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+} from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
 import {
     Card,
     CardContent,
     CardDescription,
     CardHeader,
     CardTitle,
-} from "@/components/ui/card";
-import { formatMoney } from "@/lib/money";
-import { edit as payoutsEdit } from "@/routes/payouts";
-import type { PayoutSummaryData } from "@/types/dashboard";
+} from '@/components/ui/card';
+import { formatMoney } from '@/lib/money';
+import { edit as payoutsEdit } from '@/routes/payouts';
+import type { PayoutSummaryData } from '@/types/dashboard';
 
 interface PayoutSummaryProps {
     data: PayoutSummaryData;
     currency?: string;
 }
 
-export function PayoutSummary({
-    data,
-    currency = "GHS",
-}: PayoutSummaryProps) {
+export function PayoutSummary({ data, currency = 'GHS' }: PayoutSummaryProps) {
     return (
         <Card className="h-full border-sidebar-border/70 dark:border-sidebar-border">
             <CardHeader className="flex flex-row items-center justify-between pb-3">
@@ -39,7 +36,7 @@ export function PayoutSummary({
                         </CardTitle>
                     </div>
                     <CardDescription className="text-xs">
-                        Direct merchant settlement through Paystack
+                        Online sales in this period and what you can request now
                     </CardDescription>
                 </div>
                 <Link
@@ -51,10 +48,10 @@ export function PayoutSummary({
                 </Link>
             </CardHeader>
             <CardContent className="space-y-4 pt-0">
-                <div className="grid grid-cols-3 gap-2  border border-sidebar-border/60 bg-muted/20 p-3">
+                <div className="grid grid-cols-3 gap-2 border border-sidebar-border/60 bg-muted/20 p-3">
                     <div>
                         <span className="text-[11px] text-muted-foreground">
-                            Gross Volume
+                            Online sales
                         </span>
                         <div className="text-sm font-bold text-foreground sm:text-base">
                             {formatMoney(data.online_payments_volume, currency)}
@@ -62,57 +59,78 @@ export function PayoutSummary({
                     </div>
                     <div>
                         <span className="text-[11px] text-muted-foreground">
-                            Est. Gateway Fees
+                            Platform fee
                         </span>
                         <div className="text-sm font-semibold text-rose-500 sm:text-base">
-                            -{formatMoney(data.fees_estimated, currency)}
+                            -{formatMoney(data.commission, currency)}
                         </div>
                     </div>
                     <div>
                         <span className="text-[11px] text-muted-foreground">
-                            Net Settled
+                            Available to pay out
                         </span>
-                        <div className="text-sm font-bold text-emerald-600 dark:text-emerald-400 sm:text-base">
-                            {formatMoney(data.net_volume, currency)}
+                        <div className="text-sm font-bold text-emerald-600 sm:text-base dark:text-emerald-400">
+                            {formatMoney(data.available_balance, currency)}
                         </div>
+                        {Number(data.pending_payout_amount) > 0 && (
+                            <span className="text-[11px] text-muted-foreground">
+                                {formatMoney(
+                                    data.pending_payout_amount,
+                                    currency,
+                                )}{' '}
+                                requested
+                            </span>
+                        )}
                     </div>
                 </div>
 
-                <div className=" border border-sidebar-border/40 bg-card p-3">
+                <div className="border border-sidebar-border/40 bg-card p-3">
                     <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
                             <Building2 className="size-4 text-muted-foreground" />
                             <div>
                                 <span className="text-xs font-medium text-foreground">
-                                    {data.payout_bank ?? "No payout bank set"}
+                                    {data.payout_bank ?? 'No payout bank set'}
                                 </span>
                                 {data.payout_account && (
                                     <div className="font-mono text-[11px] text-muted-foreground">
-                                        {data.payout_account} ({data.payout_method})
+                                        {data.payout_account} (
+                                        {data.payout_method})
                                     </div>
                                 )}
                             </div>
                         </div>
 
                         <Badge
-                            variant={data.has_payout_configured ? "secondary" : "destructive"}
+                            variant={
+                                data.has_payout_configured
+                                    ? 'secondary'
+                                    : 'destructive'
+                            }
                             className="text-[10px]"
                         >
-                            {data.has_payout_configured ? "Active" : "Unconfigured"}
+                            {data.has_payout_configured ? 'Saved' : 'Not set'}
                         </Badge>
                     </div>
                 </div>
 
                 {data.outstanding_refunds_count > 0 && (
-                    <div className="flex items-center justify-between  border border-amber-500/30 bg-amber-500/10 p-2.5 text-xs text-amber-700 dark:text-amber-400">
+                    <div className="flex items-center justify-between border border-amber-500/30 bg-amber-500/10 p-2.5 text-xs text-amber-700 dark:text-amber-400">
                         <div className="flex items-center gap-2">
                             <AlertCircle className="size-4 shrink-0" />
                             <span>
-                                {data.outstanding_refunds_count} refund{data.outstanding_refunds_count === 1 ? "" : "s"} pending review
+                                {data.outstanding_refunds_count} refund
+                                {data.outstanding_refunds_count === 1
+                                    ? ''
+                                    : 's'}{' '}
+                                pending review
                             </span>
                         </div>
                         <span className="font-semibold">
-                            {formatMoney(data.outstanding_refunds_amount, currency)}
+                            {formatMoney(
+                                data.outstanding_refunds_amount,
+                                currency,
+                            )}
                         </span>
                     </div>
                 )}

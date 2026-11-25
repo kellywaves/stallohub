@@ -1,4 +1,4 @@
-import { Head, Link, router, useForm } from '@inertiajs/react';
+import { Head, router, useForm } from '@inertiajs/react';
 import { Plus, Search, UserRound, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
@@ -50,7 +50,6 @@ import {
     index as ordersIndex,
     store as ordersStore,
 } from '@/routes/orders';
-import { edit as editPayouts } from '@/routes/payouts';
 
 type OrderForm = {
     customer_id: string;
@@ -73,7 +72,7 @@ type Collection = 'online' | 'paid' | 'direct';
 interface Props {
     products: OrderableProduct[];
     paymentMethods: PaymentMethodOption[];
-    onlinePayments: { available: boolean; can_set_up: boolean };
+    onlinePayments: { available: boolean };
     selectedCustomer: CustomerSummary | null;
     customerResults?: CustomerSummary[];
 }
@@ -522,18 +521,8 @@ export default function CreateOrder({
 
                                 {!onlinePayments.available && (
                                     <p className="rounded-md border border-dashed p-3 text-xs text-muted-foreground">
-                                        Online payments are off because no
-                                        payout account is set up.{' '}
-                                        {onlinePayments.can_set_up ? (
-                                            <Link
-                                                href={editPayouts()}
-                                                className="font-medium text-foreground underline underline-offset-4"
-                                            >
-                                                Set up payouts
-                                            </Link>
-                                        ) : (
-                                            'Ask the business owner to set up payouts.'
-                                        )}
+                                        Online payments are switched off right
+                                        now, so customers pay on delivery.
                                     </p>
                                 )}
 

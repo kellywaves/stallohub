@@ -7,6 +7,8 @@ use App\Enums\OrderStatus;
 use App\Enums\PaymentStatus;
 use App\Models\Business;
 use App\Models\Order;
+use App\Models\Payment;
+use App\Models\PayoutRequest;
 use App\Models\Product;
 use App\Models\ProductVariation;
 use App\Models\Role;
@@ -120,6 +122,24 @@ test('business owner receives full business dashboard including payouts and reve
             ->has('recentOrders')
             ->has('lowStock')
         );
+});
+
+test('the owner payout summary shows the online balance after commission and pending payouts', function (): void {
+    configureMoolre();
+    config(['services.payouts.commission_percent' => 10]);
+    $business = Business::factory()->create(['currency' => 'GHS']);
+    $owner = createBusinessUser($business, Role::BUSINESS_OWNER);
+    Payment::factory()->for(Order::factory()->for($business)->state(['total' => '200.00']))->successful()
+        ->create(['provider' => Payment::PROVIDER_MOOLRE, 'amount' => '200.00']);
+    PayoutRequest::factory()->for($business)->pending()->create(['amount' => '50.00']);
+
+    $this->actingAs($owner)->get(route('dashboard'))
+        ->assertInertia(fn (Assert $page): Assert => $page->loadDeferredProps(fn (Assert $reload): Assert => $reload
+            ->where('payoutSummary.online_payments_volume', '200.00')
+            ->where('payoutSummary.commission', '20.00')
+            ->where('payoutSummary.pending_payout_amount', '50.00')
+            ->where('payoutSummary.available_balance', '130.00')
+            ->missing('payoutSummary.fees_estimated')));
 });
 
 test('business admin receives business dashboard without payouts', function (): void {

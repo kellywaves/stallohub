@@ -90,7 +90,6 @@ final class OrderController extends Controller
             'paymentMethods' => PaymentMethod::channelOptions(),
             'onlinePayments' => [
                 'available' => $business->acceptsOnlinePayments(),
-                'can_set_up' => $request->user()->can('business:payouts'),
             ],
             'selectedCustomer' => $request->filled('customer')
                 ? $business->customers()->find($request->string('customer')->toString())

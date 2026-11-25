@@ -57,8 +57,8 @@ final class StoreOrderRequest extends FormRequest
     }
 
     /**
-     * "Online" means the customer pays through Paystack from their order link, so the business
-     * must be able to take online payments and the order cannot already be paid.
+     * "Online" means the customer pays through Moolre from their order link, so online payments
+     * must be switched on and the order cannot already be paid.
      *
      * @return array<int, callable(Validator): void>
      */
@@ -73,7 +73,7 @@ final class StoreOrderRequest extends FormRequest
                 if ($this->boolean('already_paid')) {
                     $validator->errors()->add('payment_method', __('Choose how the customer paid.'));
                 } elseif (Business::query()->find(getPermissionsTeamId())?->acceptsOnlinePayments() !== true) {
-                    $validator->errors()->add('payment_method', __('Set up payouts before taking online payments.'));
+                    $validator->errors()->add('payment_method', __('Online payment is not available right now.'));
                 }
             },
         ];

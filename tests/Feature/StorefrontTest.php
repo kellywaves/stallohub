@@ -138,11 +138,18 @@ test('paying online sends the customer to the moolre checkout', function (): voi
     Notification::assertNothingSent();
 });
 
-test('online payment is refused when the business cannot take it', function (): void {
+test('online payment is refused and not offered while it is switched off', function (): void {
+    configureMoolre(['enabled' => false]);
+    Http::fake();
+
+    $this->get(route('storefront.show', $this->business))
+        ->assertInertia(fn (Assert $page): Assert => $page->where('business.accepts_online_payments', false));
+
     $this->post(route('storefront.orders.store', $this->business), checkoutPayload($this->variation->id, ['payment_option' => 'online']))
-        ->assertSessionHasErrors('payment_option');
+        ->assertSessionHasErrors(['payment_option' => 'This shop only takes payment on delivery.']);
 
     expect(Order::query()->count())->toBe(0);
+    Http::assertNothingSent();
 });
 
 test('checkout is validated and nothing is ordered on failure', function (array $overrides, string $field): void {
