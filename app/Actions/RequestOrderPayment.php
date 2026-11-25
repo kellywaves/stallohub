@@ -4,12 +4,11 @@ declare(strict_types=1);
 
 namespace App\Actions;
 
-use App\Actions\Paystack\ChargePaystackMobileMoney;
-use App\Actions\Paystack\VerifyPaystackTransaction;
+use App\Actions\Moolre\ChargeMoolreMobileMoney;
 use App\Enums\MobileMoneyNetwork;
 use App\Enums\PaymentAttemptStatus;
 use App\Exceptions\InvalidOrderTransition;
-use App\Exceptions\PaystackException;
+use App\Exceptions\MoolreException;
 use App\Models\Order;
 use App\Models\Payment;
 use App\Models\User;
@@ -18,7 +17,7 @@ use Illuminate\Support\Facades\RateLimiter;
 
 /**
  * Sends a mobile money approval prompt for the order's current total to a phone the shop chose.
- * The customer approves it with their PIN; Paystack then confirms the payment through the same
+ * The customer approves it with their PIN; Moolre then confirms the payment through the same
  * webhook as checkout. The phone is used for this payment only and never saved to the customer.
  */
 final readonly class RequestOrderPayment
@@ -32,10 +31,8 @@ final readonly class RequestOrderPayment
 
     public function __construct(
         private LockOrder $lockOrder,
-        private OpenPaystackPayment $openPayment,
-        private ChargePaystackMobileMoney $chargeMobileMoney,
-        private VerifyPaystackTransaction $verify,
-        private ConfirmPaystackPayment $confirm,
+        private OpenOnlinePayment $openPayment,
+        private ChargeMoolreMobileMoney $chargeMobileMoney,
     ) {
         //
     }
@@ -57,7 +54,7 @@ final readonly class RequestOrderPayment
      * @param  string  $phone  An international Ghana number such as +233241234567.
      *
      * @throws InvalidOrderTransition when the order cannot be paid or a request was sent too recently.
-     * @throws PaystackException when Paystack cannot send the prompt.
+     * @throws MoolreException when Moolre cannot send the prompt.
      */
     public function handle(Order $order, string $phone, MobileMoneyNetwork $network, User $requestedBy): Payment
     {
@@ -86,34 +83,18 @@ final readonly class RequestOrderPayment
         });
 
         try {
-            $charge = $this->chargeMobileMoney->handle([
-                ...$this->openPayment->payload($payment),
-                'mobile_money' => [
-                    'phone' => '0'.mb_substr($phone, 4),
-                    'provider' => $network->value,
-                ],
-            ]);
-        } catch (PaystackException $exception) {
+            $this->chargeMobileMoney->handle($payment, '0'.mb_substr($phone, 4), $network);
+        } catch (MoolreException $exception) {
+            $otpRequired = $exception->moolreCode === ChargeMoolreMobileMoney::OTP_REQUIRED;
+
             $payment->update([
                 'status' => PaymentAttemptStatus::Failed,
-                'metadata' => [...($payment->metadata ?? []), 'error' => $exception->getMessage()],
+                'metadata' => [...($payment->metadata ?? []), 'error' => $otpRequired ? 'otp_required' : $exception->getMessage()],
             ]);
 
-            throw $exception;
-        }
-
-        if (($charge['status'] ?? null) === 'send_otp') {
-            $payment->update(['status' => PaymentAttemptStatus::Failed, 'metadata' => [...($payment->metadata ?? []), 'error' => 'send_otp']]);
-
-            throw new PaystackException(__('This number needs a one-time code to pay. Share the order link so the customer can pay from their phone.'));
-        }
-
-        $payment->update(['metadata' => [...($payment->metadata ?? []), 'display_text' => $charge['display_text'] ?? null]]);
-
-        // Test charges (and some live ones) are approved at once, and a webhook cannot reach a local
-        // machine, so confirm with Paystack now instead of waiting for it.
-        if (($charge['status'] ?? null) === 'success') {
-            $this->confirm->handle($payment->reference, $this->verify->handle($payment->reference), 'request.verify');
+            throw $otpRequired
+                ? new MoolreException(__('This number needs a one-time code to pay. Share the order link so the customer can pay from their phone.'))
+                : $exception;
         }
 
         return $payment->refresh();

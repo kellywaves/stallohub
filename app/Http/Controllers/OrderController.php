@@ -182,12 +182,11 @@ final class OrderController extends Controller
                 'network' => $order->customer === null ? null : MobileMoneyNetwork::guessFromPhone($order->customer->phone)?->value,
                 'networks' => MobileMoneyNetwork::options(),
                 'approval_window_seconds' => RequestOrderPayment::APPROVAL_WINDOW_SECONDS,
-                'test_mode' => str_starts_with((string) config('services.paystack.secret_key'), 'sk_test_'),
+                'test_mode' => str_contains((string) config('services.moolre.base_url'), 'sandbox'),
                 'waiting' => $waitingRequest === null ? null : [
                     'phone' => $waitingRequest->metadata['payment_request']['phone'] ?? null,
                     'network' => MobileMoneyNetwork::tryFrom($waitingRequest->metadata['payment_request']['network'] ?? '')?->label(),
                     'sent_at' => $waitingRequest->created_at?->toIso8601String(),
-                    'display_text' => $waitingRequest->metadata['display_text'] ?? null,
                 ],
             ],
             'stockMovements' => $order->inventoryTransactions()

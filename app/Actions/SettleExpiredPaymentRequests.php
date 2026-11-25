@@ -4,22 +4,22 @@ declare(strict_types=1);
 
 namespace App\Actions;
 
-use App\Actions\Paystack\VerifyPaystackTransaction;
+use App\Actions\Moolre\CheckMoolrePayment;
 use App\Enums\PaymentAttemptStatus;
-use App\Exceptions\PaystackException;
+use App\Exceptions\MoolreException;
 use App\Models\Order;
 use App\Models\Payment;
 
 /**
- * Payment requests whose approval window has passed without a webhook: ask Paystack what happened
- * and apply it. One Paystack still has no final answer for is left behind (abandoned); a late
+ * Payment requests whose approval window has passed without a webhook: ask Moolre what happened
+ * and apply it. One Moolre still has no final answer for is left behind (abandoned); a late
  * success from the webhook is still applied, because confirmation finds payments by reference.
  */
 final readonly class SettleExpiredPaymentRequests
 {
     public function __construct(
-        private VerifyPaystackTransaction $verify,
-        private ConfirmPaystackPayment $confirm,
+        private CheckMoolrePayment $check,
+        private ConfirmOnlinePayment $confirm,
     ) {
         //
     }
@@ -34,8 +34,8 @@ final readonly class SettleExpiredPaymentRequests
 
         foreach ($expired as $payment) {
             try {
-                $this->confirm->handle($payment->reference, $this->verify->handle($payment->reference), 'request.verify');
-            } catch (PaystackException) {
+                $this->confirm->handle($payment->reference, $this->check->handle($payment->reference)['raw'], 'request.check');
+            } catch (MoolreException) {
                 continue;
             }
 
