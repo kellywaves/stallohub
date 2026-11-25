@@ -22,7 +22,6 @@ use App\Http\Controllers\OrderItemController;
 use App\Http\Controllers\OrderPaymentController;
 use App\Http\Controllers\OrderPaymentRequestController;
 use App\Http\Controllers\PaymentController;
-use App\Http\Controllers\PaymentRefundController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProductStockController;
 use App\Http\Controllers\ResendTeamInvitationController;
@@ -59,9 +58,6 @@ Route::middleware(['auth', 'phone.verified'])->group(function (): void {
     Route::resource('coupons', CouponController::class)->except(['create', 'edit']);
 
     Route::resource('payments', PaymentController::class)->only(['index', 'show']);
-    Route::post('payments/{payment}/refund', [PaymentRefundController::class, 'store'])
-        ->middleware('throttle:10,1')
-        ->name('payments.refund.store');
 
     Route::prefix('team')->name('team.')->group(function (): void {
         Route::resource('members', BusinessUserController::class)

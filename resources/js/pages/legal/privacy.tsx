@@ -43,8 +43,7 @@ export default function Privacy() {
                     </li>
                     <li>
                         Your payout details (mobile money or bank account number
-                        and account name), which we pass to Paystack so it can
-                        pay you.
+                        and account name), which we use to send you payouts.
                     </li>
                 </ul>
                 <p>
@@ -62,7 +61,7 @@ export default function Privacy() {
                     <li>
                         Your orders: items, prices, notes, and the payment
                         status and reference. We never receive your card number
-                        or mobile money PIN; Paystack handles those.
+                        or mobile money PIN; Moolre handles those.
                     </li>
                 </ul>
                 <p>
@@ -79,7 +78,8 @@ export default function Privacy() {
                         deliver orders.
                     </li>
                     <li>
-                        To process payments and pay businesses through Paystack.
+                        To process payments through Moolre and pay businesses
+                        the payouts they request.
                     </li>
                     <li>
                         To send you messages about your account and orders by
@@ -104,8 +104,8 @@ export default function Privacy() {
                         it can fulfil it.
                     </li>
                     <li>
-                        <strong>Paystack</strong>, which processes online
-                        payments, refunds and payouts to businesses.
+                        <strong>Moolre</strong>, which processes online
+                        payments.
                     </li>
                     <li>
                         <strong>Arkesel</strong>, which delivers our text

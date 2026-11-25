@@ -37,7 +37,7 @@ export default function PaymentListCard({
                     <p className="truncate">
                         {payment.business ? `${payment.business.name} · ` : ''}
                         {payment.order?.customer?.name ?? 'No customer'} ·{' '}
-                        {payment.method ?? 'Paystack'}
+                        {payment.method ?? 'Online'}
                     </p>
                     <p className="shrink-0">
                         {new Date(payment.created_at).toLocaleDateString(

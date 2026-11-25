@@ -19,7 +19,6 @@ import OrderCancellationController from './OrderCancellationController'
 import OrderConfirmationController from './OrderConfirmationController'
 import CouponController from './CouponController'
 import PaymentController from './PaymentController'
-import PaymentRefundController from './PaymentRefundController'
 import BusinessUserController from './BusinessUserController'
 import TeamInvitationController from './TeamInvitationController'
 import ResendTeamInvitationController from './ResendTeamInvitationController'
@@ -33,6 +32,7 @@ import BusinessInvitationController from './BusinessInvitationController'
 import InvitationAcceptanceController from './InvitationAcceptanceController'
 import InvitationRegistrationController from './InvitationRegistrationController'
 import Settings from './Settings'
+import PayoutRequestController from './PayoutRequestController'
 
 const Controllers = {
     SitemapController: Object.assign(SitemapController, SitemapController),
@@ -56,7 +56,6 @@ const Controllers = {
     OrderConfirmationController: Object.assign(OrderConfirmationController, OrderConfirmationController),
     CouponController: Object.assign(CouponController, CouponController),
     PaymentController: Object.assign(PaymentController, PaymentController),
-    PaymentRefundController: Object.assign(PaymentRefundController, PaymentRefundController),
     BusinessUserController: Object.assign(BusinessUserController, BusinessUserController),
     TeamInvitationController: Object.assign(TeamInvitationController, TeamInvitationController),
     ResendTeamInvitationController: Object.assign(ResendTeamInvitationController, ResendTeamInvitationController),
@@ -70,6 +69,7 @@ const Controllers = {
     InvitationAcceptanceController: Object.assign(InvitationAcceptanceController, InvitationAcceptanceController),
     InvitationRegistrationController: Object.assign(InvitationRegistrationController, InvitationRegistrationController),
     Settings: Object.assign(Settings, Settings),
+    PayoutRequestController: Object.assign(PayoutRequestController, PayoutRequestController),
 }
 
 export default Controllers

@@ -12,12 +12,12 @@ use App\Models\Business;
 final readonly class BusinessApplicationChecklist
 {
     /**
-     * A payout account can only be registered where Paystack is set up; elsewhere (such as local
-     * development) the step can be skipped.
+     * Payout details are needed only while online payments are switched on; otherwise customers
+     * pay on delivery and the step can be skipped.
      */
     public static function paymentRequired(): bool
     {
-        return filled(config('services.paystack.secret_key'));
+        return Business::onlinePaymentsEnabled();
     }
 
     /**
@@ -37,7 +37,7 @@ final readonly class BusinessApplicationChecklist
 
         $store = filled($business->description) && $productCount > 0;
 
-        $payment = ! $paymentRequired || filled($business->paystack_subaccount_code);
+        $payment = ! $paymentRequired || filled($business->payout_account_number);
 
         return [
             'details' => $details,

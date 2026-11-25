@@ -335,9 +335,8 @@ test('staff can take orders and move them along but not see other businesses', f
     expect($foreignOrder->refresh()->payment_status)->toBe(PaymentStatus::Pending);
 });
 
-test('an order can be left for the customer to pay online when the business takes online payments', function (): void {
-    config(['services.paystack.secret_key' => 'sk_test_secret']);
-    $this->business->forceFill(['paystack_subaccount_code' => 'ACCT_kofi'])->save();
+test('an order can be left for the customer to pay online when online payments are on', function (): void {
+    configureMoolre();
 
     $this->actingAs($this->owner)
         ->post(route('orders.store'), orderPayload($this->variation->id, ['payment_method' => 'online']))
@@ -349,8 +348,8 @@ test('an order can be left for the customer to pay online when the business take
         ->and($order->isPaid())->toBeFalse();
 });
 
-test('online payment needs payouts and cannot be combined with already paid', function (array $overrides, string $message): void {
-    config(['services.paystack.secret_key' => 'sk_test_secret']);
+test('online payment needs online payments switched on and cannot be combined with already paid', function (array $overrides, string $message): void {
+    configureMoolre(['enabled' => false]);
 
     $this->actingAs($this->owner)
         ->post(route('orders.store'), orderPayload($this->variation->id, ['payment_method' => 'online', ...$overrides]))
@@ -358,20 +357,20 @@ test('online payment needs payouts and cannot be combined with already paid', fu
 
     expect(Order::query()->exists())->toBeFalse();
 })->with([
-    'no payout account' => [[], 'Set up payouts before taking online payments.'],
+    'switched off' => [[], 'Online payment is not available right now.'],
     'already paid' => [['already_paid' => true], 'Choose how the customer paid.'],
 ]);
 
-test('the create page offers online payment only once payouts are set up', function (): void {
-    config(['services.paystack.secret_key' => 'sk_test_secret']);
+test('the create page offers online payment only while it is switched on', function (): void {
+    configureMoolre(['enabled' => false]);
 
     $this->actingAs($this->owner)->get(route('orders.create'))
         ->assertInertia(fn (Assert $page): Assert => $page
-            ->where('onlinePayments', ['available' => false, 'can_set_up' => true])
+            ->where('onlinePayments', ['available' => false])
             ->where('paymentMethods', PaymentMethod::channelOptions()));
 
-    $this->business->forceFill(['paystack_subaccount_code' => 'ACCT_kofi'])->save();
+    configureMoolre();
 
     $this->actingAs(orderMember($this->business, Role::STAFF))->get(route('orders.create'))
-        ->assertInertia(fn (Assert $page): Assert => $page->where('onlinePayments', ['available' => true, 'can_set_up' => false]));
+        ->assertInertia(fn (Assert $page): Assert => $page->where('onlinePayments', ['available' => true]));
 });

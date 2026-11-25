@@ -29,8 +29,8 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state']);
 
-        // Paystack signs its webhooks instead of sending a CSRF token.
-        $middleware->validateCsrfTokens(except: ['webhooks/paystack']);
+        // Moolre signs its webhooks instead of sending a CSRF token.
+        $middleware->validateCsrfTokens(except: ['webhooks/moolre']);
 
         $middleware->web(append: [
             HandleAppearance::class,

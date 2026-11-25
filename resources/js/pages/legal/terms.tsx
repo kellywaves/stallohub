@@ -100,13 +100,14 @@ export default function Terms() {
                 <ul>
                     <li>
                         Online payments (mobile money and card) are processed by
-                        Paystack and are also subject to Paystack's terms.
+                        Moolre and are also subject to Moolre's terms. StalloHub
+                        collects them on the business's behalf.
                     </li>
                     <li>
-                        Paystack pays businesses into the payout account they
-                        added, on Paystack's settlement schedule. Paystack's
-                        transaction fee is paid by the business and deducted
-                        before the payout.
+                        Businesses request payouts of their online sales from
+                        their payout settings. StalloHub sends each payout, less
+                        the platform fee, to the payout account on the request.
+                        Money owed back to a customer is not paid out.
                     </li>
                     <li>
                         Cash on delivery is paid directly to the business. We
@@ -123,8 +124,8 @@ export default function Terms() {
             <LegalSection title="6. Monthly subscription fee">
                 <p>
                     Businesses pay StalloHub a monthly subscription fee to keep
-                    their store live. This is separate from Paystack's
-                    transaction fee. Shoppers never pay it.
+                    their store live. This is separate from the platform fee on
+                    online payments. Shoppers never pay it.
                 </p>
                 <ul>
                     <li>

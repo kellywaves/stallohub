@@ -1,5 +1,4 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../wayfinder'
-import refund from './refund'
 /**
 * @see \App\Http\Controllers\PaymentController::index
 * @see app/Http/Controllers/PaymentController.php:19
@@ -189,7 +188,6 @@ show.form = showForm
 const payments = {
     index: Object.assign(index, index),
     show: Object.assign(show, show),
-    refund: Object.assign(refund, refund),
 }
 
 export default payments

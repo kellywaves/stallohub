@@ -94,7 +94,8 @@ trait PresentsPayments
                 'requested_by' => $payment->refundRequester?->name,
                 'requested_at' => $payment->refund_requested_at?->toIso8601String(),
                 'refunded_at' => $payment->refunded_at?->toIso8601String(),
-                'can_refund' => $payment->canBeRefunded() && $viewer?->can('refund', $payment) === true,
+                'reference' => $payment->provider_refund_id,
+                'can_refund' => $payment->canBeRefunded() && $viewer?->can('markRefunded', $payment) === true,
             ],
             'metadata' => $withRawData ? $payment->metadata : null,
             'timeline' => $payment->transactions

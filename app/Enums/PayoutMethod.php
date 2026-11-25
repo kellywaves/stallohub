@@ -16,15 +16,4 @@ enum PayoutMethod: string
             self::Bank => 'Bank account',
         };
     }
-
-    /**
-     * The provider type Paystack lists these under for Ghana.
-     */
-    public function paystackType(): string
-    {
-        return match ($this) {
-            self::MobileMoney => 'mobile_money',
-            self::Bank => 'ghipss',
-        };
-    }
 }

@@ -8,7 +8,7 @@ use App\Actions\PlaceStorefrontOrder;
 use App\Actions\StartOrderPayment;
 use App\Enums\BusinessStatus;
 use App\Exceptions\InvalidOrderTransition;
-use App\Exceptions\PaystackException;
+use App\Exceptions\MoolreException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreStorefrontOrderRequest;
 use App\Models\Business;
@@ -19,7 +19,7 @@ use Symfony\Component\HttpFoundation\Response;
 final class StorefrontOrderController extends Controller
 {
     /**
-     * Places the order, then sends the customer to Paystack or to their order page. If Paystack
+     * Places the order, then sends the customer to the Moolre checkout or to their order page. If Moolre
      * cannot start, the order is kept and the customer can pay again from their order page.
      */
     public function store(
@@ -49,7 +49,7 @@ final class StorefrontOrderController extends Controller
 
         try {
             return Inertia::location($startPayment->handle($order));
-        } catch (PaystackException|InvalidOrderTransition $exception) {
+        } catch (MoolreException|InvalidOrderTransition $exception) {
             Inertia::flash('toast', ['type' => 'error', 'message' => $exception->getMessage()]);
 
             return redirect($orderPage);

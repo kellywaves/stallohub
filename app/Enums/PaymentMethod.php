@@ -15,8 +15,8 @@ enum PaymentMethod: string
     case Card = 'card';
 
     /**
-     * The customer pays through Paystack from their order link. Once Paystack confirms the charge
-     * the order records the real channel (mobile money, card or bank) instead.
+     * The customer pays through Moolre from their order link. A staff-sent MoMo prompt records
+     * mobile money instead once Moolre confirms it.
      */
     case Online = 'online';
 
@@ -51,7 +51,7 @@ enum PaymentMethod: string
             self::MobileMoney => 'Mobile money',
             self::BankTransfer => 'Bank transfer',
             self::Card => 'Card',
-            self::Online => 'Online (Paystack)',
+            self::Online => 'Online',
         };
     }
 }

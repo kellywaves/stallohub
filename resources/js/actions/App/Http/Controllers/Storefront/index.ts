@@ -7,7 +7,7 @@ import PublicOrderController from './PublicOrderController'
 import PublicOrderDeliveryController from './PublicOrderDeliveryController'
 import PublicOrderCouponController from './PublicOrderCouponController'
 import PublicOrderPaymentController from './PublicOrderPaymentController'
-import PaystackCallbackController from './PaystackCallbackController'
+import OnlinePaymentReturnController from './OnlinePaymentReturnController'
 
 const Storefront = {
     ShopDirectoryController: Object.assign(ShopDirectoryController, ShopDirectoryController),
@@ -19,7 +19,7 @@ const Storefront = {
     PublicOrderDeliveryController: Object.assign(PublicOrderDeliveryController, PublicOrderDeliveryController),
     PublicOrderCouponController: Object.assign(PublicOrderCouponController, PublicOrderCouponController),
     PublicOrderPaymentController: Object.assign(PublicOrderPaymentController, PublicOrderPaymentController),
-    PaystackCallbackController: Object.assign(PaystackCallbackController, PaystackCallbackController),
+    OnlinePaymentReturnController: Object.assign(OnlinePaymentReturnController, OnlinePaymentReturnController),
 }
 
 export default Storefront

@@ -6,39 +6,38 @@ import {
     NativeSelect,
     NativeSelectOption,
 } from '@/components/ui/native-select';
-import { Skeleton } from '@/components/ui/skeleton';
-
-export type PayoutProvider = { code: string; name: string };
 
 export type SavedPayout = {
     method: string | null;
-    bank_code: string | null;
+    /** The network or bank name, for display. */
+    provider: string | null;
+    network: string | null;
     bank_name: string | null;
     account_number: string | null;
     account_name: string | null;
-    is_active: boolean;
 };
+
+export type Option = { value: string; label: string };
 
 interface PayoutFieldsProps {
     payout: SavedPayout;
-    methods: Array<{ value: string; label: string }>;
-    /** Undefined while the deferred list from Paystack is loading. */
-    providers?: Record<string, PayoutProvider[]>;
+    methods: Option[];
+    networks: Option[];
     errors: Partial<Record<string, string>>;
 }
 
 /**
- * The payout method, network or bank, and account number inputs, for use inside an Inertia
- * `<Form>`. Shared by Settings → Payouts and the onboarding payment step.
+ * The payout method, network or bank, account number and account name inputs, for use inside an
+ * Inertia `<Form>`. Shared by Settings → Payouts and the onboarding payment step.
  */
 export default function PayoutFields({
     payout,
     methods,
-    providers,
+    networks,
     errors,
 }: PayoutFieldsProps) {
     const [method, setMethod] = useState(payout.method ?? 'mobile_money');
-    const options = providers?.[method] ?? [];
+    const isMobileMoney = method === 'mobile_money';
 
     return (
         <>
@@ -63,60 +62,55 @@ export default function PayoutFields({
                 <InputError message={errors.payout_method} />
             </div>
 
-            <div className="grid gap-2">
-                <Label htmlFor="bank_code">
-                    {method === 'mobile_money' ? 'Network' : 'Bank'}
-                </Label>
-                {providers === undefined ? (
-                    <Skeleton className="h-9 w-full" />
-                ) : options.length === 0 ? (
-                    <p className="text-sm text-muted-foreground">
-                        Could not load the list from Paystack. Refresh the page
-                        to try again.
-                    </p>
-                ) : (
+            {isMobileMoney ? (
+                <div className="grid gap-2">
+                    <Label htmlFor="network">Network</Label>
                     <NativeSelect
-                        key={method}
-                        id="bank_code"
-                        name="bank_code"
+                        id="network"
+                        name="network"
                         className="w-full"
-                        defaultValue={
-                            payout.method === method
-                                ? (payout.bank_code ?? '')
-                                : ''
-                        }
+                        defaultValue={payout.network ?? ''}
                         required
                     >
                         <NativeSelectOption value="">
                             Choose…
                         </NativeSelectOption>
-                        {options.map((provider) => (
+                        {networks.map((network) => (
                             <NativeSelectOption
-                                key={provider.code}
-                                value={provider.code}
+                                key={network.value}
+                                value={network.value}
                             >
-                                {provider.name}
+                                {network.label}
                             </NativeSelectOption>
                         ))}
                     </NativeSelect>
-                )}
-                <InputError message={errors.bank_code} />
-            </div>
+                    <InputError message={errors.network} />
+                </div>
+            ) : (
+                <div className="grid gap-2">
+                    <Label htmlFor="bank_name">Bank</Label>
+                    <Input
+                        id="bank_name"
+                        name="bank_name"
+                        defaultValue={payout.bank_name ?? ''}
+                        placeholder="e.g. GCB Bank"
+                        maxLength={100}
+                        required
+                    />
+                    <InputError message={errors.bank_name} />
+                </div>
+            )}
 
             <div className="grid gap-2">
                 <Label htmlFor="account_number">
-                    {method === 'mobile_money'
-                        ? 'MoMo number'
-                        : 'Account number'}
+                    {isMobileMoney ? 'MoMo number' : 'Account number'}
                 </Label>
                 <Input
                     id="account_number"
                     name="account_number"
                     inputMode="numeric"
                     placeholder={
-                        method === 'mobile_money'
-                            ? '0241234567'
-                            : 'Account number'
+                        isMobileMoney ? '0241234567' : 'Account number'
                     }
                     required
                 />
@@ -127,6 +121,19 @@ export default function PayoutFields({
                         {payout.account_number}.
                     </p>
                 )}
+            </div>
+
+            <div className="grid gap-2">
+                <Label htmlFor="account_name">Account name</Label>
+                <Input
+                    id="account_name"
+                    name="account_name"
+                    defaultValue={payout.account_name ?? ''}
+                    placeholder="Name the account is registered to"
+                    maxLength={100}
+                    required
+                />
+                <InputError message={errors.account_name} />
             </div>
         </>
     );

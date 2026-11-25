@@ -12,7 +12,7 @@ use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * Every Paystack webhook and verification we recorded, including ones that matched no payment.
+ * Every Moolre webhook and status check we recorded, including ones that matched no payment.
  */
 final class PaymentEventController extends Controller
 {

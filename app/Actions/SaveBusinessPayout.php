@@ -4,42 +4,45 @@ declare(strict_types=1);
 
 namespace App\Actions;
 
-use App\Actions\Paystack\ListPaystackBanks;
-use App\Actions\Paystack\SavePaystackSubaccount;
 use App\Enums\PayoutMethod;
-use App\Exceptions\PaystackException;
 use App\Models\Business;
-use Illuminate\Validation\ValidationException;
+use App\Notifications\PayoutDetailsChanged;
+use Illuminate\Support\Facades\Notification;
 
 /**
- * Registers where the business is paid for online orders, used by Settings → Payouts and by
- * self-onboarding. The network or bank must be one Paystack lists for the business's currency.
+ * Records where the business is paid when it requests a payout, used by Settings → Payouts and by
+ * self-onboarding. Nothing is checked with a provider: StalloHub pays out by hand. Changing
+ * details that were already set alerts the owners.
  */
 final readonly class SaveBusinessPayout
 {
-    public function __construct(
-        private ListPaystackBanks $listBanks,
-        private SavePaystackSubaccount $saveSubaccount,
-    ) {
+    public function __construct(private ListBusinessOwners $owners)
+    {
         //
     }
 
-    /**
-     * @throws ValidationException when the bank is unknown or Paystack rejects the account.
-     */
-    public function handle(Business $business, PayoutMethod $method, string $bankCode, string $accountNumber): Business
+    public function handle(Business $business, PayoutMethod $method, string $providerName, string $accountNumber, string $accountName): Business
     {
-        $bank = collect($this->listBanks->handle($method, $business->currency ?? 'GHS'))
-            ->firstWhere('code', $bankCode);
+        $hadDetails = filled($business->payout_account_number);
 
-        if ($bank === null) {
-            throw ValidationException::withMessages(['bank_code' => __('Choose a network or bank from the list.')]);
+        $business->forceFill([
+            'payout_method' => $method,
+            'payout_bank_name' => $providerName,
+            'payout_account_number' => $accountNumber,
+            'payout_account_name' => $accountName,
+        ]);
+
+        $changed = $business->isDirty(['payout_method', 'payout_bank_name', 'payout_account_number', 'payout_account_name']);
+
+        $business->save();
+
+        if ($hadDetails && $changed) {
+            Notification::send(
+                $this->owners->handle($business),
+                new PayoutDetailsChanged($business, (string) $business->maskedPayoutAccount(), $providerName),
+            );
         }
 
-        try {
-            return $this->saveSubaccount->handle($business, $method, $bank, $accountNumber);
-        } catch (PaystackException $exception) {
-            throw ValidationException::withMessages(['account_number' => $exception->getMessage()]);
-        }
+        return $business;
     }
 }

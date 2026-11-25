@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
-use App\Actions\Paystack\DisableTestKeysInProduction;
+use App\Actions\Moolre\DisableSandboxInProduction;
 use App\Http\Middleware\SetCurrentBusiness;
 use App\Models\User;
 use App\Notifications\Channels\SmsChannel;
@@ -24,7 +24,6 @@ use Illuminate\Validation\Rules\Password;
 use RalphJSmit\Laravel\SEO\Facades\SEOManager;
 use RalphJSmit\Laravel\SEO\TagCollection;
 use RalphJSmit\Laravel\SEO\Tags\TitleTag;
-use Throwable;
 
 final class AppServiceProvider extends ServiceProvider
 {
@@ -65,22 +64,22 @@ final class AppServiceProvider extends ServiceProvider
     }
 
     /**
-     * Http::paystack() is a client already pointed at the Paystack API with the secret key.
-     *
-     * Only reads and updates are retried. A repeated POST reuses its reference, so Paystack answers
-     * "Duplicate Transaction Reference" and hides why the first one failed; for refunds it could
-     * even pay out twice.
+     * Http::moolre() is a client pointed at the Moolre API with the public key, which is all
+     * collections and status checks need. Nothing is retried: Moolre dedupes on Idempotency-Key.
      */
     private function configureHttpClients(): void
     {
-        app(DisableTestKeysInProduction::class)->handle();
+        app(DisableSandboxInProduction::class)->handle();
 
-        Http::macro('paystack', fn (): PendingRequest => Http::baseUrl((string) config('services.paystack.base_url'))
-            ->withToken((string) config('services.paystack.secret_key'))
+        Http::macro('moolre', fn (): PendingRequest => Http::baseUrl((string) config('services.moolre.base_url'))
+            ->withHeaders([
+                'X-API-USER' => (string) config('services.moolre.user'),
+                'X-API-PUBKEY' => (string) config('services.moolre.public_key'),
+            ])
             ->acceptJson()
             ->asJson()
-            ->timeout(20)
-            ->retry(2, 250, fn (Throwable $exception, PendingRequest $request, ?string $method): bool => in_array($method, ['GET', 'PUT'], true), throw: false));
+            ->timeout(15));
+
     }
 
     /**

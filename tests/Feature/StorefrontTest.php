@@ -116,21 +116,21 @@ test('a repeat customer is recognised by phone number', function (): void {
         ->and(Order::query()->count())->toBe(2);
 });
 
-test('paying online sends the customer to Paystack', function (): void {
-    config(['services.paystack.secret_key' => 'sk_test_secret', 'services.paystack.base_url' => 'https://api.paystack.co']);
-    $this->business->forceFill(['paystack_subaccount_code' => 'ACCT_kofi'])->save();
+test('paying online sends the customer to the moolre checkout', function (): void {
+    configureMoolre();
 
     Http::fake([
-        'api.paystack.co/transaction/initialize' => Http::response([
-            'status' => true,
-            'data' => ['authorization_url' => 'https://checkout.paystack.com/store123', 'access_code' => 'store123'],
+        'api.moolre.com/embed/link' => Http::response([
+            'status' => 1,
+            'code' => 'POS09',
+            'data' => ['reference' => 'ML-1', 'authorization_url' => 'https://pos.moolre.com/pay/store123'],
         ]),
     ]);
 
     Notification::fake();
 
     $this->post(route('storefront.orders.store', $this->business), checkoutPayload($this->variation->id, ['payment_option' => 'online']))
-        ->assertRedirect('https://checkout.paystack.com/store123');
+        ->assertRedirect('https://pos.moolre.com/pay/store123');
 
     expect(Order::query()->sole()->payment_method)->toBe(PaymentMethod::Online);
 
@@ -138,11 +138,18 @@ test('paying online sends the customer to Paystack', function (): void {
     Notification::assertNothingSent();
 });
 
-test('online payment is refused when the business cannot take it', function (): void {
+test('online payment is refused and not offered while it is switched off', function (): void {
+    configureMoolre(['enabled' => false]);
+    Http::fake();
+
+    $this->get(route('storefront.show', $this->business))
+        ->assertInertia(fn (Assert $page): Assert => $page->where('business.accepts_online_payments', false));
+
     $this->post(route('storefront.orders.store', $this->business), checkoutPayload($this->variation->id, ['payment_option' => 'online']))
-        ->assertSessionHasErrors('payment_option');
+        ->assertSessionHasErrors(['payment_option' => 'This shop only takes payment on delivery.']);
 
     expect(Order::query()->count())->toBe(0);
+    Http::assertNothingSent();
 });
 
 test('checkout is validated and nothing is ordered on failure', function (array $overrides, string $field): void {
