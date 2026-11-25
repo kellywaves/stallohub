@@ -20,6 +20,7 @@ use App\Http\Controllers\Admin\PaymentRefundController as AdminPaymentRefundCont
 use App\Http\Controllers\Admin\PayoutRequestController as AdminPayoutRequestController;
 use App\Http\Controllers\Admin\ResendBusinessInvitationController;
 use App\Http\Controllers\Admin\SubscriptionPaymentController;
+use App\Http\Controllers\Admin\SubscriptionPaymentIndexController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\UserImpersonationController;
@@ -44,6 +45,7 @@ Route::middleware(['auth', 'phone.verified'])->group(function (): void {
         Route::resource('businesses', BusinessOnboardingController::class)->except(['destroy']);
         Route::get('orders', [AdminOrderController::class, 'index'])->name('orders.index');
         Route::resource('payments', AdminPaymentController::class)->only(['index', 'show']);
+        Route::get('subscription-payments', SubscriptionPaymentIndexController::class)->name('subscription-payments.index');
         Route::post('payments/{payment}/refund', [AdminPaymentRefundController::class, 'store'])->name('payments.refund.store');
         Route::get('payment-events', [PaymentEventController::class, 'index'])->name('payment-events.index');
         Route::resource('payout-requests', AdminPayoutRequestController::class)->only(['index', 'update']);

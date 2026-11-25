@@ -15,6 +15,7 @@ import {
     HandCoins,
     Landmark,
     LifeBuoy,
+    ReceiptText,
 } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavFooter } from '@/components/nav-footer';
@@ -34,6 +35,7 @@ import { index as adminBusinessesIndex } from '@/routes/admin/businesses';
 import { index as adminOrdersIndex } from '@/routes/admin/orders';
 import { index as adminPaymentsIndex } from '@/routes/admin/payments';
 import { index as adminPayoutRequestsIndex } from '@/routes/admin/payout-requests';
+import { index as adminSubscriptionPaymentsIndex } from '@/routes/admin/subscription-payments';
 import { index as categoriesIndex } from '@/routes/categories';
 import { index as couponsIndex } from '@/routes/coupons';
 import { index as customersIndex } from '@/routes/customers';
@@ -136,6 +138,12 @@ const mainNavItems: NavItem[] = [
         title: 'All payments',
         href: adminPaymentsIndex(),
         icon: Landmark,
+        superAdminOnly: true,
+    },
+    {
+        title: 'Subscription payments',
+        href: adminSubscriptionPaymentsIndex(),
+        icon: ReceiptText,
         superAdminOnly: true,
     },
     {
