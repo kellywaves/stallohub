@@ -85,7 +85,7 @@ index.form = indexForm
 * @see app/Http/Controllers/Admin/PayoutRequestController.php:52
 * @route '/admin/payout-requests/{payout_request}'
 */
-export const update = (args: { payout_request: string | number | { id: string | number } } | [payout_request: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
+export const update = (args: { payout_request: string | { id: string } } | [payout_request: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
     url: update.url(args, options),
     method: 'put',
 })
@@ -100,7 +100,7 @@ update.definition = {
 * @see app/Http/Controllers/Admin/PayoutRequestController.php:52
 * @route '/admin/payout-requests/{payout_request}'
 */
-update.url = (args: { payout_request: string | number | { id: string | number } } | [payout_request: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions) => {
+update.url = (args: { payout_request: string | { id: string } } | [payout_request: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { payout_request: args }
     }
@@ -133,7 +133,7 @@ update.url = (args: { payout_request: string | number | { id: string | number } 
 * @see app/Http/Controllers/Admin/PayoutRequestController.php:52
 * @route '/admin/payout-requests/{payout_request}'
 */
-update.put = (args: { payout_request: string | number | { id: string | number } } | [payout_request: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
+update.put = (args: { payout_request: string | { id: string } } | [payout_request: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
     url: update.url(args, options),
     method: 'put',
 })
@@ -143,7 +143,7 @@ update.put = (args: { payout_request: string | number | { id: string | number } 
 * @see app/Http/Controllers/Admin/PayoutRequestController.php:52
 * @route '/admin/payout-requests/{payout_request}'
 */
-update.patch = (args: { payout_request: string | number | { id: string | number } } | [payout_request: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
+update.patch = (args: { payout_request: string | { id: string } } | [payout_request: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
     url: update.url(args, options),
     method: 'patch',
 })
@@ -153,7 +153,7 @@ update.patch = (args: { payout_request: string | number | { id: string | number 
 * @see app/Http/Controllers/Admin/PayoutRequestController.php:52
 * @route '/admin/payout-requests/{payout_request}'
 */
-const updateForm = (args: { payout_request: string | number | { id: string | number } } | [payout_request: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+const updateForm = (args: { payout_request: string | { id: string } } | [payout_request: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: update.url(args, {
         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
             _method: 'PUT',
@@ -168,7 +168,7 @@ const updateForm = (args: { payout_request: string | number | { id: string | num
 * @see app/Http/Controllers/Admin/PayoutRequestController.php:52
 * @route '/admin/payout-requests/{payout_request}'
 */
-updateForm.put = (args: { payout_request: string | number | { id: string | number } } | [payout_request: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+updateForm.put = (args: { payout_request: string | { id: string } } | [payout_request: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: update.url(args, {
         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
             _method: 'PUT',
@@ -183,7 +183,7 @@ updateForm.put = (args: { payout_request: string | number | { id: string | numbe
 * @see app/Http/Controllers/Admin/PayoutRequestController.php:52
 * @route '/admin/payout-requests/{payout_request}'
 */
-updateForm.patch = (args: { payout_request: string | number | { id: string | number } } | [payout_request: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+updateForm.patch = (args: { payout_request: string | { id: string } } | [payout_request: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: update.url(args, {
         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
             _method: 'PATCH',
