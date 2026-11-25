@@ -205,8 +205,8 @@ function RefundCard({
                     {payment.refund_status_label ?? 'Refund needed'}
                 </CardTitle>
                 <CardDescription>
-                    {money(payment.amount)} was paid but could not be applied to
-                    the order. {refund.reason}
+                    {money(payment.refund_amount)} was paid but could not be
+                    applied to the order. {refund.reason}
                 </CardDescription>
             </CardHeader>
             <CardContent className="grid gap-4 text-sm">
@@ -233,14 +233,14 @@ function RefundCard({
                         <DialogTrigger asChild>
                             <Button className="w-full sm:w-auto sm:justify-self-start">
                                 <RotateCcw className="mr-2 size-4" />
-                                Record refund of {money(payment.amount)}
+                                Record refund of {money(payment.refund_amount)}
                             </Button>
                         </DialogTrigger>
                         <DialogContent>
                             <DialogHeader>
                                 <DialogTitle>Record a refund</DialogTitle>
                                 <DialogDescription>
-                                    Send {money(payment.amount)} back to{' '}
+                                    Send {money(payment.refund_amount)} back to{' '}
                                     {payment.order?.customer?.name ??
                                         'the customer'}{' '}
                                     from the Moolre wallet first, then enter the

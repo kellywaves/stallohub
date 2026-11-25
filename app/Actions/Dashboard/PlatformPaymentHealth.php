@@ -51,9 +51,9 @@ final readonly class PlatformPaymentHealth
                 $query->whereNull('refund_status')
                     ->orWhere('refund_status', '!=', 'processed');
             })
-            ->get(['amount']);
+            ->get(['amount', 'metadata']);
 
-        $refundsAmount = (float) $outstandingRefunds->sum(fn (Payment $payment): float => (float) $payment->amount);
+        $refundsAmount = (float) $outstandingRefunds->sum(fn (Payment $payment): float => (float) $payment->refundAmount());
 
         return [
             'total_attempts' => $totalAttempts,

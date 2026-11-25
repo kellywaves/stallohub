@@ -24,6 +24,8 @@ export type PaymentListItem = {
     refund_status: string | null;
     refund_status_label: string | null;
     refund_outstanding: boolean;
+    /** What the customer actually paid; owed back when refunded. */
+    refund_amount: string;
     paid_at: string | null;
     created_at: string;
     order: {

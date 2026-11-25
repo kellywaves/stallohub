@@ -8,20 +8,27 @@ use App\Actions\RequestOrderPayment;
 use App\Actions\SettleExpiredPaymentRequests;
 use App\Enums\PaymentAttemptStatus;
 use App\Models\Order;
+use App\Models\Payment;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 
 #[Signature('payments:settle-requests')]
-#[Description('Ask Moolre about mobile money prompts whose approval window passed without a webhook')]
+#[Description('Ask Moolre about online payments no webhook has settled (MoMo prompts and payment links)')]
 final class SettlePaymentRequestsCommand extends Command
 {
     public function handle(SettleExpiredPaymentRequests $settleRequests): int
     {
         $orders = Order::query()->whereHas('payments', fn ($payments) => $payments
             ->where('status', PaymentAttemptStatus::Pending)
-            ->whereNotNull('metadata->payment_request')
-            ->where('created_at', '<=', now()->subSeconds(RequestOrderPayment::APPROVAL_WINDOW_SECONDS)));
+            ->where(fn ($due) => $due
+                ->where(fn ($requests) => $requests
+                    ->whereNotNull('metadata->payment_request')
+                    ->where('created_at', '<=', now()->subSeconds(RequestOrderPayment::APPROVAL_WINDOW_SECONDS)))
+                ->orWhere(fn ($links) => $links
+                    ->where('provider', Payment::PROVIDER_MOOLRE)
+                    ->whereNull('metadata->payment_request')
+                    ->where('created_at', '<=', now()->subMinutes(SettleExpiredPaymentRequests::LINK_CHECK_AFTER_MINUTES)))));
 
         $settled = 0;
 
@@ -30,7 +37,7 @@ final class SettlePaymentRequestsCommand extends Command
             $settled++;
         });
 
-        $this->components->info("Checked payment requests on {$settled} ".str('order')->plural($settled).'.');
+        $this->components->info("Checked online payments on {$settled} ".str('order')->plural($settled).'.');
 
         return self::SUCCESS;
     }

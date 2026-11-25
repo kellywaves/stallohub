@@ -335,3 +335,66 @@ test('the migration deletes paystack payments and keeps moolre ones', function (
     expect(Payment::query()->pluck('id')->all())->toBe([$moolre->id])
         ->and(PaymentTransaction::query()->sole()->payment_id)->toBe($moolre->id);
 });
+
+test('a wallet webhook carrying several hooks confirms each payment', function (): void {
+    $payment = startMoolreCheckout($this->order);
+
+    sendMoolreWebhook([
+        'status' => 1,
+        'data' => [
+            'event' => 'payment.succeeded',
+            'event_id' => 'evt_wallet_1',
+            'hooks' => [moolreCallback($payment)],
+        ],
+    ])->assertOk();
+
+    expect($this->order->refresh()->payment_status)->toBe(PaymentStatus::Paid);
+});
+
+test('the deprecated callback secret is never stored', function (): void {
+    $payment = startMoolreCheckout($this->order);
+
+    sendMoolreWebhook(moolreCallback($payment, ['secret' => 'wallet-secret-value']))->assertOk();
+    sendMoolreWebhook(['event' => 'webhook.test', 'event_id' => 'evt_t', 'data' => ['secret' => 'wallet-secret-value']])->assertOk();
+
+    expect(PaymentTransaction::query()->get()->map(fn (PaymentTransaction $transaction): string => json_encode($transaction->payload))->implode(''))
+        ->not->toContain('wallet-secret-value');
+});
+
+test('online payments stay off without a webhook secret, so nothing goes unconfirmed', function (): void {
+    configureMoolre(['webhook_secret' => null]);
+
+    expect($this->business->acceptsOnlinePayments())->toBeFalse();
+});
+
+test('a link payment with no webhook is settled from its status on a schedule', function (int $txstatus, PaymentAttemptStatus $expected): void {
+    $payment = startMoolreCheckout($this->order);
+    fakeMoolreStatus($txstatus);
+
+    $this->travel(11)->minutes();
+    $this->artisan('payments:settle-requests')->assertSuccessful();
+
+    expect($payment->refresh()->status)->toBe($expected);
+})->with([
+    'paid' => [1, PaymentAttemptStatus::Success],
+    'failed' => [2, PaymentAttemptStatus::Failed],
+    'still pending' => [0, PaymentAttemptStatus::Pending],
+]);
+
+test('a link payment still unanswered after its link expired is left behind', function (): void {
+    $payment = startMoolreCheckout($this->order);
+    fakeMoolreStatus(0);
+
+    $this->travel(75)->minutes();
+    $this->artisan('payments:settle-requests')->assertSuccessful();
+
+    expect($payment->refresh()->status)->toBe(PaymentAttemptStatus::Abandoned);
+});
+
+test('a short payment shows the amount actually received as the refund owed', function (): void {
+    $payment = startMoolreCheckout($this->order);
+    sendMoolreWebhook(moolreCallback($payment, ['amount' => '100.00']))->assertOk();
+
+    expect($payment->refresh()->refundAmount())->toBe('100.00')
+        ->and($payment->toListItem()['refund_amount'])->toBe('100.00');
+});

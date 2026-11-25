@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../wayfinder'
 /**
 * @see \App\Http\Controllers\Webhooks\MoolreWebhookController::__invoke
-* @see app/Http/Controllers/Webhooks/MoolreWebhookController.php:24
+* @see app/Http/Controllers/Webhooks/MoolreWebhookController.php:26
 * @route '/webhooks/moolre'
 */
 export const moolre = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ moolre.definition = {
 
 /**
 * @see \App\Http\Controllers\Webhooks\MoolreWebhookController::__invoke
-* @see app/Http/Controllers/Webhooks/MoolreWebhookController.php:24
+* @see app/Http/Controllers/Webhooks/MoolreWebhookController.php:26
 * @route '/webhooks/moolre'
 */
 moolre.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ moolre.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Webhooks\MoolreWebhookController::__invoke
-* @see app/Http/Controllers/Webhooks/MoolreWebhookController.php:24
+* @see app/Http/Controllers/Webhooks/MoolreWebhookController.php:26
 * @route '/webhooks/moolre'
 */
 moolre.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ moolre.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \App\Http\Controllers\Webhooks\MoolreWebhookController::__invoke
-* @see app/Http/Controllers/Webhooks/MoolreWebhookController.php:24
+* @see app/Http/Controllers/Webhooks/MoolreWebhookController.php:26
 * @route '/webhooks/moolre'
 */
 const moolreForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ const moolreForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> =>
 
 /**
 * @see \App\Http\Controllers\Webhooks\MoolreWebhookController::__invoke
-* @see app/Http/Controllers/Webhooks/MoolreWebhookController.php:24
+* @see app/Http/Controllers/Webhooks/MoolreWebhookController.php:26
 * @route '/webhooks/moolre'
 */
 moolreForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

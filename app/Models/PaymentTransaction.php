@@ -48,6 +48,7 @@ final class PaymentTransaction extends Model
             'payment.failed' => __('Moolre reported the payment failed'),
             'return.check' => __('Checked with Moolre after checkout'),
             'request.check' => __('Checked with Moolre after the payment request'),
+            'link.check' => __('Checked with Moolre after no webhook arrived'),
             'webhook.test' => __('Moolre test webhook'),
             'refund.manual' => __('Refund sent by StalloHub'),
             'refund.requested' => __('Refund requested'),

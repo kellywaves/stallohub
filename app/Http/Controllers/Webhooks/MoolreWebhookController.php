@@ -7,8 +7,10 @@ namespace App\Http\Controllers\Webhooks;
 use App\Actions\ConfirmOnlinePayment;
 use App\Http\Controllers\Controller;
 use App\Models\PaymentTransaction;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Str;
 
 /**
  * Moolre's server-to-server notifications. The signature (HMAC-SHA256 of "timestamp.raw body" with
@@ -27,24 +29,61 @@ final class MoolreWebhookController extends Controller
             return response('Invalid signature', 401);
         }
 
-        $event = (string) $request->input('event');
-        $eventId = $request->header('X-Moolre-Event-Id') ?: $request->input('event_id');
+        $envelope = (array) $request->json()->all();
+        $event = (string) ($envelope['event'] ?? $envelope['data']['event'] ?? '');
+        $eventId = $request->header('X-Moolre-Event-Id') ?: ($envelope['event_id'] ?? $envelope['data']['event_id'] ?? null);
         $eventId = is_string($eventId) && $eventId !== '' ? $eventId : null;
-        $data = (array) $request->input('data', []);
-        $reference = isset($data['externalref']) ? (string) $data['externalref'] : null;
 
-        if ($reference !== null && in_array($event, ['payment.succeeded', 'payment.failed'], true)) {
-            $confirm->handle($reference, $data, $event, $eventId);
-        } elseif ($eventId === null || ! PaymentTransaction::query()->where('provider_event_id', $eventId)->exists()) {
-            PaymentTransaction::query()->create([
-                'event' => $event !== '' ? $event : 'unknown',
-                'reference' => $reference,
-                'provider_event_id' => $eventId,
-                'payload' => $request->all(),
-            ]);
+        // Wallet webhooks carry their payments in data.hooks; collection callbacks carry one in data.
+        $hooks = isset($envelope['data']['hooks']) && is_array($envelope['data']['hooks'])
+            ? array_values($envelope['data']['hooks'])
+            : [$envelope];
+
+        foreach ($hooks as $index => $hook) {
+            $hookEvent = (string) ($hook['event'] ?? $event);
+            $data = $this->withoutSecret((array) ($hook['data'] ?? []));
+            $reference = isset($data['externalref']) ? (string) $data['externalref'] : null;
+            $hookEventId = $hook['event_id'] ?? (count($hooks) > 1 && $eventId !== null ? "{$eventId}:{$index}" : $eventId);
+            $hookEventId = is_string($hookEventId) && $hookEventId !== '' ? $hookEventId : null;
+
+            if ($reference !== null && in_array($hookEvent, ['payment.succeeded', 'payment.failed'], true)) {
+                $confirm->handle($reference, $data, $hookEvent, $hookEventId);
+
+                continue;
+            }
+
+            $this->record($hookEvent, $reference, $hookEventId, [...$hook, 'data' => $data]);
         }
 
         return response('OK');
+    }
+
+    /**
+     * Moolre still sends a deprecated "secret" in every callback; it is never stored.
+     *
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    private function withoutSecret(array $data): array
+    {
+        unset($data['secret']);
+
+        return $data;
+    }
+
+    /**
+     * @param  array<string, mixed>  $payload
+     */
+    private function record(string $event, ?string $reference, ?string $eventId, array $payload): void
+    {
+        try {
+            PaymentTransaction::query()->firstOrCreate(
+                $eventId === null ? ['id' => (string) Str::uuid()] : ['provider_event_id' => $eventId],
+                ['event' => $event !== '' ? $event : 'unknown', 'reference' => $reference, 'payload' => $payload],
+            );
+        } catch (UniqueConstraintViolationException) {
+            // A concurrent delivery of the same event already recorded it.
+        }
     }
 
     private function hasValidSignature(Request $request): bool

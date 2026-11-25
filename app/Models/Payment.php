@@ -101,6 +101,17 @@ final class Payment extends Model
     }
 
     /**
+     * What the customer actually paid, which is what is owed back when the payment is refunded.
+     * It differs from the attempt's amount when Moolre reported a short or over-payment.
+     */
+    public function refundAmount(): string
+    {
+        $paid = $this->metadata['paid_amount'] ?? null;
+
+        return is_numeric($paid) ? self::fromMinor((int) round((float) $paid * 100)) : (string) $this->amount;
+    }
+
+    /**
      * Still owed back to the customer: flagged, and no refund has gone through yet.
      */
     public function isRefundOutstanding(): bool
@@ -140,6 +151,7 @@ final class Payment extends Model
             'refund_status' => $this->refund_status?->value,
             'refund_status_label' => $this->refund_status?->label(),
             'refund_outstanding' => $this->isRefundOutstanding(),
+            'refund_amount' => $this->refundAmount(),
             'order' => $this->order === null ? null : [
                 'id' => $this->order->id,
                 'order_number' => $this->order->order_number,

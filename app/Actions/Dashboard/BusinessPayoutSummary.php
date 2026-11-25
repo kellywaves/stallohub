@@ -54,7 +54,7 @@ final readonly class BusinessPayoutSummary
             ->where('status', PayoutRequestStatus::Pending)
             ->sum('amount');
 
-        $outstandingRefunds = $business->payments()->refundOutstanding()->get(['amount']);
+        $outstandingRefunds = $business->payments()->refundOutstanding()->get(['amount', 'metadata']);
 
         return [
             'online_payments_volume' => number_format($volume, 2, '.', ''),
@@ -63,7 +63,7 @@ final readonly class BusinessPayoutSummary
             'pending_payout_amount' => number_format($pendingPayouts, 2, '.', ''),
             'successful_payments_count' => $payments->count(),
             'outstanding_refunds_count' => $outstandingRefunds->count(),
-            'outstanding_refunds_amount' => number_format((float) $outstandingRefunds->sum(fn (Payment $payment): float => (float) $payment->amount), 2, '.', ''),
+            'outstanding_refunds_amount' => number_format((float) $outstandingRefunds->sum(fn (Payment $payment): float => (float) $payment->refundAmount()), 2, '.', ''),
             'payout_account' => $business->maskedPayoutAccount(),
             'payout_bank' => $business->payout_bank_name,
             'payout_method' => $business->payout_method?->label(),

@@ -36,6 +36,9 @@ final readonly class ConfirmOnlinePayment
      */
     public function handle(string $reference, array $data, string $event, ?string $eventId = null): ?Payment
     {
+        // Moolre still sends a deprecated callback "secret"; it is never stored.
+        unset($data['secret']);
+
         if ($eventId !== null && PaymentTransaction::query()->where('provider_event_id', $eventId)->exists()) {
             return null;
         }
