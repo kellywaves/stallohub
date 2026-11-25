@@ -23,15 +23,19 @@ import {
 } from '@/components/ui/drawer';
 import { Label } from '@/components/ui/label';
 import { useMediaQuery } from '@/hooks/use-media-query';
-import type { User } from './types';
+import type { StatusOption, User } from './types';
+import UserStatusBadge from './user-status-badge';
+import UserStatusHistory from './user-status-history';
 
 interface ShowUserDialogProps {
     user: User;
+    statuses: StatusOption[];
     children: ReactNode;
 }
 
 export default function ShowUserDialog({
     user,
+    statuses,
     children,
 }: ShowUserDialogProps) {
     const [open, setOpen] = useState(false);
@@ -119,6 +123,13 @@ export default function ShowUserDialog({
                     day: 'numeric',
                 })}
             </p>
+
+            <div className="flex items-center justify-between border-t pt-4">
+                <Label className="text-sm font-semibold">Status</Label>
+                <UserStatusBadge status={user.status} statuses={statuses} />
+            </div>
+
+            <UserStatusHistory user={user} statuses={statuses} />
         </div>
     );
 

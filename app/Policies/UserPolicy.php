@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Policies;
 
+use App\Enums\UserStatus;
 use App\Models\User;
 
 final class UserPolicy
@@ -71,6 +72,34 @@ final class UserPolicy
     public function update(User $user): bool
     {
         return $user->can('users:update');
+    }
+
+    /**
+     * Determine whether the user can impersonate the model.
+     */
+    public function impersonate(User $user, User $model): bool
+    {
+        if ($user->is($model)) {
+            return false;
+        }
+
+        return $user->canImpersonate() && $model->canBeImpersonated();
+    }
+
+    /**
+     * Determine whether the user can move the model to the given status.
+     */
+    public function changeStatus(User $actor, User $target, UserStatus $to): bool
+    {
+        if (! $actor->can('users:status') || $actor->is($target) || $target->isSuperAdmin()) {
+            return false;
+        }
+
+        if ($target->status === UserStatus::Banned && $to === UserStatus::Active) {
+            return $actor->isSuperAdmin();
+        }
+
+        return true;
     }
 
     /**

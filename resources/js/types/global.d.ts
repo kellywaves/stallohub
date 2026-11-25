@@ -12,6 +12,7 @@ declare module '@inertiajs/core' {
         sharedPageProps: {
             name: string;
             auth: Auth;
+            impersonation: { impersonator_name: string } | null;
             sidebarOpen: boolean;
             [key: string]: unknown;
         };

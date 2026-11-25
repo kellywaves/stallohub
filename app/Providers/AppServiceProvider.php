@@ -16,11 +16,15 @@ use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
+use Mirror\Events\ImpersonationStarted;
+use Mirror\Events\ImpersonationStopped;
 use RalphJSmit\Laravel\SEO\Facades\SEOManager;
 use RalphJSmit\Laravel\SEO\TagCollection;
 use RalphJSmit\Laravel\SEO\Tags\TitleTag;
@@ -45,6 +49,7 @@ final class AppServiceProvider extends ServiceProvider
         $this->configureHttpClients();
         $this->configureSeo();
         $this->configureNotificationChannels();
+        $this->configureImpersonationAuditLogging();
     }
 
     /**
@@ -53,6 +58,28 @@ final class AppServiceProvider extends ServiceProvider
     private function configureNotificationChannels(): void
     {
         Notification::extend('sms', fn (Application $app): SmsChannel => $app->make(SmsChannel::class));
+    }
+
+    /**
+     * Record the start and end of impersonation sessions for audit traceability.
+     */
+    private function configureImpersonationAuditLogging(): void
+    {
+        Event::listen(ImpersonationStarted::class, function (ImpersonationStarted $event): void {
+            Log::info('User impersonation started', [
+                'impersonator_id' => $event->impersonator->getAuthIdentifier(),
+                'impersonated_id' => $event->impersonated->getAuthIdentifier(),
+                'context' => $event->context,
+            ]);
+        });
+
+        Event::listen(ImpersonationStopped::class, function (ImpersonationStopped $event): void {
+            Log::info('User impersonation stopped', [
+                'impersonator_id' => $event->impersonator->getAuthIdentifier(),
+                'impersonated_id' => $event->impersonated->getAuthIdentifier(),
+                'context' => $event->context,
+            ]);
+        });
     }
 
     /**

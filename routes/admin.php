@@ -21,11 +21,23 @@ use App\Http\Controllers\Admin\ResendBusinessInvitationController;
 use App\Http\Controllers\Admin\SubscriptionPaymentController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\UserImpersonationController;
+use App\Http\Controllers\Users\ActivateUserController;
+use App\Http\Controllers\Users\BanUserController;
+use App\Http\Controllers\Users\DeactivateUserController;
+use App\Http\Controllers\Users\SuspendUserController;
+use App\Http\Controllers\Users\UserStatusHistoryController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth', 'phone.verified'])->group(function (): void {
     Route::resource('roles', RoleController::class)->only(['index', 'store', 'update', 'destroy']);
     Route::resource('users', UserController::class)->only(['index', 'store', 'update', 'destroy']);
+    Route::post('users/{user}/impersonate', [UserImpersonationController::class, 'store'])->name('impersonation.start');
+    Route::patch('users/{user}/activate', ActivateUserController::class)->name('users.activate');
+    Route::patch('users/{user}/suspend', SuspendUserController::class)->name('users.suspend');
+    Route::patch('users/{user}/ban', BanUserController::class)->name('users.ban');
+    Route::patch('users/{user}/deactivate', DeactivateUserController::class)->name('users.deactivate');
+    Route::get('users/{user}/status-history', [UserStatusHistoryController::class, 'index'])->name('users.status-history.index');
 
     Route::prefix('admin')->name('admin.')->group(function (): void {
         Route::resource('businesses', BusinessOnboardingController::class)->except(['destroy']);
@@ -53,3 +65,7 @@ Route::middleware(['auth', 'phone.verified'])->group(function (): void {
             ->name('businesses.subscription-payments.store');
     });
 });
+
+Route::post('impersonation/leave', [UserImpersonationController::class, 'destroy'])
+    ->middleware('auth')
+    ->name('impersonation.leave');
