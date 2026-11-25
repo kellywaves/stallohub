@@ -52,6 +52,7 @@ use Spatie\Sluggable\SlugOptions;
  * @property string|null $reviewed_by
  * @property string|null $review_note
  * @property CarbonImmutable|null $subscription_paid_until The monthly fee is due again on this date; null until the store first goes live.
+ * @property CarbonImmutable|null $last_status_reminded_at
  * @property-read User|null $creator
  * @property-read User|null $reviewer
  * @property CarbonImmutable|null $created_at
@@ -74,7 +75,7 @@ use Spatie\Sluggable\SlugOptions;
  * @method static BusinessFactory factory($count = null, $state = [])
  */
 #[Hidden(['payout_account_number'])]
-#[Fillable(['name', 'type', 'description', 'email', 'phone', 'address', 'city', 'region', 'country', 'latitude', 'longitude', 'mapbox_id', 'currency', 'status', 'created_by', 'submitted_at', 'reviewed_at', 'reviewed_by', 'review_note', 'subscription_paid_until'])]
+#[Fillable(['name', 'type', 'description', 'email', 'phone', 'address', 'city', 'region', 'country', 'latitude', 'longitude', 'mapbox_id', 'currency', 'status', 'created_by', 'submitted_at', 'reviewed_at', 'reviewed_by', 'review_note', 'subscription_paid_until', 'last_status_reminded_at'])]
 final class Business extends Model implements HasMedia
 {
     /** @use HasFactory<BusinessFactory> */
@@ -389,6 +390,7 @@ final class Business extends Model implements HasMedia
             'submitted_at' => 'datetime',
             'reviewed_at' => 'datetime',
             'subscription_paid_until' => 'date',
+            'last_status_reminded_at' => 'immutable_datetime',
         ];
     }
 }

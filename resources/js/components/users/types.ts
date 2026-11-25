@@ -37,7 +37,6 @@ export interface User {
     email: string | null;
     phone: string;
     avatar: string | null;
-    email_verified_at: string | null;
     phone_verified_at: string | null;
     created_at: string;
     updated_at: string;

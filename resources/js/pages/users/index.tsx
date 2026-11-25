@@ -34,9 +34,16 @@ interface Props {
     availableRoles: UserRole[];
     statuses: StatusOption[];
     filters: Record<string, string>;
+    roleOptions: string[];
 }
 
-export default function UsersIndex({ users, availableRoles, statuses }: Props) {
+export default function UsersIndex({
+    users,
+    availableRoles,
+    statuses,
+    filters,
+    roleOptions,
+}: Props) {
     const can = useCan();
     const isSuperAdmin = useIsSuperAdmin();
     const canImpersonateUsers = can('users:impersonate') || isSuperAdmin;
@@ -91,9 +98,9 @@ export default function UsersIndex({ users, availableRoles, statuses }: Props) {
             showOnMobile: true,
         },
         {
-            header: 'Verified',
+            header: 'Phone verified',
             render: (user: User) =>
-                user.email_verified_at ? (
+                user.phone_verified_at ? (
                     <Badge variant="secondary" className="text-xs">
                         Verified
                     </Badge>
@@ -144,6 +151,32 @@ export default function UsersIndex({ users, availableRoles, statuses }: Props) {
                 </div>
 
                 <DataTableWithSearch
+                    filters={[
+                        {
+                            key: 'status',
+                            label: 'Status',
+                            value: filters.status ?? null,
+                            options: statuses,
+                        },
+                        {
+                            key: 'role',
+                            label: 'Role',
+                            value: filters.role ?? null,
+                            options: roleOptions.map((role) => ({
+                                value: role,
+                                label: role.replaceAll('-', ' '),
+                            })),
+                        },
+                        {
+                            key: 'verification',
+                            label: 'Phone verification',
+                            value: filters.verification ?? null,
+                            options: [
+                                { value: 'verified', label: 'Verified' },
+                                { value: 'unverified', label: 'Unverified' },
+                            ],
+                        },
+                    ]}
                     data={users}
                     columns={columns}
                     searchPlaceholder="Search users..."

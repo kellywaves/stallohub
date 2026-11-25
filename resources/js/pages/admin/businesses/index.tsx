@@ -1,5 +1,6 @@
-import { Head, Link } from '@inertiajs/react';
-import { Eye, Plus } from 'lucide-react';
+import { Form, Head, Link } from '@inertiajs/react';
+import { Eye, LogIn, Plus } from 'lucide-react';
+import UserImpersonationController from '@/actions/App/Http/Controllers/UserImpersonationController';
 import BusinessStatusBadge from '@/components/admin/businesses/business-status-badge';
 import type { BusinessListItem } from '@/components/admin/businesses/types';
 import DataTableWithSearch from '@/components/data-table-with-search';
@@ -28,12 +29,14 @@ interface Props {
     businesses: PaginatedData<BusinessListItem>;
     filters: Record<string, string>;
     awaitingReview: number;
+    statusOptions: Array<{ value: string; label: string }>;
 }
 
 export default function BusinessesIndex({
     businesses,
     filters,
     awaitingReview,
+    statusOptions,
 }: Props) {
     const columns = [
         {
@@ -61,6 +64,19 @@ export default function BusinessesIndex({
             header: 'Owner',
             render: (business: BusinessListItem) => {
                 const invitation = business.invitations[0];
+
+                if (business.owner) {
+                    return (
+                        <div className="min-w-0">
+                            <p className="truncate text-sm font-medium">
+                                {business.owner.name}
+                            </p>
+                            <p className="truncate text-xs text-muted-foreground">
+                                {business.owner.email ?? business.owner.phone}
+                            </p>
+                        </div>
+                    );
+                }
 
                 if (invitation) {
                     return (
@@ -134,12 +150,7 @@ export default function BusinessesIndex({
                             key: 'status',
                             label: 'Status',
                             value: filters.status ?? null,
-                            options: [
-                                {
-                                    value: 'under_review',
-                                    label: 'Awaiting review',
-                                },
-                            ],
+                            options: statusOptions,
                         },
                     ]}
                     data={businesses}
@@ -148,16 +159,41 @@ export default function BusinessesIndex({
                     searchUrl={businessesIndex.url()}
                     itemLabel="businesses"
                     renderActions={(business: BusinessListItem) => (
-                        <Button
-                            variant="ghost"
-                            size="icon-xs"
-                            title="View"
-                            asChild
-                        >
-                            <Link href={businessesShow(business.slug)}>
-                                <Eye className="size-4" />
-                            </Link>
-                        </Button>
+                        <div className="flex items-center gap-1">
+                            {business.owner?.can_be_impersonated && (
+                                <Form
+                                    action={
+                                        UserImpersonationController.store({
+                                            user: business.owner.id,
+                                        }).url
+                                    }
+                                    method="post"
+                                    className="contents"
+                                >
+                                    {({ processing }) => (
+                                        <Button
+                                            type="submit"
+                                            variant="ghost"
+                                            size="icon-xs"
+                                            title={`Impersonate ${business.owner?.name}`}
+                                            disabled={processing}
+                                        >
+                                            <LogIn className="size-4" />
+                                        </Button>
+                                    )}
+                                </Form>
+                            )}
+                            <Button
+                                variant="ghost"
+                                size="icon-xs"
+                                title="View"
+                                asChild
+                            >
+                                <Link href={businessesShow(business.slug)}>
+                                    <Eye className="size-4" />
+                                </Link>
+                            </Button>
+                        </div>
                     )}
                 />
             </div>

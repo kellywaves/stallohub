@@ -13,6 +13,7 @@ use App\Http\Controllers\Admin\BusinessInvitationController as AdminBusinessInvi
 use App\Http\Controllers\Admin\BusinessOnboardingController;
 use App\Http\Controllers\Admin\BusinessOwnerController;
 use App\Http\Controllers\Admin\BusinessRejectionController;
+use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\PaymentController as AdminPaymentController;
 use App\Http\Controllers\Admin\PaymentEventController;
 use App\Http\Controllers\Admin\PaymentRefundController as AdminPaymentRefundController;
@@ -41,6 +42,7 @@ Route::middleware(['auth', 'phone.verified'])->group(function (): void {
 
     Route::prefix('admin')->name('admin.')->group(function (): void {
         Route::resource('businesses', BusinessOnboardingController::class)->except(['destroy']);
+        Route::get('orders', [AdminOrderController::class, 'index'])->name('orders.index');
         Route::resource('payments', AdminPaymentController::class)->only(['index', 'show']);
         Route::post('payments/{payment}/refund', [AdminPaymentRefundController::class, 'store'])->name('payments.refund.store');
         Route::get('payment-events', [PaymentEventController::class, 'index'])->name('payment-events.index');

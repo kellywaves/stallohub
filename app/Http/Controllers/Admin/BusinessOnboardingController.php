@@ -16,9 +16,11 @@ use App\Http\Requests\UpdateBusinessRequest;
 use App\Models\Business;
 use App\Models\Role;
 use App\Models\SubscriptionPayment;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -38,18 +40,70 @@ final class BusinessOnboardingController extends Controller
 
         $awaitingReview = Business::query()->where('status', BusinessStatus::UnderReview)->count();
 
-        if ($request->input('status') === BusinessStatus::UnderReview->value) {
-            $query->where('status', BusinessStatus::UnderReview)->reorder()->oldest('submitted_at');
+        $status = BusinessStatus::tryFrom($request->string('status')->toString());
+
+        if ($status !== null) {
+            $query->where('status', $status);
+
+            if ($status === BusinessStatus::UnderReview) {
+                $query->reorder()->oldest('submitted_at');
+            }
         }
 
         $businesses = $query->latest()
             ->paginate((int) $request->input('per_page', 10))
             ->withQueryString();
 
+        $owners = DB::table('model_has_roles')
+            ->join('roles', 'roles.id', '=', 'model_has_roles.role_id')
+            ->join('users', 'users.id', '=', 'model_has_roles.model_uuid')
+            ->whereIn('model_has_roles.business_id', $businesses->getCollection()->modelKeys())
+            ->where('model_has_roles.model_type', User::class)
+            ->where('roles.name', Role::BUSINESS_OWNER)
+            ->whereNull('users.deleted_at')
+            ->orderBy('users.name')
+            ->get([
+                'model_has_roles.business_id',
+                'users.id',
+                'users.name',
+                'users.email',
+                'users.phone',
+                'users.status',
+            ])
+            ->unique('business_id')
+            ->keyBy('business_id');
+
+        $superAdminIds = DB::table('model_has_roles')
+            ->join('roles', 'roles.id', '=', 'model_has_roles.role_id')
+            ->whereNull('model_has_roles.business_id')
+            ->where('model_has_roles.model_type', User::class)
+            ->where('roles.name', Role::SUPER_ADMIN)
+            ->pluck('model_has_roles.model_uuid');
+
+        $actor = $request->user();
+        $businesses->getCollection()->each(function (Business $business) use ($owners, $actor, $superAdminIds): void {
+            $owner = $owners->get($business->id);
+
+            $business->setAttribute('owner', $owner === null ? null : [
+                'id' => $owner->id,
+                'name' => $owner->name,
+                'email' => $owner->email,
+                'phone' => $owner->phone,
+                'can_be_impersonated' => $actor instanceof User
+                    && $actor->canImpersonate()
+                    && $actor->id !== $owner->id
+                    && ! $superAdminIds->contains($owner->id),
+            ]);
+        });
+
         return Inertia::render('admin/businesses/index', [
             'businesses' => $businesses,
             'filters' => $request->only(['search', 'per_page', 'status']),
             'awaitingReview' => $awaitingReview,
+            'statusOptions' => collect(BusinessStatus::cases())->map(fn (BusinessStatus $status): array => [
+                'value' => $status->value,
+                'label' => $status->label(),
+            ]),
         ]);
     }
 
