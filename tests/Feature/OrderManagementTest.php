@@ -129,6 +129,7 @@ test('order input is validated', function (array $overrides, string $field): voi
     'more than in stock' => [['items' => [['product_variation_id' => '__variation__', 'quantity' => 11]]], 'items.0.quantity'],
     'discount above total' => [['discount' => '500'], 'discount'],
     'unknown product' => [['items' => [['product_variation_id' => 'not-a-real-id', 'quantity' => 1]]], 'items.0.product_variation_id'],
+    'malformed customer id' => [['customer_id' => 'not-a-uuid', 'customer' => null], 'customer_id'],
 ]);
 
 test('products and customers of another business cannot be used', function (): void {

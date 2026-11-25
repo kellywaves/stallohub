@@ -22,7 +22,7 @@ final class PublicOrderPaymentController extends Controller
         try {
             return Inertia::location($startPayment->handle($order));
         } catch (MoolreException $exception) {
-            Inertia::flash('toast', ['type' => 'error', 'message' => $exception->getMessage()]);
+            Inertia::flash('toast', ['type' => 'error', 'message' => $exception->customerMessage()]);
 
             return back();
         }

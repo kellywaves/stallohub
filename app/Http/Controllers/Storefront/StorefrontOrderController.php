@@ -50,7 +50,9 @@ final class StorefrontOrderController extends Controller
         try {
             return Inertia::location($startPayment->handle($order));
         } catch (MoolreException|InvalidOrderTransition $exception) {
-            Inertia::flash('toast', ['type' => 'error', 'message' => $exception->getMessage()]);
+            $message = $exception instanceof MoolreException ? $exception->customerMessage() : $exception->getMessage();
+
+            Inertia::flash('toast', ['type' => 'error', 'message' => $message]);
 
             return redirect($orderPage);
         }

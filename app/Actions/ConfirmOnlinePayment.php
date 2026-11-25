@@ -43,6 +43,11 @@ final readonly class ConfirmOnlinePayment
             return null;
         }
 
+        // A status check (no event id) that only says "still pending" changes nothing: not worth a log row.
+        if ($eventId === null && (int) ($data['txstatus'] ?? 0) === 0) {
+            return Payment::query()->where('reference', $reference)->first();
+        }
+
         try {
             return DB::transaction(function () use ($reference, $data, $event, $eventId): ?Payment {
                 $payment = Payment::query()->with('order.business')->where('reference', $reference)->lockForUpdate()->first();

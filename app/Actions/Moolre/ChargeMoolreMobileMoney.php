@@ -52,6 +52,8 @@ final readonly class ChargeMoolreMobileMoney
                     'amount' => $payment->amount,
                     'externalref' => $payment->reference,
                     'accountnumber' => (string) config('services.moolre.account_number'),
+                    // The sandbox asks every new number for a one-time code; live refuses this flag.
+                    ...(str_contains((string) config('services.moolre.base_url'), 'sandbox') ? ['skipotp' => true] : []),
                 ]);
         } catch (ConnectionException) {
             return 'TP18';

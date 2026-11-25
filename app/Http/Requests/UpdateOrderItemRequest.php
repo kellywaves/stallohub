@@ -35,7 +35,7 @@ final class UpdateOrderItemRequest extends FormRequest
 
         return [
             'items' => ['required', 'array', 'min:1', 'max:100'],
-            'items.*.product_variation_id' => ['required', 'string'],
+            'items.*.product_variation_id' => ['required', 'string', 'uuid'],
             'items.*.quantity' => ['required', 'integer', 'min:1', 'max:10000'],
             'discount' => $money,
             'tax' => $money,

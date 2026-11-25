@@ -153,3 +153,15 @@ test('each network maps to its moolre channel code', function (): void {
         ->and(MobileMoneyNetwork::Telecel->moolreChannel())->toBe('TELECEL')
         ->and(MobileMoneyNetwork::AirtelTigo->moolreChannel())->toBe('AT');
 });
+
+test('sandbox prompts skip the one-time code and live prompts never send the flag', function (string $baseUrl, bool $skips): void {
+    configureMoolre(['base_url' => $baseUrl]);
+    Http::fake(['*/open/transact/payment' => Http::response(['status' => 1, 'code' => 'TR099'])]);
+
+    app(ChargeMoolreMobileMoney::class)->handle(Payment::factory()->create(), '0240000111', MobileMoneyNetwork::Mtn);
+
+    Http::assertSent(fn (Request $request): bool => ($request['skipotp'] ?? null) === ($skips ? true : null));
+})->with([
+    'sandbox' => ['https://sandbox.moolre.com', true],
+    'live' => ['https://api.moolre.com', false],
+]);

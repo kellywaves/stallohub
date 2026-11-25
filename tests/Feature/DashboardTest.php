@@ -142,6 +142,20 @@ test('the owner payout summary shows the online balance after commission and pen
             ->missing('payoutSummary.fees_estimated')));
 });
 
+test('the dashboard commission matches the payout balance to the pesewa', function (): void {
+    configureMoolre();
+    config(['services.payouts.commission_percent' => 10]);
+    $business = Business::factory()->create(['currency' => 'GHS']);
+    $owner = createBusinessUser($business, Role::BUSINESS_OWNER);
+    Payment::factory()->for(Order::factory()->for($business)->state(['total' => '10.05']))->successful()
+        ->create(['provider' => Payment::PROVIDER_MOOLRE, 'amount' => '10.05']);
+
+    $this->actingAs($owner)->get(route('dashboard'))
+        ->assertInertia(fn (Assert $page): Assert => $page->loadDeferredProps(fn (Assert $reload): Assert => $reload
+            ->where('payoutSummary.commission', '1.01')
+            ->where('payoutSummary.available_balance', '9.04')));
+});
+
 test('business admin receives business dashboard without payouts', function (): void {
     $business = Business::factory()->create(['currency' => 'GHS']);
     $admin = createBusinessUser($business, Role::BUSINESS_ADMIN);

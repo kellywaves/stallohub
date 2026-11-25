@@ -76,7 +76,7 @@ final class PaymentTransaction extends Model
                 0 => 'pending',
                 default => null,
             },
-            'gateway_response' => $this->payload['message'] ?? null,
+            'gateway_response' => $this->payload['reason'] ?? $this->payload['message'] ?? null,
             'processed' => $this->processed_at !== null,
             'created_at' => $this->created_at->toIso8601String(),
             'payload' => $withPayload ? $this->payload : null,

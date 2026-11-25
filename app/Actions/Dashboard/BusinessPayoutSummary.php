@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Actions\Dashboard;
 
 use App\Actions\BusinessPayoutBalance;
+use App\Concerns\CalculatesMoney;
 use App\Enums\DashboardRange;
 use App\Enums\PaymentAttemptStatus;
 use App\Enums\PayoutRequestStatus;
@@ -17,6 +18,8 @@ use App\Models\Payment;
  */
 final readonly class BusinessPayoutSummary
 {
+    use CalculatesMoney;
+
     public function __construct(private BusinessPayoutBalance $balance)
     {
         //
@@ -46,24 +49,25 @@ final readonly class BusinessPayoutSummary
             ->whereBetween('paid_at', [$range->start(), $range->end()])
             ->get(['amount']);
 
-        $volume = (float) $payments->sum(fn (Payment $payment): float => (float) $payment->amount);
+        $volumeMinor = $payments->sum(fn (Payment $payment): int => self::toMinor($payment->amount));
         $percent = (float) config('services.payouts.commission_percent');
         $balance = $this->balance->handle($business);
 
-        $pendingPayouts = (float) $business->payoutRequests()
+        $pendingPayoutsMinor = $business->payoutRequests()
             ->where('status', PayoutRequestStatus::Pending)
-            ->sum('amount');
+            ->pluck('amount')
+            ->sum(fn (string $amount): int => self::toMinor($amount));
 
         $outstandingRefunds = $business->payments()->refundOutstanding()->get(['amount', 'metadata']);
 
         return [
-            'online_payments_volume' => number_format($volume, 2, '.', ''),
-            'commission' => number_format(round($volume * $percent / 100, 2), 2, '.', ''),
+            'online_payments_volume' => self::fromMinor($volumeMinor),
+            'commission' => self::fromMinor((int) round($volumeMinor * $percent / 100)),
             'available_balance' => $balance['available'],
-            'pending_payout_amount' => number_format($pendingPayouts, 2, '.', ''),
+            'pending_payout_amount' => self::fromMinor($pendingPayoutsMinor),
             'successful_payments_count' => $payments->count(),
             'outstanding_refunds_count' => $outstandingRefunds->count(),
-            'outstanding_refunds_amount' => number_format((float) $outstandingRefunds->sum(fn (Payment $payment): float => (float) $payment->refundAmount()), 2, '.', ''),
+            'outstanding_refunds_amount' => self::fromMinor($outstandingRefunds->sum(fn (Payment $payment): int => self::toMinor($payment->refundAmount()))),
             'payout_account' => $business->maskedPayoutAccount(),
             'payout_bank' => $business->payout_bank_name,
             'payout_method' => $business->payout_method?->label(),

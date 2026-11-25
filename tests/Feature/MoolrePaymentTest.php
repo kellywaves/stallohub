@@ -150,13 +150,13 @@ test('online payment is refused when it is switched off or the order cannot be p
     'already paid' => fn (Order $order) => app(MarkOrderPaid::class)->handle($order),
 ]);
 
-test('a moolre error while starting checkout is shown to the customer', function (): void {
+test('a moolre error while starting checkout shows the customer a plain message, not the provider error', function (): void {
     Http::fake(['api.moolre.com/*' => Http::response(['status' => 0, 'code' => 'INP01', 'message' => 'Invalid account'])]);
 
     $this->from(route('public-orders.show', $this->order->public_token))
         ->post(route('public-orders.payments.store', $this->order->public_token));
 
-    expect(session('inertia.flash_data.toast'))->toBe(['type' => 'error', 'message' => 'Invalid account'])
+    expect(session('inertia.flash_data.toast'))->toBe(['type' => 'error', 'message' => 'We could not start the payment. Please try again in a moment.'])
         ->and($this->order->payments()->sole()->status)->toBe(PaymentAttemptStatus::Failed);
 });
 
@@ -397,4 +397,39 @@ test('a short payment shows the amount actually received as the refund owed', fu
 
     expect($payment->refresh()->refundAmount())->toBe('100.00')
         ->and($payment->toListItem()['refund_amount'])->toBe('100.00');
+});
+
+test('the return page asks moolre at most once every few seconds per payment', function (): void {
+    startMoolreCheckout($this->order);
+    fakeMoolreStatus(0);
+
+    $this->get(route('public-orders.payments.return', $this->order->public_token));
+    $this->get(route('public-orders.payments.return', $this->order->public_token));
+
+    $statusChecks = fn (): int => Http::recorded(fn (Request $request): bool => str_ends_with($request->url(), '/open/transact/status'))->count();
+
+    expect($statusChecks())->toBe(1);
+
+    $this->travel(16)->seconds();
+    $this->get(route('public-orders.payments.return', $this->order->public_token));
+
+    expect($statusChecks())->toBe(2);
+});
+
+test('a status check that changes nothing is not written to the payment log', function (): void {
+    $payment = startMoolreCheckout($this->order);
+    fakeMoolreStatus(0);
+
+    $this->get(route('public-orders.payments.return', $this->order->public_token));
+
+    expect($payment->refresh()->status)->toBe(PaymentAttemptStatus::Pending)
+        ->and(PaymentTransaction::query()->where('event', 'return.check')->exists())->toBeFalse();
+});
+
+test('a failed payment shows the reason moolre gave in the timeline', function (): void {
+    $payment = startMoolreCheckout($this->order);
+
+    sendMoolreWebhook(moolreCallback($payment, ['reason' => 'Insufficient funds'], 'payment.failed'))->assertOk();
+
+    expect(PaymentTransaction::query()->sole()->toTimelineItem()['gateway_response'])->toBe('Insufficient funds');
 });

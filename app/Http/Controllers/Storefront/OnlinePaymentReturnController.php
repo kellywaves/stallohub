@@ -12,6 +12,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Models\Payment;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Cache;
 use Inertia\Inertia;
 
 /**
@@ -21,6 +22,8 @@ use Inertia\Inertia;
  */
 final class OnlinePaymentReturnController extends Controller
 {
+    private const int CHECK_EVERY_SECONDS = 15;
+
     public function __invoke(Order $order, CheckMoolrePayment $check, ConfirmOnlinePayment $confirm): RedirectResponse
     {
         $payment = $order->payments()->where('provider', Payment::PROVIDER_MOOLRE)->latest()->first();
@@ -29,7 +32,8 @@ final class OnlinePaymentReturnController extends Controller
             return to_route('public-orders.show', $order->public_token);
         }
 
-        if ($payment->status === PaymentAttemptStatus::Pending) {
+        // Customers refresh this page while they wait; Moolre is asked at most once per window.
+        if ($payment->status === PaymentAttemptStatus::Pending && Cache::add("moolre-status-check:{$payment->id}", true, self::CHECK_EVERY_SECONDS)) {
             try {
                 $status = $check->handle($payment->reference);
                 $payment = $confirm->handle($payment->reference, $status['raw'], 'return.check') ?? $payment;

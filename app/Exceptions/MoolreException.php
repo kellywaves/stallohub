@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace App\Exceptions;
 
 use Illuminate\Http\Client\Response;
+use Illuminate\Support\Facades\Log;
 use RuntimeException;
 
 /**
- * Moolre refused a request or could not be reached. The message is safe to show to staff.
+ * Moolre refused a request or could not be reached. The message is Moolre's own wording, fine for
+ * staff; customers get customerMessage() instead, and the original is logged.
  */
 final class MoolreException extends RuntimeException
 {
@@ -22,5 +24,15 @@ final class MoolreException extends RuntimeException
         $exception->moolreCode = is_string($response->json('code')) ? $response->json('code') : null;
 
         return $exception;
+    }
+
+    /**
+     * A plain message for customers. Moolre's wording is logged for support.
+     */
+    public function customerMessage(): string
+    {
+        Log::warning('Moolre refused to start a customer payment.', ['code' => $this->moolreCode, 'message' => $this->getMessage()]);
+
+        return __('We could not start the payment. Please try again in a moment.');
     }
 }

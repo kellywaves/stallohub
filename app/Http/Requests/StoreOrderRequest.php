@@ -33,7 +33,7 @@ final class StoreOrderRequest extends FormRequest
         $money = ['nullable', 'numeric', 'min:0', 'max:9999999999999.99', 'decimal:0,2'];
 
         return [
-            'customer_id' => ['nullable', 'string', Rule::exists('customers', 'id')
+            'customer_id' => ['bail', 'nullable', 'string', 'uuid', Rule::exists('customers', 'id')
                 ->where('business_id', getPermissionsTeamId())
                 ->withoutTrashed()],
             'customer' => ['required_without:customer_id', 'nullable', 'array'],
@@ -42,7 +42,7 @@ final class StoreOrderRequest extends FormRequest
             'customer.email' => ['nullable', 'string', 'email', 'max:255'],
 
             'items' => ['required', 'array', 'min:1', 'max:100'],
-            'items.*.product_variation_id' => ['required', 'string'],
+            'items.*.product_variation_id' => ['required', 'string', 'uuid'],
             'items.*.quantity' => ['required', 'integer', 'min:1', 'max:10000'],
 
             'notes' => ['nullable', 'string', 'max:2000'],
