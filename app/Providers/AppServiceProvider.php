@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Actions\Moolre\DisableSandboxInProduction;
 use App\Actions\Paystack\DisableTestKeysInProduction;
 use App\Http\Middleware\SetCurrentBusiness;
 use App\Models\User;
@@ -65,6 +66,9 @@ final class AppServiceProvider extends ServiceProvider
     }
 
     /**
+     * Http::moolre() is a client pointed at the Moolre API with the public key, which is all
+     * collections and status checks need. Nothing is retried: Moolre dedupes on Idempotency-Key.
+     *
      * Http::paystack() is a client already pointed at the Paystack API with the secret key.
      *
      * Only reads and updates are retried. A repeated POST reuses its reference, so Paystack answers
@@ -74,6 +78,16 @@ final class AppServiceProvider extends ServiceProvider
     private function configureHttpClients(): void
     {
         app(DisableTestKeysInProduction::class)->handle();
+        app(DisableSandboxInProduction::class)->handle();
+
+        Http::macro('moolre', fn (): PendingRequest => Http::baseUrl((string) config('services.moolre.base_url'))
+            ->withHeaders([
+                'X-API-USER' => (string) config('services.moolre.user'),
+                'X-API-PUBKEY' => (string) config('services.moolre.public_key'),
+            ])
+            ->acceptJson()
+            ->asJson()
+            ->timeout(15));
 
         Http::macro('paystack', fn (): PendingRequest => Http::baseUrl((string) config('services.paystack.base_url'))
             ->withToken((string) config('services.paystack.secret_key'))

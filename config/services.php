@@ -48,6 +48,24 @@ return [
         'url' => env('ARKESEL_URL', 'https://sms.arkesel.com/api/v2/sms/send'),
     ],
 
+    // Online payments: customers pay into the platform's Moolre wallet; businesses request payouts.
+    'moolre' => [
+        'enabled' => (bool) env('MOOLRE_ENABLED', false),
+        'base_url' => env('MOOLRE_BASE_URL', 'https://api.moolre.com'),
+        'user' => env('MOOLRE_API_USER'),
+        'public_key' => env('MOOLRE_PUBLIC_KEY'),
+        'webhook_secret' => env('MOOLRE_WEBHOOK_SECRET'),
+        'account_number' => env('MOOLRE_ACCOUNT_NUMBER'),
+
+        // Moolre needs an email for every payment link; customers without one get an address on this domain.
+        'customer_email_domain' => env('MOOLRE_CUSTOMER_EMAIL_DOMAIN', 'customers.stallohub.com'),
+    ],
+
+    'payouts' => [
+        // Share of each online payment the platform keeps; the rest can be requested as a payout.
+        'commission_percent' => (float) env('PLATFORM_COMMISSION_PERCENT', 0),
+    ],
+
     'paystack' => [
         'public_key' => env('PAYSTACK_PUBLIC_KEY'),
         'secret_key' => env('PAYSTACK_SECRET_KEY'),

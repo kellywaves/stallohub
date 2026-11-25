@@ -90,6 +90,25 @@ final class Business extends Model implements HasMedia
 
     public const string COVER_COLLECTION = 'cover';
 
+    /**
+     * Online payments are switched on (MOOLRE_ENABLED) and Moolre is configured.
+     */
+    public static function onlinePaymentsEnabled(): bool
+    {
+        return (bool) config('services.moolre.enabled') && self::moolreConfigured();
+    }
+
+    /**
+     * Moolre credentials are set, whatever the switch says. Payments already under way are still
+     * confirmed after online payments are switched off.
+     */
+    public static function moolreConfigured(): bool
+    {
+        return filled(config('services.moolre.user'))
+            && filled(config('services.moolre.public_key'))
+            && filled(config('services.moolre.account_number'));
+    }
+
     public function getSlugOptions(): SlugOptions
     {
         return SlugOptions::create()
@@ -221,11 +240,12 @@ final class Business extends Model implements HasMedia
     }
 
     /**
-     * Customers can pay online once the business has a Paystack subaccount to settle into.
+     * Customers can pay online whenever the platform has online payments switched on; the money
+     * goes to the platform's Moolre wallet and the business requests it as a payout.
      */
     public function acceptsOnlinePayments(): bool
     {
-        return filled($this->paystack_subaccount_code) && filled(config('services.paystack.secret_key'));
+        return self::onlinePaymentsEnabled();
     }
 
     /**
