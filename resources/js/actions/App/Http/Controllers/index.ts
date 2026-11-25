@@ -33,6 +33,7 @@ import BusinessInvitationController from './BusinessInvitationController'
 import InvitationAcceptanceController from './InvitationAcceptanceController'
 import InvitationRegistrationController from './InvitationRegistrationController'
 import Settings from './Settings'
+import PayoutRequestController from './PayoutRequestController'
 
 const Controllers = {
     SitemapController: Object.assign(SitemapController, SitemapController),
@@ -70,6 +71,7 @@ const Controllers = {
     InvitationAcceptanceController: Object.assign(InvitationAcceptanceController, InvitationAcceptanceController),
     InvitationRegistrationController: Object.assign(InvitationRegistrationController, InvitationRegistrationController),
     Settings: Object.assign(Settings, Settings),
+    PayoutRequestController: Object.assign(PayoutRequestController, PayoutRequestController),
 }
 
 export default Controllers

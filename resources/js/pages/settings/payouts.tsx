@@ -2,6 +2,11 @@ import { Form, Head } from '@inertiajs/react';
 import { CheckCircle2, CircleAlert } from 'lucide-react';
 import Heading from '@/components/heading';
 import PayoutFields from '@/components/payouts/payout-fields';
+import PayoutRequestPanel from '@/components/payouts/payout-request-panel';
+import type {
+    PayoutBalance,
+    PayoutRequestItem,
+} from '@/components/payouts/payout-request-panel';
 import type { Option, SavedPayout } from '@/components/payouts/payout-fields';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
@@ -14,6 +19,8 @@ interface Props {
     networks: Option[];
     onlinePaymentsEnabled: boolean;
     commissionPercent: number;
+    balance: PayoutBalance;
+    payoutRequests: PayoutRequestItem[];
 }
 
 export default function PayoutSettings({
@@ -22,7 +29,10 @@ export default function PayoutSettings({
     networks,
     onlinePaymentsEnabled,
     commissionPercent,
+    balance,
+    payoutRequests,
 }: Props) {
+    const currency = payoutRequests[0]?.currency ?? 'GHS';
     const hasPayout = payout.account_number !== null;
 
     return (
@@ -36,6 +46,19 @@ export default function PayoutSettings({
                     variant="small"
                     title="Payouts"
                     description="Where StalloHub sends your money when you request a payout"
+                />
+
+                <PayoutRequestPanel
+                    balance={balance}
+                    requests={payoutRequests}
+                    currency={currency}
+                    hasPayoutAccount={hasPayout}
+                />
+
+                <Heading
+                    variant="small"
+                    title="Payout account"
+                    description="The MoMo wallet or bank account we send your payouts to"
                 />
 
                 {hasPayout ? (

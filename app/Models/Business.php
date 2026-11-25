@@ -132,6 +132,14 @@ final class Business extends Model implements HasMedia
     }
 
     /**
+     * @return HasMany<PayoutRequest, $this>
+     */
+    public function payoutRequests(): HasMany
+    {
+        return $this->hasMany(PayoutRequest::class)->latest();
+    }
+
+    /**
      * The merchant who applied through self-onboarding; null for businesses a super-admin onboarded.
      *
      * @return BelongsTo<User, $this>
