@@ -19,6 +19,14 @@ final class OrderPolicy
         return $user->can('orders:view');
     }
 
+    /**
+     * Viewing orders across businesses is reserved for platform super-admins.
+     */
+    public function viewPlatform(User $user): bool
+    {
+        return false;
+    }
+
     public function view(User $user, Order $order): Response
     {
         return $this->withinCurrentBusiness($order, $user->can('orders:view'));

@@ -22,6 +22,13 @@ export type BusinessListItem = {
     city: string | null;
     status: BusinessStatus;
     members_count: number;
+    owner: {
+        id: string;
+        name: string;
+        email: string | null;
+        phone: string;
+        can_be_impersonated: boolean;
+    } | null;
     created_at: string;
     invitations: Array<{
         id: string;

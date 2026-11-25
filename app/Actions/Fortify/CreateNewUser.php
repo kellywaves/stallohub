@@ -7,6 +7,7 @@ namespace App\Actions\Fortify;
 use App\Actions\NormalizePhoneNumber;
 use App\Concerns\PasswordValidationRules;
 use App\Concerns\ProfileValidationRules;
+use App\Enums\UserStatus;
 use App\Models\User;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
@@ -46,6 +47,7 @@ final class CreateNewUser implements CreatesNewUsers
             'email' => filled($input['email'] ?? null) ? $input['email'] : null,
             'phone' => $phone,
             'password' => $input['password'],
+            'status' => UserStatus::Active,
         ]);
     }
 }

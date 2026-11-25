@@ -31,6 +31,7 @@ import {
 } from '@/components/ui/sidebar';
 import { dashboard, help } from '@/routes';
 import { index as adminBusinessesIndex } from '@/routes/admin/businesses';
+import { index as adminOrdersIndex } from '@/routes/admin/orders';
 import { index as adminPaymentsIndex } from '@/routes/admin/payments';
 import { index as adminPayoutRequestsIndex } from '@/routes/admin/payout-requests';
 import { index as categoriesIndex } from '@/routes/categories';
@@ -123,6 +124,12 @@ const mainNavItems: NavItem[] = [
         title: 'Businesses',
         href: adminBusinessesIndex(),
         icon: Building2,
+        superAdminOnly: true,
+    },
+    {
+        title: 'All orders',
+        href: adminOrdersIndex(),
+        icon: ClipboardList,
         superAdminOnly: true,
     },
     {

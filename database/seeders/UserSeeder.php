@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Database\Seeders;
 
 use App\Actions\NormalizePhoneNumber;
+use App\Enums\UserStatus;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Database\Seeder;
@@ -26,6 +27,7 @@ final class UserSeeder extends Seeder
             'name' => config('app.super_admin.name'),
             'email' => filled($email) ? $email : null,
             'password' => config('app.super_admin.password'),
+            'status' => UserStatus::Active,
             'email_verified_at' => filled($email) ? now() : null,
             'phone_verified_at' => now(),
         ]);

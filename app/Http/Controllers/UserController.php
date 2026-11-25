@@ -11,6 +11,7 @@ use App\Models\Role;
 use App\Models\User;
 use App\Notifications\UserWelcomeNotification;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
@@ -47,6 +48,32 @@ final class UserController extends Controller implements HasMiddleware
         $this->applySearch($query, $request, [
             'columns' => ['name', 'email', 'phone'],
         ]);
+
+        $status = UserStatus::tryFrom((string) $request->input('status'));
+
+        if ($status !== null) {
+            $query->where('status', $status);
+        }
+
+        if (in_array($request->input('verification'), ['verified', 'unverified'], true)) {
+            if ($request->input('verification') === 'verified') {
+                $query->whereNotNull('phone_verified_at');
+            } else {
+                $query->whereNull('phone_verified_at');
+            }
+        }
+
+        $role = $request->string('role')->toString();
+
+        if ($role !== '') {
+            $query->whereExists(fn (QueryBuilder $roles): QueryBuilder => $roles
+                ->selectRaw('1')
+                ->from('model_has_roles')
+                ->join('roles', 'roles.id', '=', 'model_has_roles.role_id')
+                ->whereColumn('model_has_roles.model_uuid', 'users.id')
+                ->where('model_has_roles.model_type', User::class)
+                ->where('roles.name', $role));
+        }
 
         $users = $query->orderBy('name')
             ->paginate((int) $request->input('per_page', 10))
@@ -100,7 +127,8 @@ final class UserController extends Controller implements HasMiddleware
                 'value' => $status->value,
                 'label' => $status->label(),
             ]),
-            'filters' => $request->only(['search', 'per_page']),
+            'filters' => $request->only(['search', 'per_page', 'status', 'role', 'verification']),
+            'roleOptions' => DB::table('roles')->orderBy('name')->distinct()->pluck('name'),
         ]);
     }
 
