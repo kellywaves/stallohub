@@ -81,7 +81,7 @@ store.form = storeForm
 
 /**
 * @see \App\Http\Controllers\Storefront\OnlinePaymentReturnController::__invoke
-* @see app/Http/Controllers/Storefront/OnlinePaymentReturnController.php:24
+* @see app/Http/Controllers/Storefront/OnlinePaymentReturnController.php:27
 * @route '/o/{order}/payments/return'
 */
 export const returnMethod = (args: { order: string | { public_token: string } } | [order: string | { public_token: string } ] | string | { public_token: string }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -96,7 +96,7 @@ returnMethod.definition = {
 
 /**
 * @see \App\Http\Controllers\Storefront\OnlinePaymentReturnController::__invoke
-* @see app/Http/Controllers/Storefront/OnlinePaymentReturnController.php:24
+* @see app/Http/Controllers/Storefront/OnlinePaymentReturnController.php:27
 * @route '/o/{order}/payments/return'
 */
 returnMethod.url = (args: { order: string | { public_token: string } } | [order: string | { public_token: string } ] | string | { public_token: string }, options?: RouteQueryOptions) => {
@@ -129,7 +129,7 @@ returnMethod.url = (args: { order: string | { public_token: string } } | [order:
 
 /**
 * @see \App\Http\Controllers\Storefront\OnlinePaymentReturnController::__invoke
-* @see app/Http/Controllers/Storefront/OnlinePaymentReturnController.php:24
+* @see app/Http/Controllers/Storefront/OnlinePaymentReturnController.php:27
 * @route '/o/{order}/payments/return'
 */
 returnMethod.get = (args: { order: string | { public_token: string } } | [order: string | { public_token: string } ] | string | { public_token: string }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -139,7 +139,7 @@ returnMethod.get = (args: { order: string | { public_token: string } } | [order:
 
 /**
 * @see \App\Http\Controllers\Storefront\OnlinePaymentReturnController::__invoke
-* @see app/Http/Controllers/Storefront/OnlinePaymentReturnController.php:24
+* @see app/Http/Controllers/Storefront/OnlinePaymentReturnController.php:27
 * @route '/o/{order}/payments/return'
 */
 returnMethod.head = (args: { order: string | { public_token: string } } | [order: string | { public_token: string } ] | string | { public_token: string }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -149,7 +149,7 @@ returnMethod.head = (args: { order: string | { public_token: string } } | [order
 
 /**
 * @see \App\Http\Controllers\Storefront\OnlinePaymentReturnController::__invoke
-* @see app/Http/Controllers/Storefront/OnlinePaymentReturnController.php:24
+* @see app/Http/Controllers/Storefront/OnlinePaymentReturnController.php:27
 * @route '/o/{order}/payments/return'
 */
 const returnMethodForm = (args: { order: string | { public_token: string } } | [order: string | { public_token: string } ] | string | { public_token: string }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -159,7 +159,7 @@ const returnMethodForm = (args: { order: string | { public_token: string } } | [
 
 /**
 * @see \App\Http\Controllers\Storefront\OnlinePaymentReturnController::__invoke
-* @see app/Http/Controllers/Storefront/OnlinePaymentReturnController.php:24
+* @see app/Http/Controllers/Storefront/OnlinePaymentReturnController.php:27
 * @route '/o/{order}/payments/return'
 */
 returnMethodForm.get = (args: { order: string | { public_token: string } } | [order: string | { public_token: string } ] | string | { public_token: string }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -169,7 +169,7 @@ returnMethodForm.get = (args: { order: string | { public_token: string } } | [or
 
 /**
 * @see \App\Http\Controllers\Storefront\OnlinePaymentReturnController::__invoke
-* @see app/Http/Controllers/Storefront/OnlinePaymentReturnController.php:24
+* @see app/Http/Controllers/Storefront/OnlinePaymentReturnController.php:27
 * @route '/o/{order}/payments/return'
 */
 returnMethodForm.head = (args: { order: string | { public_token: string } } | [order: string | { public_token: string } ] | string | { public_token: string }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
