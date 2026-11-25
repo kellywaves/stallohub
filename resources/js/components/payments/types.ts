@@ -50,12 +50,9 @@ export type PaymentDetail = PaymentListItem & {
     provider_transaction_id: string | null;
     order_total: string | null;
     charge: {
-        channel: string | null;
-        card: string | null;
-        provider: string | null;
-        fees: string | null;
-        gateway_response: string | null;
-        ip_address: string | null;
+        transaction_id: string | null;
+        payer: string | null;
+        network_reference: string | null;
     };
     refund: {
         reason: string | null;

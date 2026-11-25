@@ -64,6 +64,8 @@ final class Payment extends Model
 
     use HasUuids;
 
+    public const string PROVIDER_MOOLRE = 'moolre';
+
     public const string PROVIDER_PAYSTACK = 'paystack';
 
     /**
@@ -111,28 +113,21 @@ final class Payment extends Model
     }
 
     /**
-     * What Paystack reported about the successful charge, limited to what a merchant needs to
+     * What Moolre reported about the successful payment, limited to what a merchant needs to
      * recognise and reconcile it (never the full payload).
      *
-     * @return array{channel: string|null, card: string|null, provider: string|null, fees: string|null, gateway_response: string|null, ip_address: string|null}
+     * @return array{transaction_id: string|null, payer: string|null, network_reference: string|null}
      */
     public function chargeDetails(): array
     {
         $charge = $this->transactions
-            ->filter(fn (PaymentTransaction $transaction): bool => ($transaction->payload['status'] ?? null) === 'success'
-                && in_array($transaction->event, ['charge.success', 'callback.verify', 'request.verify'], true))
+            ->filter(fn (PaymentTransaction $transaction): bool => (int) ($transaction->payload['txstatus'] ?? 0) === 1)
             ->last()?->payload ?? [];
 
-        $authorization = (array) ($charge['authorization'] ?? []);
-        $last4 = $authorization['last4'] ?? null;
-
         return [
-            'channel' => $charge['channel'] ?? null,
-            'card' => $last4 === null ? null : mb_trim(($authorization['card_type'] ?? '').' •••• '.$last4),
-            'provider' => $authorization['bank'] ?? null,
-            'fees' => isset($charge['fees']) ? self::fromMinor((int) $charge['fees']) : null,
-            'gateway_response' => $charge['gateway_response'] ?? null,
-            'ip_address' => $charge['ip_address'] ?? null,
+            'transaction_id' => isset($charge['transactionid']) ? (string) $charge['transactionid'] : $this->provider_transaction_id,
+            'payer' => isset($charge['payer']) ? (string) $charge['payer'] : null,
+            'network_reference' => isset($charge['thirdpartyref']) ? (string) $charge['thirdpartyref'] : null,
         ];
     }
 

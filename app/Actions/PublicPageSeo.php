@@ -59,7 +59,7 @@ final readonly class PublicPageSeo
      */
     private const array UNLISTED = [
         'public-orders.show',
-        'public-orders.payments.callback',
+        'public-orders.payments.return',
         'invitations.show',
     ];
 

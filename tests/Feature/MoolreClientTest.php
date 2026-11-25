@@ -15,14 +15,7 @@ use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 
 beforeEach(function (): void {
-    config([
-        'services.moolre.enabled' => true,
-        'services.moolre.base_url' => 'https://api.moolre.com',
-        'services.moolre.user' => 'stallohub',
-        'services.moolre.public_key' => 'pub-key',
-        'services.moolre.webhook_secret' => 'whsec',
-        'services.moolre.account_number' => '1000000000001',
-    ]);
+    configureMoolre();
 });
 
 test('online payments are off when the switch is off', function (): void {

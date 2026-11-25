@@ -54,7 +54,23 @@ expect()->extend('toBeOne', fn () => $this->toBe(1));
 |
 */
 
-function something(): void
+/**
+ * Switch online payments on with test Moolre credentials.
+ *
+ * @param  array<string, mixed>  $overrides  Keys under services.moolre, e.g. ['enabled' => false].
+ */
+function configureMoolre(array $overrides = []): void
 {
-    // ..
+    $settings = [
+        'enabled' => true,
+        'base_url' => 'https://api.moolre.com',
+        'user' => 'stallohub',
+        'public_key' => 'pub-key',
+        'webhook_secret' => 'whsec',
+        'account_number' => '1000000000001',
+        'customer_email_domain' => 'customers.test',
+        ...$overrides,
+    ];
+
+    config(collect($settings)->mapWithKeys(fn (mixed $value, string $key): array => ["services.moolre.{$key}" => $value])->all());
 }

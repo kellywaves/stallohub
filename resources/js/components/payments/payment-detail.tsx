@@ -38,7 +38,7 @@ interface Props {
 }
 
 /**
- * One payment attempt: what was charged, the refund if one is owed, and every event Paystack sent.
+ * One payment attempt: what was charged, the refund if one is owed, and every event Moolre sent.
  */
 export default function PaymentDetail({
     payment,
@@ -61,7 +61,7 @@ export default function PaymentDetail({
                     <CardHeader>
                         <CardTitle>Charge</CardTitle>
                         <CardDescription>
-                            What Paystack reported for this payment.
+                            What Moolre reported for this payment.
                         </CardDescription>
                     </CardHeader>
                     <CardContent>
@@ -70,22 +70,13 @@ export default function PaymentDetail({
                             <Row label="Order total">
                                 {money(payment.order_total)}
                             </Row>
-                            <Row label="Method">
-                                {payment.method ?? payment.charge.channel}
+                            <Row label="Method">{payment.method}</Row>
+                            <Row label="Paid from">{payment.charge.payer}</Row>
+                            <Row label="Moolre transaction">
+                                {payment.charge.transaction_id}
                             </Row>
-                            <Row label="Card">{payment.charge.card}</Row>
-                            <Row label="Bank / network">
-                                {payment.charge.provider}
-                            </Row>
-                            <Row label="Paystack fees">
-                                {payment.charge.fees &&
-                                    money(payment.charge.fees)}
-                            </Row>
-                            <Row label="Gateway response">
-                                {payment.charge.gateway_response}
-                            </Row>
-                            <Row label="Customer IP">
-                                {payment.charge.ip_address}
+                            <Row label="Network reference">
+                                {payment.charge.network_reference}
                             </Row>
                             <Row label="Paid">{dateTime(payment.paid_at)}</Row>
                         </dl>

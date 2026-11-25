@@ -12,7 +12,6 @@ use App\Models\User;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
-use Illuminate\Testing\TestResponse;
 use Inertia\Testing\AssertableInertia as Assert;
 
 beforeEach(function (): void {
@@ -47,16 +46,6 @@ function paymentsSuperAdmin(): User
     $admin->assignRole(Role::SUPER_ADMIN);
 
     return $admin;
-}
-
-function signedRefundWebhook(string $event, array $data): TestResponse
-{
-    $raw = json_encode(['event' => $event, 'data' => $data], JSON_THROW_ON_ERROR);
-
-    return test()->call('POST', route('webhooks.paystack'), [], [], [], [
-        'CONTENT_TYPE' => 'application/json',
-        'HTTP_X_PAYSTACK_SIGNATURE' => hash_hmac('sha512', $raw, 'sk_test_secret'),
-    ], $raw);
 }
 
 test('owners and admins see their business payments, staff do not', function (string $role, bool $allowed): void {
@@ -94,24 +83,26 @@ test('the payment page shows curated charge details but never the raw payload', 
     $payment = Payment::factory()->for($this->order)->successful()->create();
     PaymentTransaction::query()->create([
         'payment_id' => $payment->id,
-        'event' => 'charge.success',
+        'event' => 'payment.succeeded',
         'reference' => $payment->reference,
         'payload' => [
-            'status' => 'success',
-            'channel' => 'card',
-            'fees' => 450,
-            'gateway_response' => 'Approved',
-            'authorization' => ['last4' => '4081', 'card_type' => 'visa', 'bank' => 'TEST BANK'],
-            'customer' => ['email' => 'secret@example.com'],
+            'txstatus' => 1,
+            'amount' => '300.00',
+            'transactionid' => '31772290',
+            'payer' => '233241234567',
+            'thirdpartyref' => '471700539041',
+            'secret' => 'never-shown',
         ],
     ]);
 
     $this->actingAs($this->owner)->get(route('payments.show', $payment))
         ->assertInertia(fn (Assert $page): Assert => $page
             ->component('payments/show')
-            ->where('payment.charge.card', 'visa •••• 4081')
-            ->where('payment.charge.fees', '4.50')
-            ->where('payment.timeline.0.label', 'Paystack confirmed the charge')
+            ->where('payment.charge.transaction_id', '31772290')
+            ->where('payment.charge.payer', '233241234567')
+            ->where('payment.charge.network_reference', '471700539041')
+            ->where('payment.timeline.0.label', 'Moolre confirmed the payment')
+            ->where('payment.timeline.0.status', 'success')
             ->where('payment.timeline.0.payload', null)
             ->where('payment.metadata', null));
 });
@@ -167,21 +158,6 @@ test('staff cannot refund', function (): void {
     $this->actingAs(paymentMember($this->business, Role::STAFF))->post(route('payments.refund.store', $payment))->assertForbidden();
 
     Http::assertNothingSent();
-});
-
-test('refund webhooks move the refund forward and never back', function (): void {
-    $payment = Payment::factory()->for($this->order)->needsRefund()->create(['refund_status' => RefundStatus::Pending]);
-    $data = ['transaction_reference' => $payment->reference, 'amount' => '30000', 'currency' => 'GHS'];
-
-    signedRefundWebhook('refund.processed', [...$data, 'status' => 'processed'])->assertOk();
-    signedRefundWebhook('refund.pending', [...$data, 'status' => 'pending'])->assertOk();
-
-    $payment->refresh();
-
-    expect($payment->refund_status)->toBe(RefundStatus::Processed)
-        ->and($payment->refunded_at)->not->toBeNull()
-        ->and($payment->isRefundOutstanding())->toBeFalse()
-        ->and($payment->transactions()->where('event', 'like', 'refund.%')->count())->toBe(2);
 });
 
 test('super-admins see every business and the raw data; members cannot open the admin pages', function (): void {
