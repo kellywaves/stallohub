@@ -37,6 +37,11 @@ return [
         ],
     ],
 
+    // 'arkesel' sends real texts; 'log' writes them to the log and the SMS catcher inbox (/sms-catcher).
+    'sms' => [
+        'driver' => env('SMS_DRIVER', 'arkesel'),
+    ],
+
     'arkesel' => [
         'key' => env('ARKESEL_API_KEY'),
         'sender_id' => env('ARKESEL_SENDER_ID', 'StalloHub'),

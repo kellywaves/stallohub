@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "29207be27eb45e207841b7cb96cbb81a",
+    "content-hash": "59a0a81837234b1b5af373aeb8c9b6bd",
     "packages": [
         {
             "name": "aws/aws-crt-php",
@@ -12255,6 +12255,70 @@
             "time": "2026-10-16T15:19:33+00:00"
         },
         {
+            "name": "michal78/laravel-sms-catcher",
+            "version": "v1.2.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/michal78/laravel-sms-catcher.git",
+                "reference": "d9d8e724b59a25a85942e45ce26e0f3acd625149"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/michal78/laravel-sms-catcher/zipball/d9d8e724b59a25a85942e45ce26e0f3acd625149",
+                "reference": "d9d8e724b59a25a85942e45ce26e0f3acd625149",
+                "shasum": ""
+            },
+            "require": {
+                "illuminate/notifications": "^10.0|^11.0|^12.0|^13.0",
+                "illuminate/support": "^10.0|^11.0|^12.0|^13.0",
+                "php": "^8.2"
+            },
+            "require-dev": {
+                "larastan/larastan": "^2.9|^3.0",
+                "laravel/pint": "^1.18",
+                "orchestra/testbench": "^8.0|^9.0|^10.0|^11.0",
+                "phpunit/phpunit": "^10.5|^11.0|^12.0"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "SmsCatcher\\SmsCatcherServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "SmsCatcher\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Michal Skogemann"
+                }
+            ],
+            "description": "A development-only inbox for inspecting Laravel SMS notifications.",
+            "homepage": "https://github.com/michal78/laravel-sms-catcher",
+            "keywords": [
+                "debugging",
+                "development",
+                "laravel",
+                "mailpit",
+                "notifications",
+                "sms"
+            ],
+            "support": {
+                "issues": "https://github.com/michal78/laravel-sms-catcher/issues",
+                "source": "https://github.com/michal78/laravel-sms-catcher"
+            },
+            "time": "2026-07-02T14:32:53+00:00",
+            "published-time": "2026-07-02T14:34:25+00:00"
+        },
+        {
             "name": "mockery/mockery",
             "version": "1.6.15",
             "source": {
@@ -15718,5 +15782,5 @@
         "php": "^8.4"
     },
     "platform-dev": {},
-    "plugin-api-version": "2.9.0"
+    "plugin-api-version": "2.11.0"
 }
