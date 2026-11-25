@@ -65,6 +65,18 @@ enum MobileMoneyNetwork: string
         };
     }
 
+    /**
+     * The channel code Moolre expects for this network.
+     */
+    public function moolreChannel(): string
+    {
+        return match ($this) {
+            self::Mtn => 'MTN',
+            self::Telecel => 'TELECEL',
+            self::AirtelTigo => 'AT',
+        };
+    }
+
     public function label(): string
     {
         return match ($this) {
