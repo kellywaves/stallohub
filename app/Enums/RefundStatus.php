@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Enums;
 
 /**
- * Where a Paystack refund is, as reported by its refund.* webhooks.
+ * Where a refund owed to a customer is. StalloHub sends refunds by hand and records them as Processed; the other states remain for older records.
  */
 enum RefundStatus: string
 {

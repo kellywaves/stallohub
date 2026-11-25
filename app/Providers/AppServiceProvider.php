@@ -24,7 +24,6 @@ use Illuminate\Validation\Rules\Password;
 use RalphJSmit\Laravel\SEO\Facades\SEOManager;
 use RalphJSmit\Laravel\SEO\TagCollection;
 use RalphJSmit\Laravel\SEO\Tags\TitleTag;
-use Throwable;
 
 final class AppServiceProvider extends ServiceProvider
 {
@@ -67,12 +66,6 @@ final class AppServiceProvider extends ServiceProvider
     /**
      * Http::moolre() is a client pointed at the Moolre API with the public key, which is all
      * collections and status checks need. Nothing is retried: Moolre dedupes on Idempotency-Key.
-     *
-     * Http::paystack() is a client already pointed at the Paystack API with the secret key.
-     *
-     * Only reads and updates are retried. A repeated POST reuses its reference, so Paystack answers
-     * "Duplicate Transaction Reference" and hides why the first one failed; for refunds it could
-     * even pay out twice.
      */
     private function configureHttpClients(): void
     {
@@ -87,12 +80,6 @@ final class AppServiceProvider extends ServiceProvider
             ->asJson()
             ->timeout(15));
 
-        Http::macro('paystack', fn (): PendingRequest => Http::baseUrl((string) config('services.paystack.base_url'))
-            ->withToken((string) config('services.paystack.secret_key'))
-            ->acceptJson()
-            ->asJson()
-            ->timeout(20)
-            ->retry(2, 250, fn (Throwable $exception, PendingRequest $request, ?string $method): bool => in_array($method, ['GET', 'PUT'], true), throw: false));
     }
 
     /**

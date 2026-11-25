@@ -453,7 +453,7 @@ export default function CreateOrder({
                                         <CollectionOption
                                             value="online"
                                             title="Customer pays online"
-                                            description="Send them the order link. They pay by mobile money, card or bank with Paystack, and the order is marked paid automatically."
+                                            description="Send them the order link. They pay online by mobile money or card, and the order is marked paid automatically."
                                         />
                                     ) : (
                                         <CollectionOption

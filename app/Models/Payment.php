@@ -66,8 +66,6 @@ final class Payment extends Model
 
     public const string PROVIDER_MOOLRE = 'moolre';
 
-    public const string PROVIDER_PAYSTACK = 'paystack';
-
     /**
      * @return BelongsTo<Business, $this>
      */

@@ -35,7 +35,7 @@ interface Props {
     payment: Payment;
     /** Link to the order, when the viewer can open it. */
     orderHref?: string;
-    /** Super-admins also see Paystack's raw payloads. */
+    /** Super-admins also see Moolre's raw payloads. */
     showRawData?: boolean;
 }
 
@@ -96,7 +96,7 @@ export default function PaymentDetail({
                     <CardContent>
                         {payment.timeline.length === 0 ? (
                             <p className="text-sm text-muted-foreground">
-                                Nothing from Paystack yet. The customer may not
+                                Nothing from Moolre yet. The customer may not
                                 have finished checkout.
                             </p>
                         ) : (
@@ -155,7 +155,7 @@ export default function PaymentDetail({
                                     {payment.reference}
                                 </span>
                             </Row>
-                            <Row label="Paystack ID">
+                            <Row label="Moolre ID">
                                 {payment.provider_transaction_id}
                             </Row>
                             <Row label="Started">

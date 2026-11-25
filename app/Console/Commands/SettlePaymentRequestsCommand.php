@@ -13,7 +13,7 @@ use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 
 #[Signature('payments:settle-requests')]
-#[Description('Ask Paystack about mobile money prompts whose approval window passed without a webhook')]
+#[Description('Ask Moolre about mobile money prompts whose approval window passed without a webhook')]
 final class SettlePaymentRequestsCommand extends Command
 {
     public function handle(SettleExpiredPaymentRequests $settleRequests): int

@@ -15,11 +15,6 @@ use Inertia\Testing\AssertableInertia as Assert;
 beforeEach(function (): void {
     $this->seed(RoleSeeder::class);
 
-    config([
-        'services.paystack.secret_key' => 'sk_test_secret',
-        'services.paystack.base_url' => 'https://api.paystack.co',
-    ]);
-
     $this->business = Business::factory()->create(['currency' => 'GHS']);
     $this->owner = paymentMember($this->business, Role::BUSINESS_OWNER);
     $this->order = Order::factory()->for($this->business)->create(['total' => '300.00']);

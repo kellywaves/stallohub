@@ -109,7 +109,7 @@ export default function CheckoutSheet({
 
         let failed = false;
 
-        // Paying online leaves for Paystack without a success callback, so the cart is
+        // Paying online leaves for the Moolre checkout without a success callback, so the cart is
         // emptied whenever the order went through.
         form.submit(placeOrder(business.slug), {
             preserveScroll: true,
@@ -251,7 +251,7 @@ export default function CheckoutSheet({
                                         form.setData('payment_option', 'online')
                                     }
                                     title="Mobile money or card"
-                                    description="Pay now securely with Paystack."
+                                    description="Pay now securely with MoMo or card."
                                 />
                             )}
                             <PaymentChoice
@@ -308,7 +308,7 @@ export default function CheckoutSheet({
                             {payOnline && (
                                 <span className="mb-1 flex items-center justify-center gap-1">
                                     <Lock className="size-3" />
-                                    Payment is processed securely by Paystack.
+                                    Payment is processed securely by Moolre.
                                 </span>
                             )}
                             By placing this order, you agree to the{' '}

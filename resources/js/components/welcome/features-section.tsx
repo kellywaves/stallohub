@@ -7,7 +7,7 @@ const features = [
     {
         icon: Smartphone,
         title: 'Mobile money & card',
-        text: 'Customers pay with MoMo or card through Paystack, or pay on delivery.',
+        text: 'Customers pay online with MoMo or card, or pay on delivery.',
     },
     {
         icon: ShoppingBag,

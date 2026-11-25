@@ -43,7 +43,7 @@ export default function Help() {
                     please don't pay again. If your order still shows unpaid
                     after 30 minutes, email us with your order number and the
                     mobile money transaction ID from your payment SMS, and we'll
-                    check it with Paystack.
+                    check it with our payment provider.
                 </>
             ),
         },
@@ -62,7 +62,7 @@ export default function Help() {
             question: 'Is it safe to pay online?',
             answer: (
                 <>
-                    Yes. Online payments are processed by Paystack, a licensed
+                    Yes. Online payments are processed by Moolre, a licensed
                     payment provider. StalloHub never sees your card number or
                     your mobile money PIN.
                 </>
@@ -97,10 +97,10 @@ export default function Help() {
             question: 'How do I get paid?',
             answer: (
                 <>
-                    Online payments are paid by Paystack into the mobile money
-                    or bank account you added, on Paystack's settlement
-                    schedule. Paystack's transaction fee is deducted before the
-                    payout. Cash on delivery is paid to you directly.
+                    Online payments are collected by StalloHub. Request a payout
+                    from Settings → Payouts and we send your balance, less the
+                    platform fee, to the mobile money or bank account you added.
+                    Cash on delivery is paid to you directly.
                 </>
             ),
         },

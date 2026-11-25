@@ -66,18 +66,6 @@ return [
         'commission_percent' => (float) env('PLATFORM_COMMISSION_PERCENT', 0),
     ],
 
-    'paystack' => [
-        'public_key' => env('PAYSTACK_PUBLIC_KEY'),
-        'secret_key' => env('PAYSTACK_SECRET_KEY'),
-        'base_url' => env('PAYSTACK_BASE_URL', 'https://api.paystack.co'),
-
-        // Share of each online payment the platform keeps; the rest settles to the business.
-        'platform_commission_percent' => (float) env('PAYSTACK_PLATFORM_COMMISSION_PERCENT', 0),
-
-        // Paystack needs an email for every charge; customers without one get an address on this domain.
-        'customer_email_domain' => env('PAYSTACK_CUSTOMER_EMAIL_DOMAIN', 'customers.stallohub.com'),
-    ],
-
     // Linked from the footer of the emails the app sends.
     'social' => [
         'twitter' => env('SOCIAL_TWITTER_URL') ?: 'https://x.com',

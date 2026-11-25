@@ -86,7 +86,7 @@ export default function OrderPayments({
                                     )}
                                 </p>
                                 <p className="text-xs text-muted-foreground">
-                                    {payment.method ?? 'Paystack'} ·{' '}
+                                    {payment.method ?? 'Online'} ·{' '}
                                     {payment.created_at &&
                                         new Date(
                                             payment.created_at,

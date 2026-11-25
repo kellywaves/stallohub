@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Enums;
 
 /**
- * A Ghana mobile money network a payment request can be sent through. The values are Paystack's
- * provider codes for the Charge API.
+ * A Ghana mobile money network a payment request can be sent through. The stored values are kept
+ * from older records; moolreChannel() gives the code Moolre expects.
  */
 enum MobileMoneyNetwork: string
 {
