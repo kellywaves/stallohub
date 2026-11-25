@@ -24,9 +24,12 @@ final class PaymentPolicy
         return $this->withinCurrentBusiness($payment, $user->can('payments:view'));
     }
 
-    public function refund(User $user, Payment $payment): Response
+    /**
+     * Refunds are sent by StalloHub outside the app, so only super-admins record them.
+     */
+    public function markRefunded(User $user, Payment $payment): bool
     {
-        return $this->withinCurrentBusiness($payment, $user->can('payments:refund'));
+        return false;
     }
 
     /**

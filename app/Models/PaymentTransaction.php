@@ -49,6 +49,7 @@ final class PaymentTransaction extends Model
             'return.check' => __('Checked with Moolre after checkout'),
             'request.check' => __('Checked with Moolre after the payment request'),
             'webhook.test' => __('Moolre test webhook'),
+            'refund.manual' => __('Refund sent by StalloHub'),
             'refund.requested' => __('Refund requested'),
             'refund.pending' => __('Refund pending'),
             'refund.processing' => __('Refund processing'),

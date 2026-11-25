@@ -93,15 +93,13 @@ final class Payment extends Model
     }
 
     /**
-     * Only money that could not be applied to its order is refunded from here; a refund that
-     * failed may be tried again.
+     * Only money that could not be applied to its order is refunded, once.
      */
     public function canBeRefunded(): bool
     {
         return $this->requires_refund
             && $this->status === PaymentAttemptStatus::Success
-            && $this->provider_transaction_id !== null
-            && ! ($this->refund_status?->blocksNewRefund() ?? false);
+            && $this->refund_status !== RefundStatus::Processed;
     }
 
     /**

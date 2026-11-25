@@ -10,8 +10,6 @@ use App\Models\PaymentTransaction;
 use App\Models\Role;
 use App\Models\User;
 use Database\Seeders\RoleSeeder;
-use Illuminate\Http\Client\Request;
-use Illuminate\Support\Facades\Http;
 use Inertia\Testing\AssertableInertia as Assert;
 
 beforeEach(function (): void {
@@ -109,55 +107,6 @@ test('the payment page shows curated charge details but never the raw payload', 
 
 test("another business's payment answers 404", function (): void {
     $this->actingAs($this->owner)->get(route('payments.show', Payment::factory()->successful()->create()))->assertNotFound();
-});
-
-test('an owner refunds money that could not be applied to its order', function (): void {
-    Http::fake(['api.paystack.co/refund' => Http::response(['status' => true, 'data' => ['id' => 3018284, 'status' => 'pending']])]);
-    $payment = Payment::factory()->for($this->order)->needsRefund()->create(['metadata' => ['paid_amount_minor' => 29000, 'paid_currency' => 'GHS']]);
-
-    $this->actingAs($this->owner)->post(route('payments.refund.store', $payment))->assertSessionHasNoErrors();
-
-    Http::assertSent(fn (Request $request): bool => $request->url() === 'https://api.paystack.co/refund'
-        && $request['transaction'] === $payment->provider_transaction_id
-        && $request['amount'] === 29000);
-
-    $payment->refresh();
-
-    expect($payment->refund_status)->toBe(RefundStatus::Pending)
-        ->and($payment->provider_refund_id)->toBe('3018284')
-        ->and($payment->refund_requested_by)->toBe($this->owner->id)
-        ->and($payment->transactions()->where('event', 'refund.requested')->exists())->toBeTrue();
-});
-
-test('a payment that was applied to its order, or is already being refunded, cannot be refunded', function (array $state): void {
-    Http::fake();
-    $payment = Payment::factory()->for($this->order)->create($state);
-
-    $this->actingAs($this->owner)->post(route('payments.refund.store', $payment))->assertSessionHasErrors('refund');
-
-    Http::assertNothingSent();
-})->with([
-    'applied to the order' => [['status' => 'success', 'provider_transaction_id' => '123', 'requires_refund' => false]],
-    'refund already pending' => [['status' => 'success', 'provider_transaction_id' => '123', 'requires_refund' => true, 'refund_status' => 'pending']],
-]);
-
-test("paystack's refusal is shown and nothing changes", function (): void {
-    Http::fake(['api.paystack.co/refund' => Http::response(['status' => false, 'message' => 'Transaction has been fully reversed'], 400)]);
-    $payment = Payment::factory()->for($this->order)->needsRefund()->create();
-
-    $this->actingAs($this->owner)->post(route('payments.refund.store', $payment))
-        ->assertSessionHasErrors(['refund' => 'Transaction has been fully reversed']);
-
-    expect($payment->refresh()->refund_status)->toBeNull();
-});
-
-test('staff cannot refund', function (): void {
-    Http::fake();
-    $payment = Payment::factory()->for($this->order)->needsRefund()->create();
-
-    $this->actingAs(paymentMember($this->business, Role::STAFF))->post(route('payments.refund.store', $payment))->assertForbidden();
-
-    Http::assertNothingSent();
 });
 
 test('super-admins see every business and the raw data; members cannot open the admin pages', function (): void {

@@ -36,12 +36,4 @@ enum RefundStatus: string
             self::Processed => 'Refunded',
         };
     }
-
-    /**
-     * A refund that is under way or done must not be started again; a failed one may be retried.
-     */
-    public function blocksNewRefund(): bool
-    {
-        return $this !== self::Failed;
-    }
 }

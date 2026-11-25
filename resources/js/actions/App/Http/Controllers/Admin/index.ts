@@ -1,5 +1,6 @@
 import BusinessOnboardingController from './BusinessOnboardingController'
 import PaymentController from './PaymentController'
+import PaymentRefundController from './PaymentRefundController'
 import PaymentEventController from './PaymentEventController'
 import PayoutRequestController from './PayoutRequestController'
 import ResendBusinessInvitationController from './ResendBusinessInvitationController'
@@ -13,6 +14,7 @@ import SubscriptionPaymentController from './SubscriptionPaymentController'
 const Admin = {
     BusinessOnboardingController: Object.assign(BusinessOnboardingController, BusinessOnboardingController),
     PaymentController: Object.assign(PaymentController, PaymentController),
+    PaymentRefundController: Object.assign(PaymentRefundController, PaymentRefundController),
     PaymentEventController: Object.assign(PaymentEventController, PaymentEventController),
     PayoutRequestController: Object.assign(PayoutRequestController, PayoutRequestController),
     ResendBusinessInvitationController: Object.assign(ResendBusinessInvitationController, ResendBusinessInvitationController),

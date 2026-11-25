@@ -59,6 +59,7 @@ export type PaymentDetail = PaymentListItem & {
         requested_by: string | null;
         requested_at: string | null;
         refunded_at: string | null;
+        reference: string | null;
         can_refund: boolean;
     };
     metadata: Record<string, unknown> | null;

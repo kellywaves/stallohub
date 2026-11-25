@@ -1,8 +1,8 @@
-import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../wayfinder'
+import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
-* @see \App\Http\Controllers\PaymentRefundController::store
-* @see app/Http/Controllers/PaymentRefundController.php:18
-* @route '/payments/{payment}/refund'
+* @see \App\Http\Controllers\Admin\PaymentRefundController::store
+* @see app/Http/Controllers/Admin/PaymentRefundController.php:19
+* @route '/admin/payments/{payment}/refund'
 */
 export const store = (args: { payment: string | { id: string } } | [payment: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: store.url(args, options),
@@ -11,13 +11,13 @@ export const store = (args: { payment: string | { id: string } } | [payment: str
 
 store.definition = {
     methods: ["post"],
-    url: '/payments/{payment}/refund',
+    url: '/admin/payments/{payment}/refund',
 } satisfies RouteDefinition<["post"]>
 
 /**
-* @see \App\Http\Controllers\PaymentRefundController::store
-* @see app/Http/Controllers/PaymentRefundController.php:18
-* @route '/payments/{payment}/refund'
+* @see \App\Http\Controllers\Admin\PaymentRefundController::store
+* @see app/Http/Controllers/Admin/PaymentRefundController.php:19
+* @route '/admin/payments/{payment}/refund'
 */
 store.url = (args: { payment: string | { id: string } } | [payment: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
@@ -48,9 +48,9 @@ store.url = (args: { payment: string | { id: string } } | [payment: string | { i
 }
 
 /**
-* @see \App\Http\Controllers\PaymentRefundController::store
-* @see app/Http/Controllers/PaymentRefundController.php:18
-* @route '/payments/{payment}/refund'
+* @see \App\Http\Controllers\Admin\PaymentRefundController::store
+* @see app/Http/Controllers/Admin/PaymentRefundController.php:19
+* @route '/admin/payments/{payment}/refund'
 */
 store.post = (args: { payment: string | { id: string } } | [payment: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: store.url(args, options),
@@ -58,9 +58,9 @@ store.post = (args: { payment: string | { id: string } } | [payment: string | { 
 })
 
 /**
-* @see \App\Http\Controllers\PaymentRefundController::store
-* @see app/Http/Controllers/PaymentRefundController.php:18
-* @route '/payments/{payment}/refund'
+* @see \App\Http\Controllers\Admin\PaymentRefundController::store
+* @see app/Http/Controllers/Admin/PaymentRefundController.php:19
+* @route '/admin/payments/{payment}/refund'
 */
 const storeForm = (args: { payment: string | { id: string } } | [payment: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: store.url(args, options),
@@ -68,9 +68,9 @@ const storeForm = (args: { payment: string | { id: string } } | [payment: string
 })
 
 /**
-* @see \App\Http\Controllers\PaymentRefundController::store
-* @see app/Http/Controllers/PaymentRefundController.php:18
-* @route '/payments/{payment}/refund'
+* @see \App\Http\Controllers\Admin\PaymentRefundController::store
+* @see app/Http/Controllers/Admin/PaymentRefundController.php:19
+* @route '/admin/payments/{payment}/refund'
 */
 storeForm.post = (args: { payment: string | { id: string } } | [payment: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: store.url(args, options),
