@@ -24,6 +24,8 @@ import TeamInvitationController from './TeamInvitationController'
 import ResendTeamInvitationController from './ResendTeamInvitationController'
 import RoleController from './RoleController'
 import UserController from './UserController'
+import UserImpersonationController from './UserImpersonationController'
+import Users from './Users'
 import Admin from './Admin'
 import Onboarding from './Onboarding'
 import Storefront from './Storefront'
@@ -61,6 +63,8 @@ const Controllers = {
     ResendTeamInvitationController: Object.assign(ResendTeamInvitationController, ResendTeamInvitationController),
     RoleController: Object.assign(RoleController, RoleController),
     UserController: Object.assign(UserController, UserController),
+    UserImpersonationController: Object.assign(UserImpersonationController, UserImpersonationController),
+    Users: Object.assign(Users, Users),
     Admin: Object.assign(Admin, Admin),
     Onboarding: Object.assign(Onboarding, Onboarding),
     Storefront: Object.assign(Storefront, Storefront),

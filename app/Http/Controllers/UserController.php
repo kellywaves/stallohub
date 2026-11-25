@@ -42,7 +42,7 @@ final class UserController extends Controller implements HasMiddleware
     {
         $this->authorize('viewAny', User::class);
 
-        $query = User::query()->with('roles');
+        $query = User::query()->with(['roles', 'latestStatusChange.changedBy']);
 
         $this->applySearch($query, $request, [
             'columns' => ['name', 'email', 'phone'],
@@ -52,11 +52,54 @@ final class UserController extends Controller implements HasMiddleware
             ->paginate((int) $request->input('per_page', 10))
             ->withQueryString();
 
+        $actor = $request->user();
+        $users->getCollection()->each(function (User $user) use ($actor): void {
+            $user->setAttribute(
+                'can_be_impersonated',
+                $actor instanceof User
+                    && $actor->canImpersonate()
+                    && ! $actor->is($user)
+                    && $user->canBeImpersonated(),
+            );
+
+            $canChangeStatus = $actor instanceof User
+                && ! $actor->is($user)
+                && ! $user->isSuperAdmin();
+
+            $user->setAttribute('can', [
+                'update' => $actor instanceof User && $actor->can('update', $user),
+                'delete' => $actor instanceof User && $actor->can('delete', $user),
+                'changeStatusTo' => $canChangeStatus
+                    ? collect(UserStatus::cases())
+                        ->filter(fn (UserStatus $status): bool => $user->status->canTransitionTo($status)
+                            && $actor->can('changeStatus', [$user, $status]))
+                        ->map(fn (UserStatus $status): string => $status->value)
+                        ->values()
+                        ->all()
+                    : [],
+            ]);
+
+            $latestStatusChange = $user->latestStatusChange;
+            $user->unsetRelation('latestStatusChange');
+            $user->setAttribute('latest_status_change', $latestStatusChange === null ? null : [
+                'to_status' => $latestStatusChange->to_status->value,
+                'reason' => $latestStatusChange->reason,
+                'changed_by' => $latestStatusChange->changedBy?->name,
+                'created_at' => $latestStatusChange->created_at,
+            ]);
+        });
+
+        $users->getCollection()->load('roles');
+
         $this->attachBusinessRoles($users->getCollection());
 
         return Inertia::render('users/index', [
             'users' => $users,
             'availableRoles' => Role::query()->orderBy('name')->get(),
+            'statuses' => collect(UserStatus::cases())->map(fn (UserStatus $status): array => [
+                'value' => $status->value,
+                'label' => $status->label(),
+            ]),
             'filters' => $request->only(['search', 'per_page']),
         ]);
     }

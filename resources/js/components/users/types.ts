@@ -11,6 +11,26 @@ export interface BusinessRole {
     business: string;
 }
 
+export type UserStatusValue =
+    | 'pending'
+    | 'active'
+    | 'suspended'
+    | 'banned'
+    | 'deactivated'
+    | 'inactive';
+
+export interface StatusOption {
+    value: UserStatusValue;
+    label: string;
+}
+
+export interface StatusChange {
+    to_status: UserStatusValue;
+    reason: string | null;
+    changed_by: string | null;
+    created_at: string;
+}
+
 export interface User {
     id: string;
     name: string;
@@ -21,6 +41,14 @@ export interface User {
     phone_verified_at: string | null;
     created_at: string;
     updated_at: string;
+    status: UserStatusValue;
     roles: UserRole[];
     business_roles?: BusinessRole[];
+    can_be_impersonated?: boolean;
+    can: {
+        update: boolean;
+        delete: boolean;
+        changeStatusTo: UserStatusValue[];
+    };
+    latest_status_change: StatusChange | null;
 }

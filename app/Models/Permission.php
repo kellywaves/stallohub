@@ -50,7 +50,7 @@ final class Permission extends SpatiePermission
     public static function platformPermissions(): array
     {
         return [
-            'users' => self::crud('users'),
+            'users' => [...self::crud('users'), 'users:impersonate', 'users:status'],
             'roles' => self::crud('roles'),
         ];
     }

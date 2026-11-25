@@ -1,15 +1,19 @@
 import { Head } from '@inertiajs/react';
-import { Eye, Pencil, Plus, Trash2 } from 'lucide-react';
+import { Eye, LogIn, Pencil, Plus, Trash2 } from 'lucide-react';
+import { Form } from '@inertiajs/react';
+import UserImpersonationController from '@/actions/App/Http/Controllers/UserImpersonationController';
 import DataTableWithSearch from '@/components/data-table-with-search';
 import Heading from '@/components/heading';
 import CreateUserDialog from '@/components/users/create-user-dialog';
 import DeleteUserDialog from '@/components/users/delete-user-dialog';
 import EditUserDialog from '@/components/users/edit-user-dialog';
 import ShowUserDialog from '@/components/users/show-user-dialog';
-import type { User, UserRole } from '@/components/users/types';
+import UserStatusBadge from '@/components/users/user-status-badge';
+import UserStatusMenu from '@/components/users/user-status-menu';
+import type { StatusOption, User, UserRole } from '@/components/users/types';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { useCan } from '@/lib/can';
+import { useCan, useIsSuperAdmin } from '@/lib/can';
 import { index as usersIndex } from '@/routes/users';
 
 interface PaginatedData<T> {
@@ -28,11 +32,15 @@ interface PaginatedData<T> {
 interface Props {
     users: PaginatedData<User>;
     availableRoles: UserRole[];
+    statuses: StatusOption[];
     filters: Record<string, string>;
 }
 
-export default function UsersIndex({ users, availableRoles }: Props) {
+export default function UsersIndex({ users, availableRoles, statuses }: Props) {
     const can = useCan();
+    const isSuperAdmin = useIsSuperAdmin();
+    const canImpersonateUsers = can('users:impersonate') || isSuperAdmin;
+    const canManageUserStatuses = can('users:status') || isSuperAdmin;
 
     const columns = [
         {
@@ -97,6 +105,13 @@ export default function UsersIndex({ users, availableRoles }: Props) {
             className: 'w-28',
         },
         {
+            header: 'Status',
+            render: (user: User) => (
+                <UserStatusBadge status={user.status} statuses={statuses} />
+            ),
+            showOnMobile: true,
+        },
+        {
             header: 'Joined',
             render: (user: User) => (
                 <span className="text-sm text-muted-foreground">
@@ -137,11 +152,16 @@ export default function UsersIndex({ users, availableRoles }: Props) {
                     renderActions={
                         can('users:view') ||
                         can('users:update') ||
-                        can('users:delete')
+                        can('users:delete') ||
+                        canImpersonateUsers ||
+                        canManageUserStatuses
                             ? (user: User) => (
                                   <div className="flex items-center gap-1">
                                       {can('users:view') && (
-                                          <ShowUserDialog user={user}>
+                                          <ShowUserDialog
+                                              user={user}
+                                              statuses={statuses}
+                                          >
                                               <Button
                                                   variant="ghost"
                                                   size="icon-xs"
@@ -176,6 +196,37 @@ export default function UsersIndex({ users, availableRoles }: Props) {
                                               </Button>
                                           </DeleteUserDialog>
                                       )}
+                                      {canImpersonateUsers &&
+                                          user.can_be_impersonated && (
+                                              <Form
+                                                  action={
+                                                      UserImpersonationController.store(
+                                                          {
+                                                              user: user.id,
+                                                          },
+                                                      ).url
+                                                  }
+                                                  method="post"
+                                                  className="contents"
+                                              >
+                                                  {({ processing }) => (
+                                                      <Button
+                                                          type="submit"
+                                                          variant="ghost"
+                                                          size="icon-xs"
+                                                          title={`Impersonate ${user.name}`}
+                                                          disabled={processing}
+                                                      >
+                                                          <LogIn className="size-4" />
+                                                      </Button>
+                                                  )}
+                                              </Form>
+                                          )}
+                                      {canManageUserStatuses &&
+                                          user.can.changeStatusTo.length >
+                                              0 && (
+                                              <UserStatusMenu user={user} />
+                                          )}
                                   </div>
                               )
                             : undefined

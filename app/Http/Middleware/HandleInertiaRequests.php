@@ -9,6 +9,7 @@ use App\Models\BusinessInvitation;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
+use Mirror\Facades\Mirror;
 
 final class HandleInertiaRequests extends Middleware
 {
@@ -61,6 +62,7 @@ final class HandleInertiaRequests extends Middleware
                 'is_super_admin' => $request->user()?->isSuperAdmin() ?? false,
                 'current_business' => fn (): ?array => $this->currentBusiness(),
             ],
+            'impersonation' => fn (): ?array => $this->impersonationData(),
             'pendingInvitations' => fn (): array => $this->pendingInvitations($request->user()),
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
@@ -92,6 +94,24 @@ final class HandleInertiaRequests extends Middleware
             'status' => $business->status->value,
             'status_label' => $business->status->label(),
         ];
+    }
+
+    /**
+     * Share the original account name so the persistent banner stays clear after authentication switches.
+     *
+     * @return array{impersonator_name: string}|null
+     */
+    private function impersonationData(): ?array
+    {
+        if (! Mirror::active()) {
+            return null;
+        }
+
+        $impersonator = Mirror::impersonator();
+
+        return $impersonator instanceof User
+            ? ['impersonator_name' => $impersonator->name]
+            : null;
     }
 
     /**

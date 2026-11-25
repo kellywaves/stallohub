@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "59a0a81837234b1b5af373aeb8c9b6bd",
+    "content-hash": "408237ead693f83f3d02d6d97dd89ab0",
     "packages": [
         {
             "name": "aws/aws-crt-php",
@@ -891,6 +891,74 @@
                 }
             ],
             "time": "2025-03-06T22:45:56+00:00"
+        },
+        {
+            "name": "franbarbalopez/mirror",
+            "version": "v2.0.1",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/franbarbalopez/mirror.git",
+                "reference": "3f184fd889d7a2febe7d1094da907ff8849a3dba"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/franbarbalopez/mirror/zipball/3f184fd889d7a2febe7d1094da907ff8849a3dba",
+                "reference": "3f184fd889d7a2febe7d1094da907ff8849a3dba",
+                "shasum": ""
+            },
+            "require": {
+                "illuminate/support": "^11.0|^12.0|^13.0",
+                "php": "^8.2"
+            },
+            "require-dev": {
+                "larastan/larastan": "^3.10.0",
+                "laravel/pint": "^1.29.1",
+                "orchestra/testbench": "^9.15.0|^10.9.0|^11.1",
+                "pestphp/pest": "^3.8.4|^4.7.2",
+                "pestphp/pest-plugin-laravel": "^3.2.0|^4.1",
+                "pestphp/pest-plugin-type-coverage": "^3.6.1|^4.0.4",
+                "rector/rector": "^2.4.5"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "aliases": {
+                        "Mirror": "Mirror\\Facades\\Mirror"
+                    },
+                    "providers": [
+                        "Mirror\\MirrorServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Mirror\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Francisco José Barba López",
+                    "email": "franciscojose.barbalopez@gmail.com",
+                    "role": "Developer"
+                }
+            ],
+            "description": "Mirror is a Laravel package that handles user impersonation.",
+            "homepage": "https://github.com/franbarbalopez/mirror",
+            "keywords": [
+                "impersonate",
+                "impersonation",
+                "laravel"
+            ],
+            "support": {
+                "issues": "https://github.com/franbarbalopez/mirror/issues",
+                "source": "https://github.com/franbarbalopez/mirror/tree/v2.0.1"
+            },
+            "time": "2026-06-30T18:08:42+00:00",
+            "published-time": "2026-06-30T18:10:35+00:00"
         },
         {
             "name": "fruitcake/php-cors",

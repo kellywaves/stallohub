@@ -16,6 +16,8 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\DatabaseNotification;
@@ -25,6 +27,7 @@ use Laravel\Fortify\Contracts\PasskeyUser;
 use Laravel\Fortify\PasskeyAuthenticatable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
 use Laravel\Passkeys\Passkey;
+use Mirror\Contracts\Impersonatable;
 use Spatie\Permission\Traits\HasRoles;
 
 /**
@@ -44,6 +47,8 @@ use Spatie\Permission\Traits\HasRoles;
  * @property string|null $two_factor_recovery_codes
  * @property CarbonImmutable|null $two_factor_confirmed_at
  * @property-read Collection<int, Business> $businesses
+ * @property-read Collection<int, UserStatusChange> $statusChanges
+ * @property-read UserStatusChange|null $latestStatusChange
  * @property-read DatabaseNotificationCollection<int, DatabaseNotification> $notifications
  * @property-read int|null $notifications_count
  * @property-read Collection<int, Passkey> $passkeys
@@ -69,7 +74,7 @@ use Spatie\Permission\Traits\HasRoles;
  */
 #[Fillable(['name', 'email', 'phone', 'status', 'password', 'email_verified_at', 'phone_verified_at'])]
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
-final class User extends Authenticatable implements PasskeyUser
+final class User extends Authenticatable implements Impersonatable, PasskeyUser
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory;
@@ -89,6 +94,26 @@ final class User extends Authenticatable implements PasskeyUser
         return $this->belongsToMany(Business::class, 'business_users')
             ->using(BusinessUser::class)
             ->withTimestamps();
+    }
+
+    /**
+     * The audit trail of this user's account status changes.
+     *
+     * @return HasMany<UserStatusChange, $this>
+     */
+    public function statusChanges(): HasMany
+    {
+        return $this->hasMany(UserStatusChange::class);
+    }
+
+    /**
+     * The most recent change to this user's account status.
+     *
+     * @return HasOne<UserStatusChange, $this>
+     */
+    public function latestStatusChange(): HasOne
+    {
+        return $this->hasOne(UserStatusChange::class)->latest()->latest('id')->limit(1);
     }
 
     /**
@@ -126,6 +151,22 @@ final class User extends Authenticatable implements PasskeyUser
                 $this->unsetRelation('roles');
             }
         });
+    }
+
+    /**
+     * Determine whether this user can start an impersonation session.
+     */
+    public function canImpersonate(): bool
+    {
+        return $this->can('users:impersonate');
+    }
+
+    /**
+     * Determine whether this user can be impersonated.
+     */
+    public function canBeImpersonated(): bool
+    {
+        return ! $this->trashed() && ! $this->isSuperAdmin();
     }
 
     /**

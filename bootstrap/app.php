@@ -6,6 +6,7 @@ use App\Exceptions\InvalidApplicationTransition;
 use App\Exceptions\InvalidOrderTransition;
 use App\Http\Middleware\EnsurePhoneIsVerified;
 use App\Http\Middleware\EnsureUserIsNotSuperAdmin;
+use App\Http\Middleware\EnsureUserStatusIsAllowed;
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\SetCurrentBusiness;
@@ -34,6 +35,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->web(append: [
             HandleAppearance::class,
+            EnsureUserStatusIsAllowed::class,
             SetCurrentBusiness::class,
             ShareSeoData::class,
             HandleInertiaRequests::class,
