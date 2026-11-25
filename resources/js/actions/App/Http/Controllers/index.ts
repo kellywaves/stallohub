@@ -1,3 +1,5 @@
+import SitemapController from './SitemapController'
+import RobotsController from './RobotsController'
 import DashboardController from './DashboardController'
 import PendingInvitationAcceptanceController from './PendingInvitationAcceptanceController'
 import Auth from './Auth'
@@ -33,6 +35,8 @@ import InvitationRegistrationController from './InvitationRegistrationController
 import Settings from './Settings'
 
 const Controllers = {
+    SitemapController: Object.assign(SitemapController, SitemapController),
+    RobotsController: Object.assign(RobotsController, RobotsController),
     DashboardController: Object.assign(DashboardController, DashboardController),
     PendingInvitationAcceptanceController: Object.assign(PendingInvitationAcceptanceController, PendingInvitationAcceptanceController),
     Auth: Object.assign(Auth, Auth),
