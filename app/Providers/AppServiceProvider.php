@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Actions\Moolre\DisableSandboxInProduction;
-use App\Actions\Paystack\DisableTestKeysInProduction;
 use App\Http\Middleware\SetCurrentBusiness;
 use App\Models\User;
 use App\Notifications\Channels\SmsChannel;
@@ -77,7 +76,6 @@ final class AppServiceProvider extends ServiceProvider
      */
     private function configureHttpClients(): void
     {
-        app(DisableTestKeysInProduction::class)->handle();
         app(DisableSandboxInProduction::class)->handle();
 
         Http::macro('moolre', fn (): PendingRequest => Http::baseUrl((string) config('services.moolre.base_url'))

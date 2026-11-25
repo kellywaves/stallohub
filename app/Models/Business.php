@@ -7,6 +7,7 @@ namespace App\Models;
 use App\Actions\GenerateBusinessOrderPrefix;
 use App\Enums\BusinessStatus;
 use App\Enums\BusinessType;
+use App\Enums\MobileMoneyNetwork;
 use App\Enums\PayoutMethod;
 use Carbon\CarbonImmutable;
 use Database\Factories\BusinessFactory;
@@ -66,15 +67,13 @@ use Spatie\Sluggable\SlugOptions;
  * @property-read Collection<int, BusinessInvitation> $invitations
  * @property-read Collection<int, SubscriptionPayment> $subscriptionPayments
  * @property PayoutMethod|null $payout_method
- * @property string|null $payout_bank_code
  * @property string|null $payout_bank_name
  * @property string|null $payout_account_number
  * @property string|null $payout_account_name
- * @property string|null $paystack_subaccount_code
  *
  * @method static BusinessFactory factory($count = null, $state = [])
  */
-#[Hidden(['payout_account_number', 'paystack_subaccount_code'])]
+#[Hidden(['payout_account_number'])]
 #[Fillable(['name', 'type', 'description', 'email', 'phone', 'address', 'city', 'region', 'country', 'latitude', 'longitude', 'mapbox_id', 'currency', 'status', 'created_by', 'submitted_at', 'reviewed_at', 'reviewed_by', 'review_note', 'subscription_paid_until'])]
 final class Business extends Model implements HasMedia
 {
@@ -246,6 +245,25 @@ final class Business extends Model implements HasMedia
     public function acceptsOnlinePayments(): bool
     {
         return self::onlinePaymentsEnabled();
+    }
+
+    /**
+     * Where payouts go, for the payout forms, with the account number masked.
+     *
+     * @return array{method: string|null, provider: string|null, network: string|null, bank_name: string|null, account_number: string|null, account_name: string|null}
+     */
+    public function payoutDetails(): array
+    {
+        $network = collect(MobileMoneyNetwork::cases())->first(fn (MobileMoneyNetwork $network): bool => $network->label() === $this->payout_bank_name);
+
+        return [
+            'method' => $this->payout_method?->value,
+            'provider' => $this->payout_bank_name,
+            'network' => $this->payout_method === PayoutMethod::MobileMoney ? $network?->value : null,
+            'bank_name' => $this->payout_method === PayoutMethod::Bank ? $this->payout_bank_name : null,
+            'account_number' => $this->maskedPayoutAccount(),
+            'account_name' => $this->payout_account_name,
+        ];
     }
 
     /**
