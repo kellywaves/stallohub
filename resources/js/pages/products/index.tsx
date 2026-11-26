@@ -110,7 +110,7 @@ export default function ProductsIndex({
         <>
             <Head title="Products" />
 
-            <div className="flex h-full flex-1 flex-col gap-4 overflow-x-auto rounded-xl p-4 md:gap-6">
+            <div className="flex h-full min-w-0 flex-1 flex-col gap-4 overflow-x-clip rounded-xl p-4 md:gap-6">
                 {/* On phones the top bar carries the title and the floating button the action. */}
                 <div className="hidden flex-wrap items-start justify-between gap-4 md:flex">
                     <Heading

@@ -46,7 +46,7 @@ const itemClass =
     'flex flex-1 flex-col items-center justify-center gap-0.5 text-[11px] font-medium';
 
 /**
- * Phone-only navigation pinned to the bottom of top-level pages. "More" opens the full sidebar.
+ * Phone-only navigation pinned to the bottom of every business page. "More" opens the full sidebar.
  * A spacer the bar's height keeps the end of the page from hiding behind it.
  */
 export function MobileTabBar() {
