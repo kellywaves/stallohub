@@ -26,7 +26,7 @@ export default function AppSidebarLayout({
                 <AppSidebarHeader breadcrumbs={breadcrumbs} />
                 <MobileTopBar title={breadcrumbs.at(-1)?.title} back={back} />
                 {children}
-                {back === undefined && <MobileTabBar />}
+                <MobileTabBar />
             </AppContent>
         </AppShell>
     );

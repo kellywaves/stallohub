@@ -29,38 +29,50 @@ export default function StoreLinkCard({
     };
 
     return (
-        <section className="grid gap-3 border p-4">
+        <section className="grid min-w-0 gap-3 border p-4">
             <div className="flex items-start gap-3">
                 <Store className="mt-0.5 size-5 shrink-0 text-muted-foreground" />
                 <div className="min-w-0">
                     <h2 className="text-sm font-medium">Your store link</h2>
-                    <p className="text-sm text-muted-foreground">
+                    <p className="break-words text-xs leading-relaxed text-muted-foreground sm:text-sm">
                         Share it on Instagram, Facebook or WhatsApp. Customers
                         browse, add to cart and order without an account.
                     </p>
-                    <p className="mt-2 truncate font-mono text-sm">{url}</p>
+                    <p className="mt-2 break-all font-mono text-xs leading-relaxed sm:text-sm">
+                        {url}
+                    </p>
                 </div>
             </div>
             {/* Phones: sharing on WhatsApp first and full width, Copy | Open beneath it. */}
             <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
-                <Button variant="outline" size="sm" onClick={copy}>
+                <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={copy}
+                    className="min-w-0 px-2 text-xs sm:text-sm"
+                >
                     {copied ? (
                         <Check className="mr-2 size-4" />
                     ) : (
                         <Link2 className="mr-2 size-4" />
                     )}
-                    {copied ? 'Copied' : 'Copy link'}
+                    <span className="truncate">{copied ? 'Copied' : 'Copy link'}</span>
                 </Button>
-                <Button variant="outline" size="sm" asChild>
+                <Button
+                    variant="outline"
+                    size="sm"
+                    asChild
+                    className="min-w-0 px-2 text-xs sm:text-sm"
+                >
                     <a href={url} target="_blank" rel="noopener noreferrer">
                         <ExternalLink className="mr-2 size-4" />
-                        Open store
+                        <span className="truncate">Open store</span>
                     </a>
                 </Button>
                 <Button
                     size="sm"
                     asChild
-                    className="order-first col-span-2 bg-[#25D366] text-white hover:bg-[#1ebe5a] sm:order-none"
+                    className="order-first col-span-2 min-w-0 px-2 text-xs bg-[#25D366] text-white hover:bg-[#1ebe5a] sm:order-none sm:text-sm"
                 >
                     <a
                         href={whatsappUrl}
@@ -68,7 +80,7 @@ export default function StoreLinkCard({
                         rel="noopener noreferrer"
                     >
                         <MessageCircle className="mr-2 size-4" />
-                        Share on WhatsApp
+                        <span className="truncate">Share on WhatsApp</span>
                     </a>
                 </Button>
             </div>

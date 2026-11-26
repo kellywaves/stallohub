@@ -35,9 +35,11 @@ export default function ProductListCard({
                 )}
             </div>
             <div className="grid min-w-0 flex-1 gap-1">
-                <div className="flex items-baseline justify-between gap-3">
-                    <p className="truncate font-medium">{product.name}</p>
-                    <p className="shrink-0 font-semibold tabular-nums">
+                <div className="flex min-w-0 flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-3">
+                    <p className="line-clamp-2 break-words font-medium sm:truncate">
+                        {product.name}
+                    </p>
+                    <p className="max-w-full break-words text-sm font-semibold leading-tight tabular-nums sm:shrink-0 sm:whitespace-nowrap">
                         {money(product.price)}
                     </p>
                 </div>
