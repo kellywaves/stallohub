@@ -6,13 +6,10 @@ namespace App\Actions;
 
 use App\Actions\Payments\TransferResult;
 use App\Enums\OrderPayoutStatus;
-use App\Enums\PaymentAttemptStatus;
 use App\Exceptions\PaymentProviderException;
 use App\Models\OrderPayout;
 use App\Models\User;
-use App\Notifications\OrderPayoutPaid;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Notification;
 
 /**
  * The only place money is sent to a vendor. The payout is claimed under a row lock (held,
@@ -22,7 +19,7 @@ use Illuminate\Support\Facades\Notification;
  */
 final readonly class ReleaseOrderPayout
 {
-    public function __construct(private ListBusinessOwners $owners)
+    public function __construct(private ApplyTransferUpdate $applyUpdate)
     {
         //
     }
@@ -65,21 +62,6 @@ final readonly class ReleaseOrderPayout
             $result = TransferResult::failed($exception->getMessage());
         }
 
-        return $this->apply($claimed, $result);
-    }
-
-    private function apply(OrderPayout $payout, TransferResult $result): OrderPayout
-    {
-        match ($result->status) {
-            PaymentAttemptStatus::Success => $payout->update(['status' => OrderPayoutStatus::Paid, 'paid_at' => now(), 'provider_transfer_id' => $result->providerTransferId]),
-            PaymentAttemptStatus::Failed => $payout->update(['status' => OrderPayoutStatus::Failed, 'failure_reason' => $result->message, 'provider_transfer_id' => $result->providerTransferId]),
-            default => $payout->update(['provider_transfer_id' => $result->providerTransferId]),
-        };
-
-        if ($payout->status === OrderPayoutStatus::Paid) {
-            Notification::send($this->owners->handle($payout->business), new OrderPayoutPaid($payout));
-        }
-
-        return $payout;
+        return $this->applyUpdate->handle((string) $claimed->transfer_reference, $result, 'transfer.api') ?? $claimed->refresh();
     }
 }

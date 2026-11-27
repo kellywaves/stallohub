@@ -159,3 +159,92 @@ test('paystack refunds a payment by its reference', function (): void {
     expect(app(RefundPaystackPayment::class)->handle($payment))->toBe('3018284');
     Http::assertSent(fn (Request $request): bool => $request->url() === 'https://api.paystack.co/refund' && $request['transaction'] === 'SH-9-ABC');
 });
+
+function releasingPayout(Business $business, PaymentProvider $provider): OrderPayout
+{
+    $payout = heldPayout($business, $provider);
+    $payout->update(['status' => App\Enums\OrderPayoutStatus::Releasing]);
+
+    return $payout;
+}
+
+/**
+ * @return array<string, mixed>
+ */
+function paystackTransferEvent(OrderPayout $payout, string $event, int $id = 501): array
+{
+    return ['event' => $event, 'data' => ['id' => $id, 'reference' => $payout->transfer_reference, 'transfer_code' => 'TRF_9', 'status' => str_replace('transfer.', '', $event), 'amount' => 27950, 'reason' => 'x', 'recipient' => ['details' => ['account_number' => '0241234567']]]];
+}
+
+test('a signed paystack transfer.success marks the payout paid and is applied once', function (): void {
+    Illuminate\Support\Facades\Notification::fake();
+    $payout = releasingPayout($this->business, PaymentProvider::Paystack);
+
+    sendPaystackWebhook(paystackTransferEvent($payout, 'transfer.success'))->assertOk();
+    sendPaystackWebhook(paystackTransferEvent($payout, 'transfer.success'))->assertOk();
+
+    expect($payout->refresh())
+        ->status->toBe(App\Enums\OrderPayoutStatus::Paid)
+        ->provider_transfer_id->toBe('TRF_9')
+        ->paid_at->not->toBeNull();
+    Illuminate\Support\Facades\Notification::assertSentTimes(App\Notifications\OrderPayoutPaid::class, 0);
+    expect(App\Models\PaymentTransaction::query()->where('event', 'transfer.success')->count())->toBe(1)
+        ->and(json_encode(App\Models\PaymentTransaction::query()->where('event', 'transfer.success')->sole()->payload))->not->toContain('0241234567');
+});
+
+test('a paystack transfer.failed marks a sending payout failed', function (): void {
+    $payout = releasingPayout($this->business, PaymentProvider::Paystack);
+
+    sendPaystackWebhook(paystackTransferEvent($payout, 'transfer.failed'))->assertOk();
+
+    expect($payout->refresh()->status)->toBe(App\Enums\OrderPayoutStatus::Failed);
+});
+
+test('a reversed transfer after success puts the payout back for an admin', function (): void {
+    $payout = releasingPayout($this->business, PaymentProvider::Paystack);
+
+    sendPaystackWebhook(paystackTransferEvent($payout, 'transfer.success'))->assertOk();
+    sendPaystackWebhook(paystackTransferEvent($payout, 'transfer.reversed', 502))->assertOk();
+
+    expect($payout->refresh())
+        ->status->toBe(App\Enums\OrderPayoutStatus::Failed)
+        ->failure_reason->toBe('reversed');
+});
+
+test('a webhook that lands before the transfer call returns still leaves the payout paid', function (): void {
+    $payout = heldPayout($this->business, PaymentProvider::Paystack);
+    $this->business->forceFill(['paystack_recipient_code' => 'RCP_first'])->save();
+    Http::fake(['api.paystack.co/transfer' => function () use ($payout) {
+        // Paystack's webhook for this transfer arrives while the API call is still open.
+        sendPaystackWebhook(paystackTransferEvent($payout->refresh(), 'transfer.success'));
+
+        return Http::response(['status' => true, 'message' => 'Queued', 'data' => ['status' => 'pending', 'transfer_code' => 'TRF_9']]);
+    }]);
+
+    app(App\Actions\ReleaseOrderPayout::class)->handle($payout);
+
+    expect($payout->refresh()->status)->toBe(App\Enums\OrderPayoutStatus::Paid);
+});
+
+test('a moolre payout.succeeded marks the payout paid', function (): void {
+    $payout = releasingPayout($this->business, PaymentProvider::Moolre);
+
+    sendMoolreWebhook([
+        'status' => 1, 'code' => 'OBGH01', 'message' => 'Payout', 'event' => 'payout.succeeded', 'event_id' => 'evt_payout_1',
+        'data' => ['txstatus' => 1, 'externalref' => $payout->transfer_reference, 'transactionid' => '32759150', 'receiver' => '0241234567'],
+    ])->assertOk();
+
+    expect($payout->refresh())
+        ->status->toBe(App\Enums\OrderPayoutStatus::Paid)
+        ->provider_transfer_id->toBe('32759150');
+});
+
+test('a webhook for an earlier attempt changes nothing', function (): void {
+    $payout = releasingPayout($this->business, PaymentProvider::Paystack);
+    $old = $payout->transfer_reference;
+    $payout->update(['transfer_reference' => 'po_newer_attempt_2']);
+
+    sendPaystackWebhook(['event' => 'transfer.success', 'data' => ['id' => 9, 'reference' => $old, 'transfer_code' => 'TRF_old']])->assertOk();
+
+    expect($payout->refresh()->status)->toBe(App\Enums\OrderPayoutStatus::Releasing);
+});
