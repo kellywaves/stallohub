@@ -74,3 +74,23 @@ function configureMoolre(array $overrides = []): void
 
     config(collect($settings)->mapWithKeys(fn (mixed $value, string $key): array => ["services.moolre.{$key}" => $value])->all());
 }
+
+/**
+ * Make Paystack the active provider with test credentials (Moolre is switched off, as only one
+ * provider is active at a time).
+ *
+ * @param  array<string, mixed>  $overrides  Keys under services.paystack, e.g. ['secret_key' => null].
+ */
+function configurePaystack(array $overrides = []): void
+{
+    $settings = [
+        'enabled' => true,
+        'base_url' => 'https://api.paystack.co',
+        'secret_key' => 'sk_live_secret',
+        'public_key' => 'pk_live_public',
+        ...$overrides,
+    ];
+
+    config(['services.moolre.enabled' => false]);
+    config(collect($settings)->mapWithKeys(fn (mixed $value, string $key): array => ["services.paystack.{$key}" => $value])->all());
+}

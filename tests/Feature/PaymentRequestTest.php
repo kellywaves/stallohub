@@ -140,6 +140,7 @@ test('a prompt is refused when the order cannot be paid online', function (Closu
     Http::assertNothingSent();
 })->with([
     'online payments switched off' => fn () => configureMoolre(['enabled' => false]),
+    'paystack is the active provider' => fn () => configurePaystack(),
     'already paid' => fn (Order $order) => app(MarkOrderPaid::class)->handle($order),
 ]);
 
@@ -285,4 +286,11 @@ test('expired prompts are settled on a schedule even when nobody opens the order
     $this->artisan('payments:settle-requests')->assertSuccessful();
 
     expect($this->order->refresh()->payment_status)->toBe(PaymentStatus::Paid);
+});
+
+test('staff are not offered a mobile money prompt while paystack is the active provider', function (): void {
+    configurePaystack();
+
+    $this->actingAs($this->staff)->get(route('orders.show', $this->order))
+        ->assertInertia(fn (Assert $page) => $page->where('actions.can_request_payment', false));
 });

@@ -15,6 +15,7 @@ use App\Enums\FulfillmentStatus;
 use App\Enums\MobileMoneyNetwork;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentMethod;
+use App\Enums\PaymentProvider;
 use App\Enums\PaymentStatus;
 use App\Exceptions\InvalidOrderTransition;
 use App\Http\Controllers\Concerns\ResolvesCurrentBusiness;
@@ -203,7 +204,7 @@ final class OrderController extends Controller
                 'can_update' => $canUpdate,
                 'can_confirm' => $canUpdate && $order->status === OrderStatus::Pending,
                 'can_mark_paid' => $canUpdate && $isOpenAndUnpaid,
-                'can_request_payment' => $canUpdate && $isOpenAndUnpaid && $waitingRequest === null && $this->currentBusiness()->acceptsOnlinePayments(),
+                'can_request_payment' => $canUpdate && $isOpenAndUnpaid && $waitingRequest === null && PaymentProvider::active() === PaymentProvider::Moolre,
                 'can_mark_failed' => $canUpdate && $isOpenAndUnpaid && $order->payment_status !== PaymentStatus::Failed,
                 'can_cancel' => $canUpdate && $order->canBeCancelled(),
                 'can_edit_items' => $canUpdate && $isOpenAndUnpaid,

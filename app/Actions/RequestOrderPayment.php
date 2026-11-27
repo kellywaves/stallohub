@@ -62,6 +62,11 @@ final readonly class RequestOrderPayment
         $payment = DB::transaction(function () use ($order, $phone, $network, $requestedBy): Payment {
             $this->lockOrder->handle($order);
 
+            // Mobile money prompts are sent through Moolre only; with Paystack active, customers pay from the order link.
+            if (PaymentProvider::active() !== PaymentProvider::Moolre) {
+                throw new InvalidOrderTransition(__('Online payment is not available right now. Pay as agreed with the shop.'));
+            }
+
             if (self::waitingOn($order) !== null) {
                 throw new InvalidOrderTransition(__('A payment request is already waiting for the customer. Give them a few minutes to approve it.'));
             }

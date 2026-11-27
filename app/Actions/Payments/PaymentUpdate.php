@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Actions\Payments;
 
+use App\Concerns\CalculatesMoney;
 use App\Enums\PaymentAttemptStatus;
 
 /**
@@ -12,6 +13,8 @@ use App\Enums\PaymentAttemptStatus;
  */
 final readonly class PaymentUpdate
 {
+    use CalculatesMoney;
+
     /**
      * @param  string|null  $amount  The amount the provider says was paid, in cedis (e.g. "150.00").
      * @param  array<string, mixed>  $payload  The provider's data, kept in the payment log.
@@ -40,6 +43,26 @@ final readonly class PaymentUpdate
             amount: isset($data['amount']) && is_scalar($data['amount']) ? (string) $data['amount'] : null,
             transactionId: isset($data['transactionid']) && is_scalar($data['transactionid']) ? (string) $data['transactionid'] : null,
             payer: isset($data['payer']) && is_scalar($data['payer']) ? (string) $data['payer'] : null,
+            payload: $data,
+        );
+    }
+
+    /**
+     * @param  array<string, mixed>  $data  Paystack's transaction data: status, amount in pesewas, id, authorization, customer.
+     */
+    public static function fromPaystack(array $data): self
+    {
+        $payer = $data['authorization']['mobile_money_number'] ?? $data['customer']['phone'] ?? null;
+
+        return new self(
+            status: match ($data['status'] ?? null) {
+                'success' => PaymentAttemptStatus::Success,
+                'failed', 'abandoned', 'reversed' => PaymentAttemptStatus::Failed,
+                default => PaymentAttemptStatus::Pending,
+            },
+            amount: isset($data['amount']) && is_numeric($data['amount']) ? self::fromMinor((int) $data['amount']) : null,
+            transactionId: isset($data['id']) && is_scalar($data['id']) ? (string) $data['id'] : null,
+            payer: is_scalar($payer) && $payer !== '' ? (string) $payer : null,
             payload: $data,
         );
     }

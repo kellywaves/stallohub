@@ -2,6 +2,12 @@
 
 declare(strict_types=1);
 
+/*
+ * The one provider new online payments go through: "moolre", "paystack", or empty for none. Until
+ * PAYMENT_PROVIDER is set, MOOLRE_ENABLED=true still means Moolre, so existing installs keep working.
+ */
+$paymentProvider = env('PAYMENT_PROVIDER', env('MOOLRE_ENABLED') ? 'moolre' : null);
+
 return [
 
     /*
@@ -50,7 +56,7 @@ return [
 
     // Online payments: customers pay into the platform's Moolre wallet; businesses request payouts.
     'moolre' => [
-        'enabled' => (bool) env('MOOLRE_ENABLED', false),
+        'enabled' => $paymentProvider === 'moolre',
         'base_url' => env('MOOLRE_BASE_URL', 'https://api.moolre.com'),
         'user' => env('MOOLRE_API_USER'),
         'public_key' => env('MOOLRE_PUBLIC_KEY'),
@@ -59,6 +65,14 @@ return [
 
         // Moolre needs an email for every payment link; customers without one get an address on this domain.
         'customer_email_domain' => env('MOOLRE_CUSTOMER_EMAIL_DOMAIN', 'customers.stallohub.com'),
+    ],
+
+    // Online payments through Paystack, when PAYMENT_PROVIDER=paystack.
+    'paystack' => [
+        'enabled' => $paymentProvider === 'paystack',
+        'secret_key' => env('PAYSTACK_SECRET_KEY'),
+        'public_key' => env('PAYSTACK_PUBLIC_KEY'),
+        'base_url' => env('PAYSTACK_BASE_URL', 'https://api.paystack.co'),
     ],
 
     'payouts' => [
