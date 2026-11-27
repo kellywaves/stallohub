@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../wayfinder'
 /**
 * @see \App\Http\Controllers\Webhooks\MoolreWebhookController::__invoke
-* @see app/Http/Controllers/Webhooks/MoolreWebhookController.php:27
+* @see app/Http/Controllers/Webhooks/MoolreWebhookController.php:30
 * @route '/webhooks/moolre'
 */
 export const moolre = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ moolre.definition = {
 
 /**
 * @see \App\Http\Controllers\Webhooks\MoolreWebhookController::__invoke
-* @see app/Http/Controllers/Webhooks/MoolreWebhookController.php:27
+* @see app/Http/Controllers/Webhooks/MoolreWebhookController.php:30
 * @route '/webhooks/moolre'
 */
 moolre.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ moolre.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Webhooks\MoolreWebhookController::__invoke
-* @see app/Http/Controllers/Webhooks/MoolreWebhookController.php:27
+* @see app/Http/Controllers/Webhooks/MoolreWebhookController.php:30
 * @route '/webhooks/moolre'
 */
 moolre.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ moolre.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \App\Http\Controllers\Webhooks\MoolreWebhookController::__invoke
-* @see app/Http/Controllers/Webhooks/MoolreWebhookController.php:27
+* @see app/Http/Controllers/Webhooks/MoolreWebhookController.php:30
 * @route '/webhooks/moolre'
 */
 const moolreForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ const moolreForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> =>
 
 /**
 * @see \App\Http\Controllers\Webhooks\MoolreWebhookController::__invoke
-* @see app/Http/Controllers/Webhooks/MoolreWebhookController.php:27
+* @see app/Http/Controllers/Webhooks/MoolreWebhookController.php:30
 * @route '/webhooks/moolre'
 */
 moolreForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -57,7 +57,7 @@ moolre.form = moolreForm
 
 /**
 * @see \App\Http\Controllers\Webhooks\PaystackWebhookController::__invoke
-* @see app/Http/Controllers/Webhooks/PaystackWebhookController.php:28
+* @see app/Http/Controllers/Webhooks/PaystackWebhookController.php:31
 * @route '/webhooks/paystack'
 */
 export const paystack = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -72,7 +72,7 @@ paystack.definition = {
 
 /**
 * @see \App\Http\Controllers\Webhooks\PaystackWebhookController::__invoke
-* @see app/Http/Controllers/Webhooks/PaystackWebhookController.php:28
+* @see app/Http/Controllers/Webhooks/PaystackWebhookController.php:31
 * @route '/webhooks/paystack'
 */
 paystack.url = (options?: RouteQueryOptions) => {
@@ -81,7 +81,7 @@ paystack.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Webhooks\PaystackWebhookController::__invoke
-* @see app/Http/Controllers/Webhooks/PaystackWebhookController.php:28
+* @see app/Http/Controllers/Webhooks/PaystackWebhookController.php:31
 * @route '/webhooks/paystack'
 */
 paystack.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -91,7 +91,7 @@ paystack.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \App\Http\Controllers\Webhooks\PaystackWebhookController::__invoke
-* @see app/Http/Controllers/Webhooks/PaystackWebhookController.php:28
+* @see app/Http/Controllers/Webhooks/PaystackWebhookController.php:31
 * @route '/webhooks/paystack'
 */
 const paystackForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -101,7 +101,7 @@ const paystackForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> 
 
 /**
 * @see \App\Http\Controllers\Webhooks\PaystackWebhookController::__invoke
-* @see app/Http/Controllers/Webhooks/PaystackWebhookController.php:28
+* @see app/Http/Controllers/Webhooks/PaystackWebhookController.php:31
 * @route '/webhooks/paystack'
 */
 paystackForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

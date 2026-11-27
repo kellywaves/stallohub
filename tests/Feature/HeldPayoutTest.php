@@ -409,18 +409,19 @@ test('the delivery text goes to the number that paid, even if the vendor edits t
     Notification::assertSentTimes(ConfirmOrderReceipt::class, 1);
 });
 
-test('without a payer number the delivery text goes to the customers phone as it was when they paid', function (): void {
+test('without a payer number no confirmation code is made, but the customer is still told how to report a problem', function (?string $payer): void {
     $payment = startMoolreCheckout($this->order);
-    sendMoolreWebhook(moolreCallback($payment, ['payer' => null]))->assertOk();
-    $original = $this->order->customer->phone;
-    $this->order->customer->update(['phone' => '+233559998888']);
+    sendMoolreWebhook(moolreCallback($payment, ['payer' => $payer]))->assertOk();
     Notification::fake();
 
     deliverOrder($this->order);
 
+    expect($this->order->payout->refresh()->receipt_code_hash)->toBeNull();
     Notification::assertSentTo(
         new AnonymousNotifiable,
         ConfirmOrderReceipt::class,
-        fn (ConfirmOrderReceipt $notification, array $channels, AnonymousNotifiable $notifiable): bool => $notifiable->routes === ['sms' => $original],
+        fn (ConfirmOrderReceipt $notification, array $channels, AnonymousNotifiable $notifiable): bool => $notification->code === null
+            && $notifiable->routes === ['sms' => $this->order->customer->phone]
+            && ! str_contains($notification->toSms($notifiable)->content, 'receipt='),
     );
-});
+})->with(['no payer' => [null], 'not a phone number' => ['abc123456789xyz']]);

@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Webhooks\PaystackWebhookController::__invoke
-* @see app/Http/Controllers/Webhooks/PaystackWebhookController.php:28
+* @see app/Http/Controllers/Webhooks/PaystackWebhookController.php:31
 * @route '/webhooks/paystack'
 */
 const PaystackWebhookController = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ PaystackWebhookController.definition = {
 
 /**
 * @see \App\Http\Controllers\Webhooks\PaystackWebhookController::__invoke
-* @see app/Http/Controllers/Webhooks/PaystackWebhookController.php:28
+* @see app/Http/Controllers/Webhooks/PaystackWebhookController.php:31
 * @route '/webhooks/paystack'
 */
 PaystackWebhookController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ PaystackWebhookController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Webhooks\PaystackWebhookController::__invoke
-* @see app/Http/Controllers/Webhooks/PaystackWebhookController.php:28
+* @see app/Http/Controllers/Webhooks/PaystackWebhookController.php:31
 * @route '/webhooks/paystack'
 */
 PaystackWebhookController.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ PaystackWebhookController.post = (options?: RouteQueryOptions): RouteDefinition<
 
 /**
 * @see \App\Http\Controllers\Webhooks\PaystackWebhookController::__invoke
-* @see app/Http/Controllers/Webhooks/PaystackWebhookController.php:28
+* @see app/Http/Controllers/Webhooks/PaystackWebhookController.php:31
 * @route '/webhooks/paystack'
 */
 const PaystackWebhookControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ const PaystackWebhookControllerForm = (options?: RouteQueryOptions): RouteFormDe
 
 /**
 * @see \App\Http\Controllers\Webhooks\PaystackWebhookController::__invoke
-* @see app/Http/Controllers/Webhooks/PaystackWebhookController.php:28
+* @see app/Http/Controllers/Webhooks/PaystackWebhookController.php:31
 * @route '/webhooks/paystack'
 */
 PaystackWebhookControllerForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

@@ -17,6 +17,11 @@ use Illuminate\Support\Str;
  */
 final readonly class StartPayoutWaitingPeriod
 {
+    public function __construct(private TextOrderCustomer $textCustomer)
+    {
+        //
+    }
+
     public function handle(Order $order): void
     {
         $payout = $order->payout()->where('status', OrderPayoutStatus::Held)->whereNull('delivered_at')->first();
@@ -25,17 +30,25 @@ final readonly class StartPayoutWaitingPeriod
             return;
         }
 
-        // Only the customer's phone gets this code; the order link alone (which the vendor has) cannot confirm.
-        $code = Str::random(32);
+        // The confirmation code goes only to the number that paid (fixed at payment): the order link
+        // and the customer record are both known to or editable by the vendor.
+        $code = filled($payout->customer_phone) ? Str::random(32) : null;
 
         $payout->update([
             'delivered_at' => now(),
             'release_due_at' => now()->addDays((int) config('services.payouts.release_after_days')),
-            'receipt_code_hash' => hash('sha256', $code),
+            'receipt_code_hash' => $code === null ? null : hash('sha256', $code),
         ]);
 
-        if (filled($payout->customer_phone)) {
-            Notifier::route('sms', $payout->customer_phone)->notify(new ConfirmOrderReceipt($order, $code));
+        $notification = new ConfirmOrderReceipt($order, $code);
+
+        if ($code !== null) {
+            Notifier::route('sms', $payout->customer_phone)->notify($notification);
+
+            return;
         }
+
+        // No payer number: still tell the customer how to report a missing order, without a code.
+        $this->textCustomer->handle($order, $notification);
     }
 }

@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Storefront\OrderReceiptController::store
-* @see app/Http/Controllers/Storefront/OrderReceiptController.php:21
+* @see app/Http/Controllers/Storefront/OrderReceiptController.php:19
 * @route '/o/{order}/receipt'
 */
 export const store = (args: { order: string | { public_token: string } } | [order: string | { public_token: string } ] | string | { public_token: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ store.definition = {
 
 /**
 * @see \App\Http\Controllers\Storefront\OrderReceiptController::store
-* @see app/Http/Controllers/Storefront/OrderReceiptController.php:21
+* @see app/Http/Controllers/Storefront/OrderReceiptController.php:19
 * @route '/o/{order}/receipt'
 */
 store.url = (args: { order: string | { public_token: string } } | [order: string | { public_token: string } ] | string | { public_token: string }, options?: RouteQueryOptions) => {
@@ -49,7 +49,7 @@ store.url = (args: { order: string | { public_token: string } } | [order: string
 
 /**
 * @see \App\Http\Controllers\Storefront\OrderReceiptController::store
-* @see app/Http/Controllers/Storefront/OrderReceiptController.php:21
+* @see app/Http/Controllers/Storefront/OrderReceiptController.php:19
 * @route '/o/{order}/receipt'
 */
 store.post = (args: { order: string | { public_token: string } } | [order: string | { public_token: string } ] | string | { public_token: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -59,7 +59,7 @@ store.post = (args: { order: string | { public_token: string } } | [order: strin
 
 /**
 * @see \App\Http\Controllers\Storefront\OrderReceiptController::store
-* @see app/Http/Controllers/Storefront/OrderReceiptController.php:21
+* @see app/Http/Controllers/Storefront/OrderReceiptController.php:19
 * @route '/o/{order}/receipt'
 */
 const storeForm = (args: { order: string | { public_token: string } } | [order: string | { public_token: string } ] | string | { public_token: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -69,7 +69,7 @@ const storeForm = (args: { order: string | { public_token: string } } | [order: 
 
 /**
 * @see \App\Http\Controllers\Storefront\OrderReceiptController::store
-* @see app/Http/Controllers/Storefront/OrderReceiptController.php:21
+* @see app/Http/Controllers/Storefront/OrderReceiptController.php:19
 * @route '/o/{order}/receipt'
 */
 storeForm.post = (args: { order: string | { public_token: string } } | [order: string | { public_token: string } ] | string | { public_token: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -80,8 +80,8 @@ storeForm.post = (args: { order: string | { public_token: string } } | [order: s
 store.form = storeForm
 
 /**
-* @see \App\Http\Controllers\Storefront\OrderReceiptController::problem
-* @see app/Http/Controllers/Storefront/OrderReceiptController.php:30
+* @see \App\Http\Controllers\Storefront\OrderReceiptProblemController::problem
+* @see app/Http/Controllers/Storefront/OrderReceiptProblemController.php:19
 * @route '/o/{order}/receipt/problem'
 */
 export const problem = (args: { order: string | { public_token: string } } | [order: string | { public_token: string } ] | string | { public_token: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -95,8 +95,8 @@ problem.definition = {
 } satisfies RouteDefinition<["post"]>
 
 /**
-* @see \App\Http\Controllers\Storefront\OrderReceiptController::problem
-* @see app/Http/Controllers/Storefront/OrderReceiptController.php:30
+* @see \App\Http\Controllers\Storefront\OrderReceiptProblemController::problem
+* @see app/Http/Controllers/Storefront/OrderReceiptProblemController.php:19
 * @route '/o/{order}/receipt/problem'
 */
 problem.url = (args: { order: string | { public_token: string } } | [order: string | { public_token: string } ] | string | { public_token: string }, options?: RouteQueryOptions) => {
@@ -128,8 +128,8 @@ problem.url = (args: { order: string | { public_token: string } } | [order: stri
 }
 
 /**
-* @see \App\Http\Controllers\Storefront\OrderReceiptController::problem
-* @see app/Http/Controllers/Storefront/OrderReceiptController.php:30
+* @see \App\Http\Controllers\Storefront\OrderReceiptProblemController::problem
+* @see app/Http/Controllers/Storefront/OrderReceiptProblemController.php:19
 * @route '/o/{order}/receipt/problem'
 */
 problem.post = (args: { order: string | { public_token: string } } | [order: string | { public_token: string } ] | string | { public_token: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -138,8 +138,8 @@ problem.post = (args: { order: string | { public_token: string } } | [order: str
 })
 
 /**
-* @see \App\Http\Controllers\Storefront\OrderReceiptController::problem
-* @see app/Http/Controllers/Storefront/OrderReceiptController.php:30
+* @see \App\Http\Controllers\Storefront\OrderReceiptProblemController::problem
+* @see app/Http/Controllers/Storefront/OrderReceiptProblemController.php:19
 * @route '/o/{order}/receipt/problem'
 */
 const problemForm = (args: { order: string | { public_token: string } } | [order: string | { public_token: string } ] | string | { public_token: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -148,8 +148,8 @@ const problemForm = (args: { order: string | { public_token: string } } | [order
 })
 
 /**
-* @see \App\Http\Controllers\Storefront\OrderReceiptController::problem
-* @see app/Http/Controllers/Storefront/OrderReceiptController.php:30
+* @see \App\Http\Controllers\Storefront\OrderReceiptProblemController::problem
+* @see app/Http/Controllers/Storefront/OrderReceiptProblemController.php:19
 * @route '/o/{order}/receipt/problem'
 */
 problemForm.post = (args: { order: string | { public_token: string } } | [order: string | { public_token: string } ] | string | { public_token: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

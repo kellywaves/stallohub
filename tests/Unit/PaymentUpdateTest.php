@@ -62,3 +62,7 @@ test('the paystack payload kept for the payment log drops the reusable card toke
         'authorization' => ['last4' => '4081', 'card_type' => 'visa', 'channel' => 'card'],
     ]);
 });
+
+test('a paystack customer profile phone is not taken as the payer', function (): void {
+    expect(PaymentUpdate::fromPaystack(['status' => 'success', 'amount' => 100, 'id' => 1, 'customer' => ['phone' => '0241234567']])->payer)->toBeNull();
+});

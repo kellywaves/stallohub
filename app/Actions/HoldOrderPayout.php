@@ -40,17 +40,20 @@ final readonly class HoldOrderPayout
     }
 
     /**
-     * Who gets the delivery confirmation code: the number that paid, as the provider reports it,
-     * or else the customer's phone as it is now. Fixed here because the vendor can edit customers.
+     * Who gets the delivery confirmation code: the number that paid, as the provider reports it.
+     * Nothing the vendor can edit (the customer record) counts, so without one no code is sent and
+     * the payout waits out the full period. Fixed here, when the money lands.
      */
     private function customerPhone(Payment $payment): ?string
     {
         $payer = $payment->metadata['payer'] ?? null;
 
-        if (is_string($payer) && preg_match('/\d{9,}/', $payer) === 1) {
-            return $this->normalizePhone->handle($payer, $payment->order->business->country);
+        if (! is_string($payer) || preg_match('/^\+?[\d\s-]{9,20}$/', mb_trim($payer)) !== 1) {
+            return null;
         }
 
-        return $payment->order->customer?->phone;
+        $phone = $this->normalizePhone->handle($payer, $payment->order->business->country);
+
+        return preg_match('/^\+\d{10,15}$/', $phone) === 1 ? $phone : null;
     }
 }

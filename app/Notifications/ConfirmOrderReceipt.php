@@ -19,9 +19,9 @@ final class ConfirmOrderReceipt extends Notification implements ShouldQueue
     use Queueable;
 
     /**
-     * @param  string  $code  The one-time code that confirms receipt; only its hash is stored.
+     * @param  string|null  $code  The one-time code that confirms receipt (only its hash is stored); null when it could not be sent safely.
      */
-    public function __construct(public Order $order, public string $code)
+    public function __construct(public Order $order, public ?string $code)
     {
         $this->afterCommit();
     }
@@ -37,8 +37,15 @@ final class ConfirmOrderReceipt extends Notification implements ShouldQueue
     public function toSms(object $notifiable): SmsMessage
     {
         $order = $this->order;
-        $url = route('public-orders.show', [$order->public_token, 'receipt' => $this->code]);
         $days = (int) config('services.payouts.release_after_days');
+
+        if ($this->code === null) {
+            $url = route('public-orders.show', $order->public_token);
+
+            return new SmsMessage("{$order->business->name} delivered order #{$order->order_number}. Not received? Tell us within {$days} days: {$url}");
+        }
+
+        $url = route('public-orders.show', [$order->public_token, 'receipt' => $this->code]);
 
         return new SmsMessage("{$order->business->name} delivered order #{$order->order_number}. Got it? Confirm: {$url} Not received? Tell us within {$days} days from the same link.");
     }
