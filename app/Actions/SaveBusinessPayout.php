@@ -34,6 +34,11 @@ final readonly class SaveBusinessPayout
 
         $changed = $business->isDirty(['payout_method', 'payout_bank_name', 'payout_account_number', 'payout_account_name']);
 
+        // A Paystack recipient is tied to the old account; the next payout creates one for the new details.
+        if ($changed) {
+            $business->paystack_recipient_code = null;
+        }
+
         $business->save();
 
         if ($hadDetails && $changed) {

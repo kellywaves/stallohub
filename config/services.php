@@ -61,6 +61,8 @@ return [
         'base_url' => env('MOOLRE_BASE_URL', 'https://api.moolre.com'),
         'user' => env('MOOLRE_API_USER'),
         'public_key' => env('MOOLRE_PUBLIC_KEY'),
+        // Payouts (transfers) need the private key; collections only the public one.
+        'private_key' => env('MOOLRE_PRIVATE_KEY'),
         'webhook_secret' => env('MOOLRE_WEBHOOK_SECRET'),
         'account_number' => env('MOOLRE_ACCOUNT_NUMBER'),
 
