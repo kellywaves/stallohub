@@ -68,6 +68,14 @@ final readonly class ApplyTransferUpdate
         return $payout;
     }
 
+    private static function wasReversed(string $reference): bool
+    {
+        return PaymentTransaction::query()
+            ->where('reference', $reference)
+            ->whereIn('event', ['transfer.reversed', 'payout.reversed'])
+            ->exists();
+    }
+
     /**
      * One transfer attempt (the current one, or an earlier one before a retry or a manual payment)
      * reported back. The reference that paid is remembered, so a second success is caught as a
@@ -78,10 +86,12 @@ final readonly class ApplyTransferUpdate
     private function apply(OrderPayout $payout, TransferResult $result, bool $reversed, string $reference): bool
     {
         $isCurrent = $reference === $payout->transfer_reference;
+        // Rows written before paid_reference existed paid through their current reference.
+        $paidReference = $payout->paid_reference ?? ($payout->status === OrderPayoutStatus::Paid ? $payout->transfer_reference : null);
         $transferId = $result->providerTransferId ?? $payout->provider_transfer_id;
 
         if ($reversed) {
-            $reversesPayment = $payout->status === OrderPayoutStatus::Paid && $reference === $payout->paid_reference;
+            $reversesPayment = $payout->status === OrderPayoutStatus::Paid && $reference === $paidReference;
             $reversesSending = $payout->status === OrderPayoutStatus::Releasing && $isCurrent;
 
             if ($reversesPayment || $reversesSending) {
@@ -108,15 +118,16 @@ final readonly class ApplyTransferUpdate
         }
 
         if ($payout->status === OrderPayoutStatus::Paid) {
-            if ($reference !== $payout->paid_reference) {
+            if ($reference !== $paidReference) {
                 $this->flag($payout, 'paid_twice', 'A vendor payout was sent twice: two transfer attempts both succeeded.', $reference);
             }
 
             return false;
         }
 
-        // A success delivered after this same transfer was reversed is stale: the money came back.
-        if ($isCurrent && $payout->failure_reason === 'reversed') {
+        // A success delivered after that transfer was reversed (this attempt or an earlier one) is
+        // stale: the money came back. Reversals are in the payment log before they are applied.
+        if (self::wasReversed($reference)) {
             return false;
         }
 

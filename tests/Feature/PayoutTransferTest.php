@@ -365,3 +365,14 @@ test('a late transfer success after the customer was refunded is flagged, never 
         ->failure_reason->toBe('paid_after_refund');
     Illuminate\Support\Facades\Log::shouldHaveReceived('critical')->once();
 });
+
+test('a stale success for an earlier attempt that was reversed does not mark the retry paid', function (): void {
+    $payout = releasingPayout($this->business, PaymentProvider::Paystack);
+    $first = $payout->transfer_reference;
+
+    sendPaystackWebhook(['event' => 'transfer.reversed', 'data' => ['id' => 120, 'reference' => $first, 'transfer_code' => 'TRF_first']])->assertOk();
+    $payout->refresh()->update(['status' => App\Enums\OrderPayoutStatus::Releasing, 'failure_reason' => null, 'transfer_reference' => 'po_retry_2', 'previous_transfer_references' => [$first]]);
+    sendPaystackWebhook(['event' => 'transfer.success', 'data' => ['id' => 121, 'reference' => $first, 'transfer_code' => 'TRF_first']])->assertOk();
+
+    expect($payout->refresh()->status)->toBe(App\Enums\OrderPayoutStatus::Releasing);
+});
