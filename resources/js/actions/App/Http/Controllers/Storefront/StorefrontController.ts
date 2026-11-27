@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Storefront\StorefrontController::show
-* @see app/Http/Controllers/Storefront/StorefrontController.php:21
+* @see app/Http/Controllers/Storefront/StorefrontController.php:22
 * @route '/s/{business}'
 */
 export const show = (args: { business: string | { slug: string } } | [business: string | { slug: string } ] | string | { slug: string }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ show.definition = {
 
 /**
 * @see \App\Http\Controllers\Storefront\StorefrontController::show
-* @see app/Http/Controllers/Storefront/StorefrontController.php:21
+* @see app/Http/Controllers/Storefront/StorefrontController.php:22
 * @route '/s/{business}'
 */
 show.url = (args: { business: string | { slug: string } } | [business: string | { slug: string } ] | string | { slug: string }, options?: RouteQueryOptions) => {
@@ -49,7 +49,7 @@ show.url = (args: { business: string | { slug: string } } | [business: string | 
 
 /**
 * @see \App\Http\Controllers\Storefront\StorefrontController::show
-* @see app/Http/Controllers/Storefront/StorefrontController.php:21
+* @see app/Http/Controllers/Storefront/StorefrontController.php:22
 * @route '/s/{business}'
 */
 show.get = (args: { business: string | { slug: string } } | [business: string | { slug: string } ] | string | { slug: string }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -59,7 +59,7 @@ show.get = (args: { business: string | { slug: string } } | [business: string | 
 
 /**
 * @see \App\Http\Controllers\Storefront\StorefrontController::show
-* @see app/Http/Controllers/Storefront/StorefrontController.php:21
+* @see app/Http/Controllers/Storefront/StorefrontController.php:22
 * @route '/s/{business}'
 */
 show.head = (args: { business: string | { slug: string } } | [business: string | { slug: string } ] | string | { slug: string }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -69,7 +69,7 @@ show.head = (args: { business: string | { slug: string } } | [business: string |
 
 /**
 * @see \App\Http\Controllers\Storefront\StorefrontController::show
-* @see app/Http/Controllers/Storefront/StorefrontController.php:21
+* @see app/Http/Controllers/Storefront/StorefrontController.php:22
 * @route '/s/{business}'
 */
 const showForm = (args: { business: string | { slug: string } } | [business: string | { slug: string } ] | string | { slug: string }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -79,7 +79,7 @@ const showForm = (args: { business: string | { slug: string } } | [business: str
 
 /**
 * @see \App\Http\Controllers\Storefront\StorefrontController::show
-* @see app/Http/Controllers/Storefront/StorefrontController.php:21
+* @see app/Http/Controllers/Storefront/StorefrontController.php:22
 * @route '/s/{business}'
 */
 showForm.get = (args: { business: string | { slug: string } } | [business: string | { slug: string } ] | string | { slug: string }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -89,7 +89,7 @@ showForm.get = (args: { business: string | { slug: string } } | [business: strin
 
 /**
 * @see \App\Http\Controllers\Storefront\StorefrontController::show
-* @see app/Http/Controllers/Storefront/StorefrontController.php:21
+* @see app/Http/Controllers/Storefront/StorefrontController.php:22
 * @route '/s/{business}'
 */
 showForm.head = (args: { business: string | { slug: string } } | [business: string | { slug: string } ] | string | { slug: string }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

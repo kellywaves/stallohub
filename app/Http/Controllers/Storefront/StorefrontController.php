@@ -8,9 +8,10 @@ use App\Actions\ListStorefrontProducts;
 use App\Enums\BusinessStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Business;
+use Illuminate\Http\Request;
 use Inertia\Inertia;
-use Inertia\Response;
 use RalphJSmit\Laravel\SEO\Support\SEOData;
+use Symfony\Component\HttpFoundation\Response;
 
 /**
  * The business's mini store, linked from its Instagram, Facebook or WhatsApp. Only what a
@@ -18,9 +19,11 @@ use RalphJSmit\Laravel\SEO\Support\SEOData;
  */
 final class StorefrontController extends Controller
 {
-    public function show(Business $business, ListStorefrontProducts $listProducts): Response
+    public function show(Request $request, Business $business, ListStorefrontProducts $listProducts): Response
     {
-        abort_unless($business->status === BusinessStatus::Active, 404);
+        if ($business->status !== BusinessStatus::Active) {
+            return $this->unavailable($request);
+        }
 
         $catalog = $listProducts->handle($business);
 
@@ -42,6 +45,19 @@ final class StorefrontController extends Controller
             title: $business->name,
             description: $business->description ?: "Shop from {$business->name} on Stallohub and pay with mobile money or card.",
             image: $business->logoUrl() ?: $business->coverUrl('banner') ?: null,
-        )]);
+        )])->toResponse($request);
+    }
+
+    /**
+     * A store that exists but is not live (fee overdue, suspended, not yet approved) answers 404 so
+     * search engines drop it until it returns, while shoppers following an old link get a friendly
+     * page. The reason is never shown: a paused store's unpaid fee is the merchant's business.
+     */
+    private function unavailable(Request $request): Response
+    {
+        return Inertia::render('public/store-unavailable')
+            ->withViewData(['seo' => new SEOData(title: 'Store unavailable')->markAsNoindex()])
+            ->toResponse($request)
+            ->setStatusCode(Response::HTTP_NOT_FOUND);
     }
 }

@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Actions\RecordInventoryTransaction;
+use App\Enums\BusinessStatus;
 use App\Enums\InventoryTransactionType;
 use App\Enums\OrderSource;
 use App\Enums\OrderStatus;
@@ -81,6 +82,16 @@ test('stores of businesses that are not active, or do not exist, answer 404', fu
     $this->post(route('storefront.orders.store', $suspended), checkoutPayload($this->variation->id))->assertNotFound();
 
     expect(Order::query()->count())->toBe(0);
+});
+
+test('a store that is not live shows shoppers a noindex unavailable page with a 404 status', function (): void {
+    $paused = Business::factory()->create(['status' => BusinessStatus::Paused, 'name' => 'Tonto Luxuries']);
+
+    $this->get(route('storefront.show', $paused))
+        ->assertNotFound()
+        ->assertSee('noindex', false)
+        ->assertDontSee('Tonto Luxuries')
+        ->assertInertia(fn (Assert $page) => $page->component('public/store-unavailable'));
 });
 
 test('a customer orders from the store and pays on delivery', function (): void {
