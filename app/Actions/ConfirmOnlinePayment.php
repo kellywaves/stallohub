@@ -63,9 +63,16 @@ final readonly class ConfirmOnlinePayment
                 ]);
 
                 if ($payment === null) {
-                    Log::warning('Moolre sent a payment we have no record of.', ['reference' => $reference, 'event' => $event]);
+                    Log::warning('A provider sent a payment we have no record of.', ['provider' => $update->provider->value, 'reference' => $reference, 'event' => $event]);
 
                     return null;
+                }
+
+                // Only the provider that started the payment can settle it.
+                if ($payment->provider !== $update->provider) {
+                    Log::warning('A provider sent an update for a payment started with another provider.', ['provider' => $update->provider->value, 'reference' => $reference, 'event' => $event]);
+
+                    return $payment;
                 }
 
                 $this->apply($payment, $update);
@@ -115,6 +122,12 @@ final readonly class ConfirmOnlinePayment
         ]);
 
         $order = $payment->order;
+
+        if ($update->currency !== null && $update->currency !== $payment->currency) {
+            $this->flagForRefund($payment, __('The payment was made in a different currency from the order.'));
+
+            return;
+        }
 
         if ($paidMinor !== self::toMinor($payment->amount) || $order->total !== $payment->amount) {
             $this->flagForRefund($payment, __('The amount paid does not match the order total.'));

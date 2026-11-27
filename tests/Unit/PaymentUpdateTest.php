@@ -32,3 +32,33 @@ test('paystack statuses map to payment attempt statuses and pesewas become cedis
     'reversed' => ['reversed', PaymentAttemptStatus::Failed],
     'ongoing' => ['ongoing', PaymentAttemptStatus::Pending],
 ]);
+
+test('the paystack payload kept for the payment log drops the reusable card token and card details', function (): void {
+    $update = PaymentUpdate::fromPaystack([
+        'status' => 'success',
+        'amount' => 15000,
+        'id' => 42,
+        'reference' => 'SH-1',
+        'channel' => 'card',
+        'authorization' => [
+            'authorization_code' => 'AUTH_reusable',
+            'signature' => 'SIG_x',
+            'bin' => '408408',
+            'last4' => '4081',
+            'exp_month' => '12',
+            'exp_year' => '2030',
+            'card_type' => 'visa',
+            'channel' => 'card',
+        ],
+        'customer' => ['email' => 'ama@example.com', 'phone' => '0241234567', 'customer_code' => 'CUS_1'],
+    ]);
+
+    expect($update->payload)->toBe([
+        'status' => 'success',
+        'amount' => 15000,
+        'id' => 42,
+        'reference' => 'SH-1',
+        'channel' => 'card',
+        'authorization' => ['last4' => '4081', 'card_type' => 'visa', 'channel' => 'card'],
+    ]);
+});

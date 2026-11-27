@@ -164,3 +164,22 @@ test('the webhook and the return check together still count the payment once', f
     expect($this->order->payments()->where('status', PaymentAttemptStatus::Success)->count())->toBe(1)
         ->and($payment->refresh()->requires_refund)->toBeFalse();
 });
+
+test('a paystack charge in another currency is flagged for refund instead of marking the order paid', function (): void {
+    $payment = startPaystackCheckout($this->order);
+
+    sendPaystackWebhook(paystackCharge($payment, ['currency' => 'NGN']))->assertOk();
+
+    expect($payment->refresh()->requires_refund)->toBeTrue()
+        ->and($this->order->refresh()->payment_status)->not->toBe(PaymentStatus::Paid);
+});
+
+test('a paystack webhook naming a payment started with moolre changes nothing', function (): void {
+    $payment = startPaystackCheckout($this->order);
+    $payment->update(['provider' => PaymentProvider::Moolre]);
+
+    sendPaystackWebhook(paystackCharge($payment))->assertOk();
+
+    expect($payment->refresh()->status)->toBe(PaymentAttemptStatus::Pending)
+        ->and($this->order->refresh()->payment_status)->not->toBe(PaymentStatus::Paid);
+});
