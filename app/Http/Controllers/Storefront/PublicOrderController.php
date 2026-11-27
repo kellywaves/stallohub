@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Storefront;
 
+use App\Actions\ReportOrderNotReceived;
 use App\Enums\BusinessStatus;
+use App\Enums\OrderPayoutStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Models\OrderPayout;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -19,7 +22,7 @@ final class PublicOrderController extends Controller
 {
     public function show(Order $order): Response
     {
-        $order->load(['business:id,name,slug,status,currency,phone', 'business.media', 'items', 'customer:id,name', 'coupon:id,code']);
+        $order->load(['business:id,name,slug,status,currency,phone', 'business.media', 'items', 'customer:id,name', 'coupon:id,code', 'payout']);
 
         return Inertia::render('public/order', [
             'order' => [
@@ -48,6 +51,7 @@ final class PublicOrderController extends Controller
                     'id', 'product_name', 'variation_name', 'quantity', 'unit_price', 'total',
                 ])),
             ],
+            'receipt' => $this->receipt($order->payout),
             'business' => [
                 'name' => $order->business->name,
                 'logo_url' => $order->business->logoUrl('thumb') ?: null,
@@ -57,5 +61,31 @@ final class PublicOrderController extends Controller
                     : null,
             ],
         ]);
+    }
+
+    /**
+     * Whether the customer can confirm the order arrived or report that it did not.
+     *
+     * @return array{can_confirm: bool, can_report: bool, state: string, report_until: string|null}|null
+     */
+    private function receipt(?OrderPayout $payout): ?array
+    {
+        if ($payout === null) {
+            return null;
+        }
+
+        $canReport = ReportOrderNotReceived::canBeReported($payout);
+
+        return [
+            'can_confirm' => $payout->status === OrderPayoutStatus::Held && $payout->delivered_at !== null && $payout->confirmed_at === null,
+            'can_report' => $canReport,
+            'state' => match (true) {
+                $payout->status === OrderPayoutStatus::Disputed || $payout->disputed_at !== null => 'reported',
+                $payout->confirmed_at !== null => 'confirmed',
+                $canReport => 'waiting',
+                default => 'closed',
+            },
+            'report_until' => $canReport ? $payout->release_due_at?->toIso8601String() : null,
+        ];
     }
 }

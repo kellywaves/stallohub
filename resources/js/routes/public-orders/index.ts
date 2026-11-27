@@ -1,10 +1,11 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../wayfinder'
 import delivery from './delivery'
+import receipt from './receipt'
 import coupon from './coupon'
 import payments from './payments'
 /**
 * @see \App\Http\Controllers\Storefront\PublicOrderController::show
-* @see app/Http/Controllers/Storefront/PublicOrderController.php:20
+* @see app/Http/Controllers/Storefront/PublicOrderController.php:23
 * @route '/o/{order}'
 */
 export const show = (args: { order: string | { public_token: string } } | [order: string | { public_token: string } ] | string | { public_token: string }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -19,7 +20,7 @@ show.definition = {
 
 /**
 * @see \App\Http\Controllers\Storefront\PublicOrderController::show
-* @see app/Http/Controllers/Storefront/PublicOrderController.php:20
+* @see app/Http/Controllers/Storefront/PublicOrderController.php:23
 * @route '/o/{order}'
 */
 show.url = (args: { order: string | { public_token: string } } | [order: string | { public_token: string } ] | string | { public_token: string }, options?: RouteQueryOptions) => {
@@ -52,7 +53,7 @@ show.url = (args: { order: string | { public_token: string } } | [order: string 
 
 /**
 * @see \App\Http\Controllers\Storefront\PublicOrderController::show
-* @see app/Http/Controllers/Storefront/PublicOrderController.php:20
+* @see app/Http/Controllers/Storefront/PublicOrderController.php:23
 * @route '/o/{order}'
 */
 show.get = (args: { order: string | { public_token: string } } | [order: string | { public_token: string } ] | string | { public_token: string }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -62,7 +63,7 @@ show.get = (args: { order: string | { public_token: string } } | [order: string 
 
 /**
 * @see \App\Http\Controllers\Storefront\PublicOrderController::show
-* @see app/Http/Controllers/Storefront/PublicOrderController.php:20
+* @see app/Http/Controllers/Storefront/PublicOrderController.php:23
 * @route '/o/{order}'
 */
 show.head = (args: { order: string | { public_token: string } } | [order: string | { public_token: string } ] | string | { public_token: string }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -72,7 +73,7 @@ show.head = (args: { order: string | { public_token: string } } | [order: string
 
 /**
 * @see \App\Http\Controllers\Storefront\PublicOrderController::show
-* @see app/Http/Controllers/Storefront/PublicOrderController.php:20
+* @see app/Http/Controllers/Storefront/PublicOrderController.php:23
 * @route '/o/{order}'
 */
 const showForm = (args: { order: string | { public_token: string } } | [order: string | { public_token: string } ] | string | { public_token: string }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -82,7 +83,7 @@ const showForm = (args: { order: string | { public_token: string } } | [order: s
 
 /**
 * @see \App\Http\Controllers\Storefront\PublicOrderController::show
-* @see app/Http/Controllers/Storefront/PublicOrderController.php:20
+* @see app/Http/Controllers/Storefront/PublicOrderController.php:23
 * @route '/o/{order}'
 */
 showForm.get = (args: { order: string | { public_token: string } } | [order: string | { public_token: string } ] | string | { public_token: string }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -92,7 +93,7 @@ showForm.get = (args: { order: string | { public_token: string } } | [order: str
 
 /**
 * @see \App\Http\Controllers\Storefront\PublicOrderController::show
-* @see app/Http/Controllers/Storefront/PublicOrderController.php:20
+* @see app/Http/Controllers/Storefront/PublicOrderController.php:23
 * @route '/o/{order}'
 */
 showForm.head = (args: { order: string | { public_token: string } } | [order: string | { public_token: string } ] | string | { public_token: string }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -110,6 +111,7 @@ show.form = showForm
 const publicOrders = {
     show: Object.assign(show, show),
     delivery: Object.assign(delivery, delivery),
+    receipt: Object.assign(receipt, receipt),
     coupon: Object.assign(coupon, coupon),
     payments: Object.assign(payments, payments),
 }

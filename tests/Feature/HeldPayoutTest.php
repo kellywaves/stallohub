@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Actions\AdvanceFulfillment;
 use App\Actions\CalculatePayoutBreakdown;
 use App\Actions\CreateOrder;
 use App\Actions\MarkOrderPaid;
@@ -9,8 +10,16 @@ use App\Enums\OrderPayoutStatus;
 use App\Enums\PaymentMethod;
 use App\Enums\PaymentProvider;
 use App\Models\Business;
+use App\Models\Order;
 use App\Models\OrderPayout;
 use App\Models\Product;
+use App\Models\Role;
+use App\Models\User;
+use App\Notifications\ConfirmOrderReceipt;
+use App\Notifications\OrderPayoutDisputed;
+use Illuminate\Notifications\AnonymousNotifiable;
+use Illuminate\Support\Facades\Notification;
+use Inertia\Testing\AssertableInertia as Assert;
 
 beforeEach(function (): void {
     configureMoolre();
@@ -31,6 +40,25 @@ beforeEach(function (): void {
         PaymentMethod::Cash,
     );
 });
+
+/**
+ * Pays the order online through Moolre's webhook so its payout is held.
+ */
+function payOrderOnline(Order $order): void
+{
+    $payment = startMoolreCheckout($order);
+    sendMoolreWebhook(moolreCallback($payment, eventId: 'evt_'.$payment->id))->assertOk();
+}
+
+/**
+ * Moves the order one fulfillment step at a time until it is delivered.
+ */
+function deliverOrder(Order $order): void
+{
+    while ($order->refresh()->fulfillment_status !== App\Enums\FulfillmentStatus::Delivered) {
+        app(AdvanceFulfillment::class)->handle($order, $order->fulfillment_status->next());
+    }
+}
 
 test('a confirmed online payment holds the vendors net', function (): void {
     $payment = startMoolreCheckout($this->order);
@@ -88,4 +116,100 @@ test('a duplicate webhook still holds one payout', function (): void {
     sendMoolreWebhook(moolreCallback($payment, eventId: 'evt_2'))->assertOk();
 
     expect(OrderPayout::query()->count())->toBe(1);
+});
+
+test('marking an online-paid order delivered starts the waiting period and texts the customer', function (): void {
+    payOrderOnline($this->order);
+    Notification::fake();
+
+    deliverOrder($this->order);
+
+    $payout = $this->order->payout->refresh();
+    expect($payout->delivered_at?->toDateTimeString())->toBe(now()->toDateTimeString())
+        ->and($payout->release_due_at?->toDateTimeString())->toBe(now()->addDays(3)->toDateTimeString());
+    Notification::assertSentTo(
+        new AnonymousNotifiable,
+        ConfirmOrderReceipt::class,
+        fn (ConfirmOrderReceipt $notification, array $channels, AnonymousNotifiable $notifiable): bool => $notifiable->routes === ['sms' => $this->order->customer->phone],
+    );
+});
+
+test('marking a cash on delivery order delivered changes nothing', function (): void {
+    app(App\Actions\ConfirmOrder::class)->handle($this->order);
+    Notification::fake();
+
+    deliverOrder($this->order);
+
+    expect(OrderPayout::query()->count())->toBe(0);
+    Notification::assertNothingSentTo(new AnonymousNotifiable);
+});
+
+test('the customer confirms receipt from the order link', function (): void {
+    payOrderOnline($this->order);
+    deliverOrder($this->order);
+
+    $this->post(route('public-orders.receipt.store', $this->order->public_token))->assertRedirect();
+
+    expect($this->order->payout->refresh()->confirmed_at)->not->toBeNull();
+});
+
+test('confirming receipt before delivery is refused', function (): void {
+    payOrderOnline($this->order);
+
+    $this->post(route('public-orders.receipt.store', $this->order->public_token));
+
+    expect(session('inertia.flash_data.toast.type'))->toBe('error')
+        ->and($this->order->payout->refresh()->confirmed_at)->toBeNull();
+});
+
+test('the customer reports a missing order and super-admins are told', function (): void {
+    $this->seed(Database\Seeders\RoleSeeder::class);
+    $admin = User::factory()->create();
+    app(App\Actions\WithinBusinessScope::class)->handle(null, fn () => $admin->assignRole(Role::SUPER_ADMIN));
+    $vendor = User::factory()->create();
+    payOrderOnline($this->order);
+    deliverOrder($this->order);
+    Notification::fake();
+
+    $this->post(route('public-orders.receipt.problem', $this->order->public_token), ['note' => 'Rider never came'])->assertRedirect();
+
+    expect($this->order->payout->refresh())
+        ->status->toBe(OrderPayoutStatus::Disputed)
+        ->dispute_note->toBe('Rider never came')
+        ->disputed_at->not->toBeNull();
+    Notification::assertSentTo($admin, OrderPayoutDisputed::class);
+    Notification::assertNotSentTo($vendor, OrderPayoutDisputed::class);
+});
+
+test('reporting after the waiting period is refused', function (): void {
+    payOrderOnline($this->order);
+    deliverOrder($this->order);
+    $this->travel(3)->days();
+    $this->travel(1)->minutes();
+
+    $this->post(route('public-orders.receipt.problem', $this->order->public_token));
+
+    expect($this->order->payout->refresh()->status)->toBe(OrderPayoutStatus::Held);
+});
+
+test('the order page offers confirmation only while the payout waits', function (): void {
+    payOrderOnline($this->order);
+
+    $this->get(route('public-orders.show', $this->order->public_token))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('receipt.can_confirm', false)
+            ->where('receipt.can_report', true)
+            ->where('receipt.state', 'waiting'));
+
+    deliverOrder($this->order);
+
+    $this->get(route('public-orders.show', $this->order->public_token))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('receipt.can_confirm', true)
+            ->where('receipt.report_until', now()->addDays(3)->startOfSecond()->toIso8601String()));
+});
+
+test('orders without a held payout show no confirmation', function (): void {
+    $this->get(route('public-orders.show', $this->order->public_token))
+        ->assertInertia(fn (Assert $page) => $page->where('receipt', null));
 });

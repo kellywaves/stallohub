@@ -47,3 +47,11 @@ export type OrderBusiness = {
 };
 
 export type FormatMoney = (amount: string) => string;
+
+/** Whether the customer can confirm a delivered online-paid order arrived, or report that it did not. */
+export type OrderReceipt = {
+    can_confirm: boolean;
+    can_report: boolean;
+    state: 'waiting' | 'confirmed' | 'reported' | 'closed';
+    report_until: string | null;
+};

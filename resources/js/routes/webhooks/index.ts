@@ -57,7 +57,7 @@ moolre.form = moolreForm
 
 /**
 * @see \App\Http\Controllers\Webhooks\PaystackWebhookController::__invoke
-* @see app/Http/Controllers/Webhooks/PaystackWebhookController.php:23
+* @see app/Http/Controllers/Webhooks/PaystackWebhookController.php:28
 * @route '/webhooks/paystack'
 */
 export const paystack = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -72,7 +72,7 @@ paystack.definition = {
 
 /**
 * @see \App\Http\Controllers\Webhooks\PaystackWebhookController::__invoke
-* @see app/Http/Controllers/Webhooks/PaystackWebhookController.php:23
+* @see app/Http/Controllers/Webhooks/PaystackWebhookController.php:28
 * @route '/webhooks/paystack'
 */
 paystack.url = (options?: RouteQueryOptions) => {
@@ -81,7 +81,7 @@ paystack.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Webhooks\PaystackWebhookController::__invoke
-* @see app/Http/Controllers/Webhooks/PaystackWebhookController.php:23
+* @see app/Http/Controllers/Webhooks/PaystackWebhookController.php:28
 * @route '/webhooks/paystack'
 */
 paystack.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -91,7 +91,7 @@ paystack.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \App\Http\Controllers\Webhooks\PaystackWebhookController::__invoke
-* @see app/Http/Controllers/Webhooks/PaystackWebhookController.php:23
+* @see app/Http/Controllers/Webhooks/PaystackWebhookController.php:28
 * @route '/webhooks/paystack'
 */
 const paystackForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -101,7 +101,7 @@ const paystackForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> 
 
 /**
 * @see \App\Http\Controllers\Webhooks\PaystackWebhookController::__invoke
-* @see app/Http/Controllers/Webhooks/PaystackWebhookController.php:23
+* @see app/Http/Controllers/Webhooks/PaystackWebhookController.php:28
 * @route '/webhooks/paystack'
 */
 paystackForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

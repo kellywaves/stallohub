@@ -16,6 +16,7 @@ final readonly class AdvanceFulfillment
     public function __construct(
         private LockOrder $lockOrder,
         private CompleteOrderIfFulfilled $completeIfFulfilled,
+        private StartPayoutWaitingPeriod $startWaitingPeriod,
     ) {
         //
     }
@@ -46,6 +47,10 @@ final readonly class AdvanceFulfillment
             }
 
             $order->update(['fulfillment_status' => $step]);
+
+            if ($step === FulfillmentStatus::Delivered) {
+                $this->startWaitingPeriod->handle($order);
+            }
 
             $this->completeIfFulfilled->handle($order, $actingUser);
 

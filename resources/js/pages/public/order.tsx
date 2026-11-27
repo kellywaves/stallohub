@@ -3,6 +3,7 @@ import { MessageCircle } from 'lucide-react';
 import DeliveryDetails from '@/components/public-order/delivery-details';
 import OrderHeader from '@/components/public-order/order-header';
 import OrderPayment from '@/components/public-order/order-payment';
+import OrderReceipt from '@/components/public-order/order-receipt';
 import OrderStatusPanel from '@/components/public-order/order-status-panel';
 import OrderSummary from '@/components/public-order/order-summary';
 import OrderTimeline from '@/components/public-order/order-timeline';
@@ -10,6 +11,7 @@ import { Button } from '@/components/ui/button';
 import type {
     OrderBusiness,
     PublicOrder,
+    OrderReceipt as Receipt,
 } from '@/components/public-order/types';
 import SiteFooter from '@/components/site-footer';
 import { formatMoney } from '@/lib/money';
@@ -19,9 +21,10 @@ import { refunds } from '@/routes';
 interface Props {
     order: PublicOrder;
     business: OrderBusiness;
+    receipt: Receipt | null;
 }
 
-export default function PublicOrderPage({ order, business }: Props) {
+export default function PublicOrderPage({ order, business, receipt }: Props) {
     const supportEmail = useSupportEmail();
     const money = (amount: string) => formatMoney(amount, order.currency);
     const isPaid = order.payment_status === 'paid';
@@ -48,6 +51,10 @@ export default function PublicOrderPage({ order, business }: Props) {
                     />
 
                     {!isClosed && <OrderTimeline order={order} />}
+
+                    {receipt && (
+                        <OrderReceipt token={order.token} receipt={receipt} />
+                    )}
 
                     <OrderSummary order={order} money={money} />
 
