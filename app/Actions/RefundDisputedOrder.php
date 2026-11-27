@@ -6,10 +6,13 @@ namespace App\Actions;
 
 use App\Actions\Paystack\RefundPaystackPayment;
 use App\Enums\OrderPayoutStatus;
+use App\Enums\PaymentAttemptStatus;
 use App\Enums\PaymentProvider;
+use App\Enums\RefundStatus;
 use App\Exceptions\InvalidOrderTransition;
 use App\Exceptions\PaystackException;
 use App\Models\OrderPayout;
+use App\Models\Payment;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -21,6 +24,11 @@ use Illuminate\Validation\ValidationException;
  */
 final readonly class RefundDisputedOrder
 {
+    /**
+     * Marks a refund that has been claimed but not yet recorded.
+     */
+    private const string REFUNDING = 'refunding';
+
     public function __construct(
         private RefundPaystackPayment $refundPaystack,
         private MarkPaymentRefunded $markRefunded,
@@ -34,7 +42,9 @@ final readonly class RefundDisputedOrder
      */
     public function handle(OrderPayout $payout, User $admin, ?string $manualReference): OrderPayout
     {
-        return DB::transaction(function () use ($payout, $admin, $manualReference): OrderPayout {
+        // 1. Claim it: every check that can fail runs first, and the payout leaves the releasable
+        //    states before any money moves, so "Pay vendor" can never follow a refund.
+        $payout = DB::transaction(function () use ($payout, $admin, $manualReference): OrderPayout {
             $payout = OrderPayout::query()->with('payment')->lockForUpdate()->findOrFail($payout->id);
 
             if ($payout->status !== OrderPayoutStatus::Disputed) {
@@ -45,23 +55,38 @@ final readonly class RefundDisputedOrder
                 throw ValidationException::withMessages(['reference' => __('Send the refund from the Moolre wallet first, then enter its reference.')]);
             }
 
-            try {
-                $reference = $payout->provider === PaymentProvider::Paystack
-                    ? $this->refundPaystack->handle($payout->payment)
-                    : (string) $manualReference;
-            } catch (PaystackException $exception) {
-                throw ValidationException::withMessages(['reference' => $exception->getMessage()]);
-            }
+            $payment = Payment::query()->lockForUpdate()->findOrFail($payout->payment_id);
 
-            $payout->payment->update(['requires_refund' => true, 'metadata' => [...($payout->payment->metadata ?? []), 'refund_reason' => 'customer reported the order as not received']]);
-            $this->markRefunded->handle($payout->payment, $admin, $reference);
+            if ($payment->status !== PaymentAttemptStatus::Success || $payment->refund_status === RefundStatus::Processed) {
+                throw ValidationException::withMessages(['reference' => __('This payment has already been refunded or was never received.')]);
+            }
 
             $payout->update([
                 'status' => OrderPayoutStatus::Refunded,
+                'resolution' => self::REFUNDING,
                 'resolved_by' => $admin->id,
-                'resolved_at' => now(),
-                'resolution' => 'refunded',
             ]);
+
+            return $payout;
+        });
+
+        // 2. Send the money back. If Paystack refuses, nothing moved: reopen the dispute.
+        try {
+            $reference = $payout->provider === PaymentProvider::Paystack
+                ? $this->refundPaystack->handle($payout->payment)
+                : (string) $manualReference;
+        } catch (PaystackException $exception) {
+            $payout->update(['status' => OrderPayoutStatus::Disputed, 'resolution' => null, 'resolved_by' => null]);
+
+            throw ValidationException::withMessages(['reference' => $exception->getMessage()]);
+        }
+
+        // 3. Record it. The payout already cannot be released, whatever happens here.
+        return DB::transaction(function () use ($payout, $admin, $reference): OrderPayout {
+            $payout->payment->update(['requires_refund' => true, 'metadata' => [...($payout->payment->metadata ?? []), 'refund_reason' => 'customer reported the order as not received']]);
+            $this->markRefunded->handle($payout->payment, $admin, $reference);
+
+            $payout->update(['resolution' => 'refunded', 'resolved_at' => now()]);
 
             return $payout;
         });

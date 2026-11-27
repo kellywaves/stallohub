@@ -163,3 +163,52 @@ test('actions on payouts in the wrong state are refused', function (): void {
         ->and($paid->refresh()->status)->toBe(OrderPayoutStatus::Paid);
     Http::assertNothingSent();
 });
+
+test('a refund that cannot be recorded is refused before paystack sends any money', function (): void {
+    Http::fake();
+    $payout = adminPayout($this->business, OrderPayoutStatus::Disputed, PaymentProvider::Paystack);
+    $payout->payment->update(['refund_status' => RefundStatus::Processed]);
+
+    $this->actingAs($this->admin)->post(route('admin.order-payouts.refund', $payout));
+
+    expect($payout->refresh()->status)->toBe(OrderPayoutStatus::Disputed);
+    Http::assertNothingSent();
+});
+
+test('a refund paystack refuses leaves the dispute open', function (): void {
+    Http::fake(['api.paystack.co/refund' => Http::response(['status' => false, 'message' => 'Transaction has been fully reversed'], 400)]);
+    $payout = adminPayout($this->business, OrderPayoutStatus::Disputed, PaymentProvider::Paystack);
+
+    $this->actingAs($this->admin)->post(route('admin.order-payouts.refund', $payout))->assertSessionHasErrors('reference');
+
+    expect($payout->refresh()->status)->toBe(OrderPayoutStatus::Disputed)
+        ->and($payout->payment->refresh()->refund_status)->not->toBe(RefundStatus::Processed);
+});
+
+test('while a paystack refund is in flight the payout cannot be released', function (): void {
+    $payout = adminPayout($this->business, OrderPayoutStatus::Disputed, PaymentProvider::Paystack);
+    $statusDuringRefund = null;
+    Http::fake(['api.paystack.co/refund' => function () use ($payout, &$statusDuringRefund) {
+        $statusDuringRefund = OrderPayout::query()->findOrFail($payout->id)->status;
+
+        return Http::response(['status' => true, 'message' => 'Queued', 'data' => ['id' => 1]]);
+    }]);
+
+    $this->actingAs($this->admin)->post(route('admin.order-payouts.refund', $payout));
+
+    expect($statusDuringRefund->canBeReleased())->toBeFalse()
+        ->and($payout->refresh()->status)->toBe(OrderPayoutStatus::Refunded);
+});
+
+test('marking a payout paid by hand never leaves it releasable on the way', function (): void {
+    Notification::fake();
+    $payout = adminPayout($this->business, OrderPayoutStatus::Failed, attributes: ['failure_reason' => 'bank_manual']);
+    $seen = [];
+    OrderPayout::updated(function (OrderPayout $updated) use (&$seen): void {
+        $seen[] = $updated->status;
+    });
+
+    $this->actingAs($this->admin)->post(route('admin.order-payouts.paid', $payout), ['reference' => 'GCB-1']);
+
+    expect($seen)->toBe([OrderPayoutStatus::Releasing, OrderPayoutStatus::Paid]);
+});

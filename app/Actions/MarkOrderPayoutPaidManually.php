@@ -11,6 +11,7 @@ use App\Exceptions\InvalidOrderTransition;
 use App\Models\OrderPayout;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
+use RuntimeException;
 
 /**
  * A super-admin sent a payout by hand (a bank account, or after a transfer kept failing) and records
@@ -36,7 +37,9 @@ final readonly class MarkOrderPayoutPaidManually
             }
 
             $attempt = $payout->attempts + 1;
+            // Out of the releasable states before the lock is released, so a Retry cannot also send it.
             $payout->update([
+                'status' => OrderPayoutStatus::Releasing,
                 'attempts' => $attempt,
                 'transfer_reference' => 'po_'.str_replace('-', '', $payout->id).'_'.$attempt,
                 'resolved_by' => $admin->id,
@@ -46,11 +49,17 @@ final readonly class MarkOrderPayoutPaidManually
             return $payout;
         });
 
-        return $this->applyUpdate->handle(
+        $applied = $this->applyUpdate->handle(
             (string) $payout->transfer_reference,
             new TransferResult(PaymentAttemptStatus::Success, $reference, 'paid by hand'),
             'transfer.manual',
             payload: ['recorded_by' => $admin->id, 'reference' => $reference],
-        ) ?? $payout->refresh();
+        );
+
+        if ($applied === null || $applied->status !== OrderPayoutStatus::Paid) {
+            throw new RuntimeException('The manual payout for '.$payout->id.' could not be recorded.');
+        }
+
+        return $applied;
     }
 }
