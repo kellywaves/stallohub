@@ -7,14 +7,16 @@ namespace App\Notifications;
 use App\Models\Order;
 use App\Notifications\Messages\SmsMessage;
 use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldBeEncrypted;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Notification;
 
 /**
  * Texted when an online-paid order is delivered: the customer confirms receipt, or reports a
- * missing order within the waiting period, from their order link.
+ * missing order within the waiting period, from their order link. Encrypted while queued, as it
+ * carries the one-time confirmation code.
  */
-final class ConfirmOrderReceipt extends Notification implements ShouldQueue
+final class ConfirmOrderReceipt extends Notification implements ShouldBeEncrypted, ShouldQueue
 {
     use Queueable;
 

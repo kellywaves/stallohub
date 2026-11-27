@@ -18,6 +18,7 @@ final readonly class HoldOrderPayout
     public function __construct(
         private CalculatePayoutBreakdown $breakdown,
         private NormalizePhoneNumber $normalizePhone,
+        private StartPayoutWaitingPeriod $startWaitingPeriod,
     ) {
         //
     }
@@ -25,18 +26,21 @@ final readonly class HoldOrderPayout
     public function handle(Payment $payment): OrderPayout
     {
         $order = $payment->order;
-        $delivered = $order->fulfillment_status === FulfillmentStatus::Delivered;
-
-        return OrderPayout::query()->firstOrCreate(['order_id' => $order->id], [
+        $payout = OrderPayout::query()->firstOrCreate(['order_id' => $order->id], [
             'business_id' => $payment->business_id,
             'payment_id' => $payment->id,
             'provider' => $payment->provider,
             ...$this->breakdown->handle($payment->amount, $payment->provider),
             'customer_phone' => $this->customerPhone($payment),
             'status' => OrderPayoutStatus::Held,
-            'delivered_at' => $delivered ? now() : null,
-            'release_due_at' => $delivered ? now()->addDays((int) config('services.payouts.release_after_days')) : null,
         ]);
+
+        // Already delivered before the customer paid: start the waiting period (and text them) now.
+        if ($order->fulfillment_status === FulfillmentStatus::Delivered) {
+            $this->startWaitingPeriod->handle($order);
+        }
+
+        return $payout->refresh();
     }
 
     /**

@@ -53,6 +53,13 @@ final readonly class ReleaseOrderPayout
             return $payout->refresh();
         }
 
+        // Fees and commission took it all: nothing to send.
+        if ((float) $claimed->net <= 0) {
+            $claimed->update(['status' => OrderPayoutStatus::Paid, 'paid_at' => now(), 'paid_reference' => $claimed->transfer_reference, 'failure_reason' => 'nothing_to_send']);
+
+            return $claimed;
+        }
+
         try {
             $result = $claimed->provider->gateway()->sendTransfer($claimed);
         } catch (PaymentProviderException $exception) {

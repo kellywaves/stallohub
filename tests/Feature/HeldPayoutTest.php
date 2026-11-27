@@ -459,3 +459,67 @@ test('a payer number in international form is kept as is, whatever the business 
 
     expect($this->order->payout->customer_phone)->toBe('+233201112222');
 });
+
+test('an order delivered before it was paid online still texts the customer when the payment lands', function (): void {
+    app(App\Actions\ConfirmOrder::class)->handle($this->order);
+    deliverOrder($this->order);
+    Notification::fake();
+
+    payOrderOnline($this->order);
+
+    expect($this->order->payout->refresh()->delivered_at)->not->toBeNull();
+    Notification::assertSentTo(new AnonymousNotifiable, ConfirmOrderReceipt::class);
+});
+
+test('the confirmation code is encrypted while it waits in the queue', function (): void {
+    expect(new ConfirmOrderReceipt($this->order, 'secret-code'))->toBeInstanceOf(Illuminate\Contracts\Queue\ShouldBeEncrypted::class);
+});
+
+test('the order page does not leak the confirmation link to other sites', function (): void {
+    $this->get(route('public-orders.show', $this->order->public_token))->assertHeader('Referrer-Policy', 'no-referrer');
+});
+
+test('a payout of nothing is settled without a transfer', function (): void {
+    payableByMoolre($this->business);
+    payOrderOnline($this->order);
+    $this->order->payout->update(['net' => '0.00']);
+
+    app(ReleaseOrderPayout::class)->handle($this->order->payout);
+
+    expect($this->order->payout->refresh()->status)->toBe(OrderPayoutStatus::Paid)
+        ->and(transfersSent())->toBe(0);
+});
+
+test('one payout that cannot be released does not stop the others', function (): void {
+    payableByMoolre($this->business);
+    payOrderOnline($this->order);
+    deliverAndGetReceiptCode($this->order);
+    $broken = OrderPayout::factory()->create(['status' => OrderPayoutStatus::Held, 'release_due_at' => now()->subDay(), 'net' => '13.00']);
+    $real = app(App\Actions\Payments\MoolreGateway::class);
+    app()->instance(App\Actions\Payments\MoolreGateway::class, new class($real, $broken->id) implements App\Actions\Payments\PaymentGateway
+    {
+        public function __construct(private App\Actions\Payments\MoolreGateway $real, private string $brokenId) {}
+
+        public function startCheckout(App\Models\Payment $payment, string $returnUrl, string $customerEmail): string
+        {
+            return $this->real->startCheckout($payment, $returnUrl, $customerEmail);
+        }
+
+        public function checkPayment(App\Models\Payment $payment): App\Actions\Payments\PaymentUpdate
+        {
+            return $this->real->checkPayment($payment);
+        }
+
+        public function sendTransfer(OrderPayout $payout): App\Actions\Payments\TransferResult
+        {
+            throw_if($payout->id === $this->brokenId, new RuntimeException('boom'));
+
+            return $this->real->sendTransfer($payout);
+        }
+    });
+    $this->travel(4)->days();
+
+    $this->artisan('payouts:release-due')->assertSuccessful();
+
+    expect($this->order->payout->refresh()->status)->toBe(OrderPayoutStatus::Paid);
+});

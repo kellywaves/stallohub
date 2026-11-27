@@ -13,7 +13,7 @@ use App\Models\OrderItem;
 use App\Models\OrderPayout;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
-use Inertia\Response;
+use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 
 /**
  * The page a customer opens from the WhatsApp link. The unguessable public token is the only
@@ -21,10 +21,11 @@ use Inertia\Response;
  */
 final class PublicOrderController extends Controller
 {
-    public function show(Request $request, Order $order): Response
+    public function show(Request $request, Order $order): SymfonyResponse
     {
         $order->load(['business:id,name,slug,status,currency,phone', 'business.media', 'items', 'customer:id,name', 'coupon:id,code', 'payout']);
 
+        // The confirmation link carries a one-time code: never pass the page URL on to other sites.
         return Inertia::render('public/order', [
             'order' => [
                 'token' => $order->public_token,
@@ -61,7 +62,7 @@ final class PublicOrderController extends Controller
                     ? 'https://wa.me/'.preg_replace('/\D+/', '', $order->business->phone).'?text='.rawurlencode("Hi {$order->business->name}, about my order #{$order->order_number}")
                     : null,
             ],
-        ]);
+        ])->toResponse($request)->header('Referrer-Policy', 'no-referrer');
     }
 
     /**
