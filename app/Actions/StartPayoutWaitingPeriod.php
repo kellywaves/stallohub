@@ -48,7 +48,16 @@ final readonly class StartPayoutWaitingPeriod
             return;
         }
 
-        // No payer number: still tell the customer how to report a missing order, without a code.
+        // No payer number: still tell the customer how to report a missing order, without a code,
+        // preferring the phone typed at storefront checkout over the editable customer record.
+        $contact = $order->getAttribute('customer_contact_phone');
+
+        if (is_string($contact) && $contact !== '') {
+            Notifier::route('sms', $contact)->notify($notification);
+
+            return;
+        }
+
         $this->textCustomer->handle($order, $notification);
     }
 }

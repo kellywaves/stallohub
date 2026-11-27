@@ -39,6 +39,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $attempts
  * @property string|null $transfer_reference
  * @property list<string>|null $previous_transfer_references
+ * @property string|null $paid_reference
  * @property string|null $provider_transfer_id
  * @property string|null $failure_reason
  * @property CarbonImmutable|null $disputed_at
@@ -56,7 +57,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 #[Fillable([
     'order_id', 'business_id', 'payment_id', 'provider', 'gross', 'commission', 'fee', 'net', 'customer_phone', 'status',
     'delivered_at', 'release_due_at', 'confirmed_at', 'receipt_code_hash', 'released_at', 'paid_at', 'attempts',
-    'transfer_reference', 'previous_transfer_references', 'provider_transfer_id', 'failure_reason',
+    'transfer_reference', 'previous_transfer_references', 'paid_reference', 'provider_transfer_id', 'failure_reason',
     'disputed_at', 'dispute_note', 'resolved_by', 'resolved_at', 'resolution',
 ])]
 #[Hidden(['receipt_code_hash'])]

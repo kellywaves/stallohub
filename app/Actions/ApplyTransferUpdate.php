@@ -34,9 +34,8 @@ final readonly class ApplyTransferUpdate
     {
         try {
             [$payout, $becamePaid] = DB::transaction(function () use ($transferReference, $result, $event, $eventId, $payload, $reversed): array {
-                $payout = OrderPayout::query()->where('transfer_reference', $transferReference)->lockForUpdate()->first();
-                $earlierAttempt = $payout === null;
-                $payout ??= OrderPayout::query()->whereJsonContains('previous_transfer_references', $transferReference)->lockForUpdate()->first();
+                $payout = OrderPayout::query()->where('transfer_reference', $transferReference)->lockForUpdate()->first()
+                    ?? OrderPayout::query()->whereJsonContains('previous_transfer_references', $transferReference)->lockForUpdate()->first();
 
                 if ($payload !== null) {
                     PaymentTransaction::query()->create([
@@ -55,11 +54,7 @@ final readonly class ApplyTransferUpdate
                     return [null, false];
                 }
 
-                if ($earlierAttempt) {
-                    return [$payout, $this->applyEarlierAttempt($payout, $result, $reversed, $transferReference)];
-                }
-
-                return [$payout, $this->apply($payout, $result, $reversed)];
+                return [$payout, $this->apply($payout, $result, $reversed, $transferReference)];
             });
         } catch (UniqueConstraintViolationException) {
             // The same webhook event is being handled by a concurrent delivery.
@@ -74,65 +69,77 @@ final readonly class ApplyTransferUpdate
     }
 
     /**
-     * An earlier attempt (before a retry or a manual payment) reported back. Its success means the
-     * money did reach the vendor: the payout is paid, or, if a later attempt also paid, paid twice.
+     * One transfer attempt (the current one, or an earlier one before a retry or a manual payment)
+     * reported back. The reference that paid is remembered, so a second success is caught as a
+     * double payout and a reversal of the paying attempt reopens the payout for an admin.
      *
      * @return bool Whether the payout has just become paid.
      */
-    private function applyEarlierAttempt(OrderPayout $payout, TransferResult $result, bool $reversed, string $transferReference): bool
+    private function apply(OrderPayout $payout, TransferResult $result, bool $reversed, string $reference): bool
     {
-        if ($reversed || $result->status !== PaymentAttemptStatus::Success) {
-            return false;
-        }
-
-        if ($payout->status === OrderPayoutStatus::Paid) {
-            $payout->update(['failure_reason' => 'paid_twice']);
-            Log::critical('A vendor payout was sent twice: an earlier attempt succeeded after another one paid.', ['payout' => $payout->id, 'reference' => $transferReference]);
-
-            return false;
-        }
-
-        $payout->update(['status' => OrderPayoutStatus::Paid, 'paid_at' => now(), 'failure_reason' => null, 'provider_transfer_id' => $result->providerTransferId]);
-
-        return true;
-    }
-
-    /**
-     * @return bool Whether the payout has just become paid.
-     */
-    private function apply(OrderPayout $payout, TransferResult $result, bool $reversed): bool
-    {
+        $isCurrent = $reference === $payout->transfer_reference;
         $transferId = $result->providerTransferId ?? $payout->provider_transfer_id;
 
         if ($reversed) {
-            if (in_array($payout->status, [OrderPayoutStatus::Paid, OrderPayoutStatus::Releasing], true)) {
-                $payout->update(['status' => OrderPayoutStatus::Failed, 'failure_reason' => 'reversed', 'paid_at' => null, 'provider_transfer_id' => $transferId]);
+            $reversesPayment = $payout->status === OrderPayoutStatus::Paid && $reference === $payout->paid_reference;
+            $reversesSending = $payout->status === OrderPayoutStatus::Releasing && $isCurrent;
+
+            if ($reversesPayment || $reversesSending) {
+                $payout->update(['status' => OrderPayoutStatus::Failed, 'failure_reason' => 'reversed', 'paid_at' => null, 'paid_reference' => null]);
             }
 
             return false;
         }
 
-        // A success delivered after this transfer's reversal is stale: the money came back.
-        if ($result->status === PaymentAttemptStatus::Success && $payout->failure_reason === 'reversed') {
-            return false;
-        }
-
-        if ($result->status === PaymentAttemptStatus::Success && in_array($payout->status, [OrderPayoutStatus::Releasing, OrderPayoutStatus::Failed], true)) {
-            $payout->update(['status' => OrderPayoutStatus::Paid, 'paid_at' => now(), 'failure_reason' => null, 'provider_transfer_id' => $transferId]);
-
-            return true;
-        }
-
-        if ($result->status === PaymentAttemptStatus::Failed && $payout->status === OrderPayoutStatus::Releasing) {
-            $payout->update(['status' => OrderPayoutStatus::Failed, 'failure_reason' => $result->message ?? 'failed', 'provider_transfer_id' => $transferId]);
+        if ($result->status === PaymentAttemptStatus::Failed) {
+            if ($isCurrent && $payout->status === OrderPayoutStatus::Releasing) {
+                $payout->update(['status' => OrderPayoutStatus::Failed, 'failure_reason' => $result->message ?? 'failed', 'provider_transfer_id' => $transferId]);
+            }
 
             return false;
         }
 
-        if ($payout->status === OrderPayoutStatus::Releasing && $transferId !== $payout->provider_transfer_id) {
-            $payout->update(['provider_transfer_id' => $transferId]);
+        if ($result->status !== PaymentAttemptStatus::Success) {
+            if ($isCurrent && $payout->status === OrderPayoutStatus::Releasing && $transferId !== $payout->provider_transfer_id) {
+                $payout->update(['provider_transfer_id' => $transferId]);
+            }
+
+            return false;
         }
 
-        return false;
+        if ($payout->status === OrderPayoutStatus::Paid) {
+            if ($reference !== $payout->paid_reference) {
+                $this->flag($payout, 'paid_twice', 'A vendor payout was sent twice: two transfer attempts both succeeded.', $reference);
+            }
+
+            return false;
+        }
+
+        // A success delivered after this same transfer was reversed is stale: the money came back.
+        if ($isCurrent && $payout->failure_reason === 'reversed') {
+            return false;
+        }
+
+        if (! in_array($payout->status, [OrderPayoutStatus::Releasing, OrderPayoutStatus::Failed], true)) {
+            $this->flag($payout, 'paid_after_refund', 'A vendor transfer succeeded for a payout that was refunded or never released.', $reference);
+
+            return false;
+        }
+
+        $payout->update([
+            'status' => OrderPayoutStatus::Paid,
+            'paid_at' => now(),
+            'paid_reference' => $reference,
+            'failure_reason' => null,
+            'provider_transfer_id' => $isCurrent ? $transferId : ($result->providerTransferId ?? $payout->provider_transfer_id),
+        ]);
+
+        return true;
+    }
+
+    private function flag(OrderPayout $payout, string $reason, string $message, string $reference): void
+    {
+        $payout->update(['failure_reason' => $reason]);
+        Log::critical($message, ['payout' => $payout->id, 'reference' => $reference]);
     }
 }

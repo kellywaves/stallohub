@@ -40,19 +40,16 @@ final readonly class HoldOrderPayout
     }
 
     /**
-     * Who gets the delivery confirmation code: the number that paid, as the provider reports it, or
-     * the phone the customer typed at storefront checkout. Nothing the vendor can edit (the customer
-     * record) counts, so without either no code is sent and the payout waits out the full period.
+     * Who gets the delivery confirmation code: the number that paid, as the provider reports it.
+     * Nothing the vendor can type or edit counts (a vendor can place a storefront order with their
+     * own number), so without one no code is sent and the payout waits out the full period.
      */
     private function customerPhone(Payment $payment): ?string
     {
         $payer = $payment->metadata['payer'] ?? null;
 
-        // No payer number (e.g. a card payment): the phone the customer typed at storefront checkout.
         if (! is_string($payer) || preg_match('/^\+?[\d\s-]{9,20}$/', mb_trim($payer)) !== 1) {
-            $contact = $payment->order->getAttribute('customer_contact_phone');
-
-            return is_string($contact) && preg_match('/^\+\d{10,15}$/', $contact) === 1 ? $contact : null;
+            return null;
         }
 
         // Providers report payers either locally ("0241234567") or already with the country code

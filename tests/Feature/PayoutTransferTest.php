@@ -323,3 +323,45 @@ test('a recipient saved for old payout details is never reused for new ones', fu
 
     Http::assertSent(fn (Request $request): bool => $request->url() === 'https://api.paystack.co/transfer' && $request['recipient'] === 'RCP_new');
 });
+
+test('an earlier attempt and the retry both succeeding is flagged as paid twice', function (): void {
+    Illuminate\Support\Facades\Log::spy();
+    $payout = releasingPayout($this->business, PaymentProvider::Paystack);
+    $first = $payout->transfer_reference;
+    $payout->update(['transfer_reference' => 'po_second_attempt_2', 'previous_transfer_references' => [$first]]);
+
+    sendPaystackWebhook(['event' => 'transfer.success', 'data' => ['id' => 80, 'reference' => $first, 'transfer_code' => 'TRF_first']])->assertOk();
+    sendPaystackWebhook(['event' => 'transfer.success', 'data' => ['id' => 81, 'reference' => 'po_second_attempt_2', 'transfer_code' => 'TRF_second']])->assertOk();
+
+    expect($payout->refresh())
+        ->status->toBe(App\Enums\OrderPayoutStatus::Paid)
+        ->failure_reason->toBe('paid_twice');
+    Illuminate\Support\Facades\Log::shouldHaveReceived('critical')->once();
+});
+
+test('a reversal of the earlier attempt that paid puts the payout back for an admin', function (): void {
+    $payout = releasingPayout($this->business, PaymentProvider::Paystack);
+    $first = $payout->transfer_reference;
+    $payout->update(['transfer_reference' => 'po_second_attempt_2', 'previous_transfer_references' => [$first]]);
+
+    sendPaystackWebhook(['event' => 'transfer.success', 'data' => ['id' => 90, 'reference' => $first, 'transfer_code' => 'TRF_first']])->assertOk();
+    sendPaystackWebhook(['event' => 'transfer.reversed', 'data' => ['id' => 91, 'reference' => $first, 'transfer_code' => 'TRF_first']])->assertOk();
+
+    expect($payout->refresh())
+        ->status->toBe(App\Enums\OrderPayoutStatus::Failed)
+        ->failure_reason->toBe('reversed');
+});
+
+test('a late transfer success after the customer was refunded is flagged, never marked paid', function (): void {
+    Illuminate\Support\Facades\Log::spy();
+    $payout = releasingPayout($this->business, PaymentProvider::Paystack);
+    $first = $payout->transfer_reference;
+    $payout->update(['status' => App\Enums\OrderPayoutStatus::Refunded, 'resolution' => 'refunded']);
+
+    sendPaystackWebhook(['event' => 'transfer.success', 'data' => ['id' => 95, 'reference' => $first, 'transfer_code' => 'TRF_x']])->assertOk();
+
+    expect($payout->refresh())
+        ->status->toBe(App\Enums\OrderPayoutStatus::Refunded)
+        ->failure_reason->toBe('paid_after_refund');
+    Illuminate\Support\Facades\Log::shouldHaveReceived('critical')->once();
+});

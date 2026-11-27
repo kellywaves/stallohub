@@ -426,7 +426,7 @@ test('without a payer number no confirmation code is made, but the customer is s
     );
 })->with(['no payer' => [null], 'not a phone number' => ['abc123456789xyz']]);
 
-test('a card payer gets the confirmation code at the number they typed at checkout, not an edited one', function (): void {
+test('a card payer is told how to report a problem at the phone they typed at checkout, without a code', function (): void {
     configurePaystack();
     $variation = $this->business->products()->first()->variations()->sole();
     $order = app(App\Actions\PlaceStorefrontOrder::class)->handle(
@@ -447,7 +447,7 @@ test('a card payer gets the confirmation code at the number they typed at checko
     Notification::assertSentTo(
         new AnonymousNotifiable,
         ConfirmOrderReceipt::class,
-        fn (ConfirmOrderReceipt $notification, array $channels, AnonymousNotifiable $notifiable): bool => $notification->code !== null && $notifiable->routes === ['sms' => '+233277000111'],
+        fn (ConfirmOrderReceipt $notification, array $channels, AnonymousNotifiable $notifiable): bool => $notification->code === null && $notifiable->routes === ['sms' => '+233277000111'],
     );
 });
 
