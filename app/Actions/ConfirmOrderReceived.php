@@ -16,12 +16,17 @@ use Illuminate\Support\Facades\DB;
  */
 final readonly class ConfirmOrderReceived
 {
+    public function __construct(private ReleaseOrderPayout $release)
+    {
+        //
+    }
+
     /**
      * @throws InvalidOrderTransition when there is nothing waiting for the customer's confirmation.
      */
     public function handle(Order $order, ?string $code): OrderPayout
     {
-        return DB::transaction(function () use ($order, $code): OrderPayout {
+        $payout = DB::transaction(function () use ($order, $code): OrderPayout {
             $payout = $order->payout()->lockForUpdate()->first();
 
             if ($payout === null || $payout->status !== OrderPayoutStatus::Held || $payout->delivered_at === null || $payout->confirmed_at !== null || ! $payout->matchesReceiptCode($code)) {
@@ -32,5 +37,7 @@ final readonly class ConfirmOrderReceived
 
             return $payout;
         });
+
+        return $this->release->handle($payout);
     }
 }

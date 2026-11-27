@@ -6,6 +6,7 @@ use App\Actions\AdvanceFulfillment;
 use App\Actions\CalculatePayoutBreakdown;
 use App\Actions\CreateOrder;
 use App\Actions\MarkOrderPaid;
+use App\Actions\ReleaseOrderPayout;
 use App\Enums\OrderPayoutStatus;
 use App\Enums\PaymentMethod;
 use App\Enums\PaymentProvider;
@@ -18,6 +19,7 @@ use App\Models\User;
 use App\Notifications\ConfirmOrderReceipt;
 use App\Notifications\OrderPayoutDisputed;
 use Illuminate\Notifications\AnonymousNotifiable;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Notification;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -259,4 +261,134 @@ test('the dispute email leaves the customers note out', function (): void {
 test('orders without a held payout show no confirmation', function (): void {
     $this->get(route('public-orders.show', $this->order->public_token))
         ->assertInertia(fn (Assert $page) => $page->where('receipt', null));
+});
+
+/**
+ * Gives the business a MoMo payout account and fakes a Moolre transfer that pays at once.
+ */
+function payableByMoolre(Business $business, array $transferResponse = []): void
+{
+    $business->forceFill([
+        'payout_method' => App\Enums\PayoutMethod::MobileMoney,
+        'payout_bank_name' => App\Enums\MobileMoneyNetwork::Mtn->label(),
+        'payout_account_number' => '0241234567',
+        'payout_account_name' => 'Kofi Mensah',
+    ])->save();
+    config(['services.moolre.private_key' => 'moolre-private']);
+
+    Http::fake([
+        'api.moolre.com/embed/link' => Http::response(['status' => 1, 'code' => 'POS09', 'data' => ['authorization_url' => 'https://pos.moolre.com/pay/abc123']]),
+        'api.moolre.com/open/transact/transfer' => Http::response($transferResponse ?: [
+            'status' => '1', 'code' => 'OBGH01', 'message' => ['Pay out Successful'], 'data' => ['txstatus' => 1, 'transactionid' => '32759150'],
+        ]),
+    ]);
+}
+
+function transfersSent(): int
+{
+    return Http::recorded(fn (Illuminate\Http\Client\Request $request): bool => str_ends_with($request->url(), '/open/transact/transfer'))->count();
+}
+
+test('confirming receipt pays the vendor straight away', function (): void {
+    $this->seed(Database\Seeders\RoleSeeder::class);
+    $owner = User::factory()->create();
+    $this->business->members()->attach($owner);
+    setPermissionsTeamId($this->business->id);
+    $owner->assignRole(Role::BUSINESS_OWNER);
+    setPermissionsTeamId(null);
+    payableByMoolre($this->business);
+    payOrderOnline($this->order);
+    $code = deliverAndGetReceiptCode($this->order);
+
+    $this->post(route('public-orders.receipt.store', $this->order->public_token), ['code' => $code]);
+
+    expect($this->order->payout->refresh())
+        ->status->toBe(OrderPayoutStatus::Paid)
+        ->provider_transfer_id->toBe('32759150')
+        ->attempts->toBe(1)
+        ->paid_at->not->toBeNull();
+    expect(transfersSent())->toBe(1);
+    Notification::assertSentTo($owner, App\Notifications\OrderPayoutPaid::class);
+});
+
+test('after the waiting period with no report the vendor is paid', function (): void {
+    payableByMoolre($this->business);
+    payOrderOnline($this->order);
+    deliverAndGetReceiptCode($this->order);
+
+    $this->travel(2)->days();
+    $this->artisan('payouts:release-due')->assertSuccessful();
+    expect($this->order->payout->refresh()->status)->toBe(OrderPayoutStatus::Held);
+
+    $this->travel(1)->days();
+    $this->artisan('payouts:release-due')->assertSuccessful();
+
+    expect($this->order->payout->refresh()->status)->toBe(OrderPayoutStatus::Paid)
+        ->and(transfersSent())->toBe(1);
+});
+
+test('a payout is never sent twice', function (): void {
+    payableByMoolre($this->business, ['status' => '1', 'code' => 'TR01', 'message' => ['Processing'], 'data' => ['txstatus' => 0]]);
+    payOrderOnline($this->order);
+    $code = deliverAndGetReceiptCode($this->order);
+
+    $this->post(route('public-orders.receipt.store', $this->order->public_token), ['code' => $code]);
+    $this->post(route('public-orders.receipt.store', $this->order->public_token), ['code' => $code]);
+    $this->travel(4)->days();
+    $this->artisan('payouts:release-due')->assertSuccessful();
+    app(ReleaseOrderPayout::class)->handle($this->order->payout->refresh());
+
+    expect(transfersSent())->toBe(1)
+        ->and($this->order->payout->refresh()->status)->toBe(OrderPayoutStatus::Releasing);
+});
+
+test('a disputed payout is not released by the scheduled job', function (): void {
+    payableByMoolre($this->business);
+    payOrderOnline($this->order);
+    deliverAndGetReceiptCode($this->order);
+    $this->post(route('public-orders.receipt.problem', $this->order->public_token));
+
+    $this->travel(4)->days();
+    $this->artisan('payouts:release-due')->assertSuccessful();
+
+    expect($this->order->payout->refresh()->status)->toBe(OrderPayoutStatus::Disputed)
+        ->and(transfersSent())->toBe(0);
+});
+
+test('a payout collected through moolre pays out through moolre after switching to paystack', function (): void {
+    payableByMoolre($this->business);
+    payOrderOnline($this->order);
+    configurePaystack();
+
+    app(ReleaseOrderPayout::class)->handle($this->order->payout);
+
+    expect(transfersSent())->toBe(1)
+        ->and($this->order->payout->refresh()->status)->toBe(OrderPayoutStatus::Paid);
+    Http::assertNotSent(fn (Illuminate\Http\Client\Request $request): bool => str_contains($request->url(), 'paystack'));
+});
+
+test('a failed transfer is kept for an admin to retry', function (): void {
+    payableByMoolre($this->business, ['status' => '0', 'code' => 'PY05', 'message' => ['Wallet balance too low'], 'data' => ['txstatus' => 2]]);
+    payOrderOnline($this->order);
+    Notification::fake();
+
+    app(ReleaseOrderPayout::class)->handle($this->order->payout);
+
+    expect($this->order->payout->refresh())
+        ->status->toBe(OrderPayoutStatus::Failed)
+        ->failure_reason->toBe('Wallet balance too low');
+    Notification::assertNotSentTo(new AnonymousNotifiable, App\Notifications\OrderPayoutPaid::class);
+});
+
+test('a bank payout account is left for an admin to pay by hand', function (): void {
+    payableByMoolre($this->business);
+    $this->business->forceFill(['payout_method' => App\Enums\PayoutMethod::Bank, 'payout_bank_name' => 'GCB Bank'])->save();
+    payOrderOnline($this->order);
+
+    app(ReleaseOrderPayout::class)->handle($this->order->payout);
+
+    expect($this->order->payout->refresh())
+        ->status->toBe(OrderPayoutStatus::Failed)
+        ->failure_reason->toBe('bank_manual')
+        ->and(transfersSent())->toBe(0);
 });
