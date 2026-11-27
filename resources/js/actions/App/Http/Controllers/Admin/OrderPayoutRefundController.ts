@@ -4,7 +4,7 @@ import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFo
 * @see app/Http/Controllers/Admin/OrderPayoutRefundController.php:19
 * @route '/admin/order-payouts/{orderPayout}/refund'
 */
-export const store = (args: { orderPayout: string | number | { id: string | number } } | [orderPayout: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+export const store = (args: { orderPayout: string | { id: string } } | [orderPayout: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: store.url(args, options),
     method: 'post',
 })
@@ -19,7 +19,7 @@ store.definition = {
 * @see app/Http/Controllers/Admin/OrderPayoutRefundController.php:19
 * @route '/admin/order-payouts/{orderPayout}/refund'
 */
-store.url = (args: { orderPayout: string | number | { id: string | number } } | [orderPayout: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions) => {
+store.url = (args: { orderPayout: string | { id: string } } | [orderPayout: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { orderPayout: args }
     }
@@ -52,7 +52,7 @@ store.url = (args: { orderPayout: string | number | { id: string | number } } | 
 * @see app/Http/Controllers/Admin/OrderPayoutRefundController.php:19
 * @route '/admin/order-payouts/{orderPayout}/refund'
 */
-store.post = (args: { orderPayout: string | number | { id: string | number } } | [orderPayout: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+store.post = (args: { orderPayout: string | { id: string } } | [orderPayout: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: store.url(args, options),
     method: 'post',
 })
@@ -62,7 +62,7 @@ store.post = (args: { orderPayout: string | number | { id: string | number } } |
 * @see app/Http/Controllers/Admin/OrderPayoutRefundController.php:19
 * @route '/admin/order-payouts/{orderPayout}/refund'
 */
-const storeForm = (args: { orderPayout: string | number | { id: string | number } } | [orderPayout: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+const storeForm = (args: { orderPayout: string | { id: string } } | [orderPayout: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: store.url(args, options),
     method: 'post',
 })
@@ -72,7 +72,7 @@ const storeForm = (args: { orderPayout: string | number | { id: string | number 
 * @see app/Http/Controllers/Admin/OrderPayoutRefundController.php:19
 * @route '/admin/order-payouts/{orderPayout}/refund'
 */
-storeForm.post = (args: { orderPayout: string | number | { id: string | number } } | [orderPayout: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+storeForm.post = (args: { orderPayout: string | { id: string } } | [orderPayout: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: store.url(args, options),
     method: 'post',
 })
