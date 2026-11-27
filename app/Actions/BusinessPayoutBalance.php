@@ -30,6 +30,8 @@ final readonly class BusinessPayoutBalance
             ->whereIn('provider', PaymentProvider::cases())
             ->where('status', PaymentAttemptStatus::Success)
             ->where('requires_refund', false)
+            // Payments held as order payouts are paid out per order, never by request: counting them here would pay twice.
+            ->whereDoesntHave('orderPayout')
             ->pluck('amount')
             ->sum(fn (string $amount): int => self::toMinor($amount));
 

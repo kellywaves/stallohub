@@ -140,3 +140,11 @@ test('the payouts page shows the balance and recent requests with masked account
             ->where('payoutRequests.0.account', 'MTN MoMo ••••••4567')
             ->where('payoutRequests.0.reference', 'MOMO-1'));
 });
+
+test('online payments held as order payouts are never in the requestable balance', function (): void {
+    $payment = paidOnline($this->business, '100.00');
+    App\Models\OrderPayout::factory()->for($payment)->create(['net' => '100.00']);
+    paidOnline($this->business, '50.00');
+
+    expect(app(BusinessPayoutBalance::class)->handle($this->business)['gross'])->toBe('50.00');
+});

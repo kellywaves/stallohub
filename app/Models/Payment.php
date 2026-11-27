@@ -20,6 +20,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
  * One attempt to collect an order's total through a payment provider.
@@ -71,6 +72,16 @@ final class Payment extends Model
     public function business(): BelongsTo
     {
         return $this->belongsTo(Business::class);
+    }
+
+    /**
+     * The vendor's held share of this payment, once it was applied to its order.
+     *
+     * @return HasOne<OrderPayout, $this>
+     */
+    public function orderPayout(): HasOne
+    {
+        return $this->hasOne(OrderPayout::class);
     }
 
     /**
