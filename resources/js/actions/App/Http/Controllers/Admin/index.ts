@@ -5,6 +5,10 @@ import SubscriptionPaymentIndexController from './SubscriptionPaymentIndexContro
 import PaymentRefundController from './PaymentRefundController'
 import PaymentEventController from './PaymentEventController'
 import PayoutRequestController from './PayoutRequestController'
+import OrderPayoutController from './OrderPayoutController'
+import OrderPayoutReleaseController from './OrderPayoutReleaseController'
+import OrderPayoutRefundController from './OrderPayoutRefundController'
+import OrderPayoutManualPaymentController from './OrderPayoutManualPaymentController'
 import ResendBusinessInvitationController from './ResendBusinessInvitationController'
 import BusinessInvitationController from './BusinessInvitationController'
 import BusinessOwnerController from './BusinessOwnerController'
@@ -21,6 +25,10 @@ const Admin = {
     PaymentRefundController: Object.assign(PaymentRefundController, PaymentRefundController),
     PaymentEventController: Object.assign(PaymentEventController, PaymentEventController),
     PayoutRequestController: Object.assign(PayoutRequestController, PayoutRequestController),
+    OrderPayoutController: Object.assign(OrderPayoutController, OrderPayoutController),
+    OrderPayoutReleaseController: Object.assign(OrderPayoutReleaseController, OrderPayoutReleaseController),
+    OrderPayoutRefundController: Object.assign(OrderPayoutRefundController, OrderPayoutRefundController),
+    OrderPayoutManualPaymentController: Object.assign(OrderPayoutManualPaymentController, OrderPayoutManualPaymentController),
     ResendBusinessInvitationController: Object.assign(ResendBusinessInvitationController, ResendBusinessInvitationController),
     BusinessInvitationController: Object.assign(BusinessInvitationController, BusinessInvitationController),
     BusinessOwnerController: Object.assign(BusinessOwnerController, BusinessOwnerController),

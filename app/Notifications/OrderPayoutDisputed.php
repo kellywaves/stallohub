@@ -41,6 +41,6 @@ final class OrderPayoutDisputed extends Notification implements ShouldQueue
             ->greeting('Hello,')
             ->line("The customer says they did not receive order #{$order->order_number} from {$order->business->name}.")
             ->line("The vendor's payout of {$currency} {$this->payout->net} is on hold until you refund the customer or pay the vendor.")
-            ->action('Review payouts', route('admin.orders.index'));
+            ->action('Review payouts', route('admin.order-payouts.index'));
     }
 }
