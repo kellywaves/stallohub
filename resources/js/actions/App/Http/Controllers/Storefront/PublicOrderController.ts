@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Storefront\PublicOrderController::show
-* @see app/Http/Controllers/Storefront/PublicOrderController.php:23
+* @see app/Http/Controllers/Storefront/PublicOrderController.php:24
 * @route '/o/{order}'
 */
 export const show = (args: { order: string | { public_token: string } } | [order: string | { public_token: string } ] | string | { public_token: string }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ show.definition = {
 
 /**
 * @see \App\Http\Controllers\Storefront\PublicOrderController::show
-* @see app/Http/Controllers/Storefront/PublicOrderController.php:23
+* @see app/Http/Controllers/Storefront/PublicOrderController.php:24
 * @route '/o/{order}'
 */
 show.url = (args: { order: string | { public_token: string } } | [order: string | { public_token: string } ] | string | { public_token: string }, options?: RouteQueryOptions) => {
@@ -49,7 +49,7 @@ show.url = (args: { order: string | { public_token: string } } | [order: string 
 
 /**
 * @see \App\Http\Controllers\Storefront\PublicOrderController::show
-* @see app/Http/Controllers/Storefront/PublicOrderController.php:23
+* @see app/Http/Controllers/Storefront/PublicOrderController.php:24
 * @route '/o/{order}'
 */
 show.get = (args: { order: string | { public_token: string } } | [order: string | { public_token: string } ] | string | { public_token: string }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -59,7 +59,7 @@ show.get = (args: { order: string | { public_token: string } } | [order: string 
 
 /**
 * @see \App\Http\Controllers\Storefront\PublicOrderController::show
-* @see app/Http/Controllers/Storefront/PublicOrderController.php:23
+* @see app/Http/Controllers/Storefront/PublicOrderController.php:24
 * @route '/o/{order}'
 */
 show.head = (args: { order: string | { public_token: string } } | [order: string | { public_token: string } ] | string | { public_token: string }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -69,7 +69,7 @@ show.head = (args: { order: string | { public_token: string } } | [order: string
 
 /**
 * @see \App\Http\Controllers\Storefront\PublicOrderController::show
-* @see app/Http/Controllers/Storefront/PublicOrderController.php:23
+* @see app/Http/Controllers/Storefront/PublicOrderController.php:24
 * @route '/o/{order}'
 */
 const showForm = (args: { order: string | { public_token: string } } | [order: string | { public_token: string } ] | string | { public_token: string }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -79,7 +79,7 @@ const showForm = (args: { order: string | { public_token: string } } | [order: s
 
 /**
 * @see \App\Http\Controllers\Storefront\PublicOrderController::show
-* @see app/Http/Controllers/Storefront/PublicOrderController.php:23
+* @see app/Http/Controllers/Storefront/PublicOrderController.php:24
 * @route '/o/{order}'
 */
 showForm.get = (args: { order: string | { public_token: string } } | [order: string | { public_token: string } ] | string | { public_token: string }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -89,7 +89,7 @@ showForm.get = (args: { order: string | { public_token: string } } | [order: str
 
 /**
 * @see \App\Http\Controllers\Storefront\PublicOrderController::show
-* @see app/Http/Controllers/Storefront/PublicOrderController.php:23
+* @see app/Http/Controllers/Storefront/PublicOrderController.php:24
 * @route '/o/{order}'
 */
 showForm.head = (args: { order: string | { public_token: string } } | [order: string | { public_token: string } ] | string | { public_token: string }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

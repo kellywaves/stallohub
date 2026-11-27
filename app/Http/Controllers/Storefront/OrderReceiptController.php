@@ -10,6 +10,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\ReportOrderNotReceivedRequest;
 use App\Models\Order;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Inertia\Inertia;
 
 /**
@@ -17,9 +18,9 @@ use Inertia\Inertia;
  */
 final class OrderReceiptController extends Controller
 {
-    public function store(Order $order, ConfirmOrderReceived $confirm): RedirectResponse
+    public function store(Request $request, Order $order, ConfirmOrderReceived $confirm): RedirectResponse
     {
-        $confirm->handle($order);
+        $confirm->handle($order, $request->string('code')->toString() ?: null);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Thanks for confirming. The shop will be paid.')]);
 

@@ -11,19 +11,20 @@ use App\Models\OrderPayout;
 use Illuminate\Support\Facades\DB;
 
 /**
- * The customer says the delivered order arrived, so the vendor can be paid now.
+ * The customer says the delivered order arrived, so the vendor can be paid now. Only the code
+ * texted to the customer on delivery counts: the order link is also known to the vendor.
  */
 final readonly class ConfirmOrderReceived
 {
     /**
      * @throws InvalidOrderTransition when there is nothing waiting for the customer's confirmation.
      */
-    public function handle(Order $order): OrderPayout
+    public function handle(Order $order, ?string $code): OrderPayout
     {
-        return DB::transaction(function () use ($order): OrderPayout {
+        return DB::transaction(function () use ($order, $code): OrderPayout {
             $payout = $order->payout()->lockForUpdate()->first();
 
-            if ($payout === null || $payout->status !== OrderPayoutStatus::Held || $payout->delivered_at === null || $payout->confirmed_at !== null) {
+            if ($payout === null || $payout->status !== OrderPayoutStatus::Held || $payout->delivered_at === null || $payout->confirmed_at !== null || ! $payout->matchesReceiptCode($code)) {
                 throw new InvalidOrderTransition(__('There is nothing to confirm for this order right now.'));
             }
 

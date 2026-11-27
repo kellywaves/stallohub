@@ -9,6 +9,7 @@ use App\Enums\PaymentProvider;
 use Carbon\CarbonImmutable;
 use Database\Factories\OrderPayoutFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -31,6 +32,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property CarbonImmutable|null $delivered_at
  * @property CarbonImmutable|null $release_due_at
  * @property CarbonImmutable|null $confirmed_at
+ * @property string|null $receipt_code_hash
  * @property CarbonImmutable|null $released_at
  * @property CarbonImmutable|null $paid_at
  * @property int $attempts
@@ -51,16 +53,25 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 #[Fillable([
     'order_id', 'business_id', 'payment_id', 'provider', 'gross', 'commission', 'fee', 'net', 'status',
-    'delivered_at', 'release_due_at', 'confirmed_at', 'released_at', 'paid_at', 'attempts',
+    'delivered_at', 'release_due_at', 'confirmed_at', 'receipt_code_hash', 'released_at', 'paid_at', 'attempts',
     'transfer_reference', 'provider_transfer_id', 'failure_reason',
     'disputed_at', 'dispute_note', 'resolved_by', 'resolved_at', 'resolution',
 ])]
+#[Hidden(['receipt_code_hash'])]
 final class OrderPayout extends Model
 {
     /** @use HasFactory<OrderPayoutFactory> */
     use HasFactory;
 
     use HasUuids;
+
+    /**
+     * Whether the code is the one texted to the customer on delivery.
+     */
+    public function matchesReceiptCode(?string $code): bool
+    {
+        return filled($code) && $this->receipt_code_hash !== null && hash_equals($this->receipt_code_hash, hash('sha256', (string) $code));
+    }
 
     /**
      * @return BelongsTo<Order, $this>

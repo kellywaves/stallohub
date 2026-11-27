@@ -62,7 +62,7 @@ export default function OrderReceipt({
                 <p className="text-sm text-muted-foreground">
                     {receipt.can_confirm
                         ? 'Your payment is held until you confirm.'
-                        : 'Your payment is held until the order is delivered.'}
+                        : 'Your payment is held until you confirm, using the link in the text message we send when the order is delivered.'}
                     {until && ` You can report a problem until ${until}.`}
                 </p>
             </div>
@@ -70,9 +70,16 @@ export default function OrderReceipt({
             {receipt.can_confirm && !reporting && (
                 <Form {...store.form(token)} options={{ preserveScroll: true }}>
                     {({ processing }) => (
-                        <Button className="w-full" disabled={processing}>
-                            {processing && <Spinner />}I received my order
-                        </Button>
+                        <>
+                            <input
+                                type="hidden"
+                                name="code"
+                                value={receipt.code ?? ''}
+                            />
+                            <Button className="w-full" disabled={processing}>
+                                {processing && <Spinner />}I received my order
+                            </Button>
+                        </>
                     )}
                 </Form>
             )}

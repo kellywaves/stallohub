@@ -60,6 +60,24 @@ function deliverOrder(Order $order): void
     }
 }
 
+/**
+ * Delivers the order and returns the confirmation code texted to the customer.
+ */
+function deliverAndGetReceiptCode(Order $order): string
+{
+    Notification::fake();
+    deliverOrder($order);
+
+    $code = null;
+    Notification::assertSentTo(new AnonymousNotifiable, ConfirmOrderReceipt::class, function (ConfirmOrderReceipt $notification) use (&$code): bool {
+        $code = $notification->code;
+
+        return true;
+    });
+
+    return (string) $code;
+}
+
 test('a confirmed online payment holds the vendors net', function (): void {
     $payment = startMoolreCheckout($this->order);
 
@@ -144,19 +162,37 @@ test('marking a cash on delivery order delivered changes nothing', function (): 
     Notification::assertNothingSentTo(new AnonymousNotifiable);
 });
 
-test('the customer confirms receipt from the order link', function (): void {
+test('the customer confirms receipt with the code from their text message', function (): void {
     payOrderOnline($this->order);
-    deliverOrder($this->order);
+    $code = deliverAndGetReceiptCode($this->order);
 
-    $this->post(route('public-orders.receipt.store', $this->order->public_token))->assertRedirect();
+    $this->post(route('public-orders.receipt.store', $this->order->public_token), ['code' => $code])->assertRedirect();
 
     expect($this->order->payout->refresh()->confirmed_at)->not->toBeNull();
+});
+
+test('the shared order link alone cannot confirm receipt', function (?string $code): void {
+    payOrderOnline($this->order);
+    deliverAndGetReceiptCode($this->order);
+
+    $this->post(route('public-orders.receipt.store', $this->order->public_token), ['code' => $code]);
+
+    expect($this->order->payout->refresh()->confirmed_at)->toBeNull();
+})->with(['no code' => [null], 'wrong code' => ['not-the-code']]);
+
+test('the texted code is never shown on the order page itself', function (): void {
+    payOrderOnline($this->order);
+    $code = deliverAndGetReceiptCode($this->order);
+
+    $this->get(route('public-orders.show', $this->order->public_token))
+        ->assertDontSee($code)
+        ->assertInertia(fn (Assert $page) => $page->where('receipt.can_confirm', false)->where('receipt.can_report', true));
 });
 
 test('confirming receipt before delivery is refused', function (): void {
     payOrderOnline($this->order);
 
-    $this->post(route('public-orders.receipt.store', $this->order->public_token));
+    $this->post(route('public-orders.receipt.store', $this->order->public_token), ['code' => 'anything']);
 
     expect(session('inertia.flash_data.toast.type'))->toBe('error')
         ->and($this->order->payout->refresh()->confirmed_at)->toBeNull();
@@ -192,7 +228,7 @@ test('reporting after the waiting period is refused', function (): void {
     expect($this->order->payout->refresh()->status)->toBe(OrderPayoutStatus::Held);
 });
 
-test('the order page offers confirmation only while the payout waits', function (): void {
+test('the order page offers confirmation only through the texted link while the payout waits', function (): void {
     payOrderOnline($this->order);
 
     $this->get(route('public-orders.show', $this->order->public_token))
@@ -201,12 +237,23 @@ test('the order page offers confirmation only while the payout waits', function 
             ->where('receipt.can_report', true)
             ->where('receipt.state', 'waiting'));
 
-    deliverOrder($this->order);
+    $code = deliverAndGetReceiptCode($this->order);
 
-    $this->get(route('public-orders.show', $this->order->public_token))
+    $this->get(route('public-orders.show', [$this->order->public_token, 'receipt' => $code]))
         ->assertInertia(fn (Assert $page) => $page
             ->where('receipt.can_confirm', true)
+            ->where('receipt.code', $code)
             ->where('receipt.report_until', now()->addDays(3)->startOfSecond()->toIso8601String()));
+});
+
+test('the dispute email leaves the customers note out', function (): void {
+    payOrderOnline($this->order);
+    $payout = $this->order->payout;
+    $payout->update(['dispute_note' => '[Click here](https://evil.test)']);
+
+    $mail = (new OrderPayoutDisputed($payout->refresh()))->toMail(new AnonymousNotifiable);
+
+    expect(implode(' ', [...$mail->introLines, ...$mail->outroLines]))->not->toContain('evil.test');
 });
 
 test('orders without a held payout show no confirmation', function (): void {

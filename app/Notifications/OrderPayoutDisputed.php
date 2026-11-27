@@ -35,16 +35,12 @@ final class OrderPayoutDisputed extends Notification implements ShouldQueue
         $order = $this->payout->order;
         $currency = $order->business->currency ?? 'GHS';
 
-        $message = (new MailMessage)
+        // The customer's note is not copied in: it is free text and would be rendered as Markdown. Admins read it in the app.
+        return (new MailMessage)
             ->subject("Order #{$order->order_number} reported as not received")
             ->greeting('Hello,')
             ->line("The customer says they did not receive order #{$order->order_number} from {$order->business->name}.")
-            ->line("The vendor's payout of {$currency} {$this->payout->net} is on hold until you refund the customer or pay the vendor.");
-
-        if (filled($this->payout->dispute_note)) {
-            $message->line('Customer note: '.$this->payout->dispute_note);
-        }
-
-        return $message->action('Review payouts', route('admin.orders.index'));
+            ->line("The vendor's payout of {$currency} {$this->payout->net} is on hold until you refund the customer or pay the vendor.")
+            ->action('Review payouts', route('admin.orders.index'));
     }
 }

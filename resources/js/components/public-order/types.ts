@@ -54,4 +54,6 @@ export type OrderReceipt = {
     can_report: boolean;
     state: 'waiting' | 'confirmed' | 'reported' | 'closed';
     report_until: string | null;
+    /** The code from the delivery text message, present only when the page was opened from that link. */
+    code: string | null;
 };
