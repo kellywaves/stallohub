@@ -4,18 +4,15 @@ declare(strict_types=1);
 
 namespace App\Actions;
 
-use App\Actions\Moolre\CheckMoolrePayment;
-use App\Actions\Payments\PaymentUpdate;
 use App\Enums\PaymentAttemptStatus;
-use App\Enums\PaymentProvider;
-use App\Exceptions\MoolreException;
+use App\Exceptions\PaymentProviderException;
 use App\Models\Order;
 use App\Models\Payment;
 
 /**
- * Online payments no webhook has settled: ask Moolre what happened and apply it. MoMo prompts are
+ * Online payments no webhook has settled: ask their provider what happened and apply it. MoMo prompts are
  * checked once their approval window passes; payment links once the customer has had time to
- * pay, until the link expires. One Moolre still has no final answer for is then left behind
+ * pay, until the link expires. One the provider still has no final answer for is then left behind
  * (abandoned); a late success from the webhook is still applied, because confirmation finds
  * payments by reference.
  */
@@ -32,7 +29,6 @@ final readonly class SettleExpiredPaymentRequests
     public const int LINK_ABANDON_AFTER_MINUTES = 70;
 
     public function __construct(
-        private CheckMoolrePayment $check,
         private ConfirmOnlinePayment $confirm,
     ) {
         //
@@ -51,7 +47,6 @@ final readonly class SettleExpiredPaymentRequests
         }
 
         $links = $order->payments()
-            ->where('provider', PaymentProvider::Moolre)
             ->where('status', PaymentAttemptStatus::Pending)
             ->whereNull('metadata->payment_request')
             ->where('created_at', '<=', now()->subMinutes(self::LINK_CHECK_AFTER_MINUTES))
@@ -65,9 +60,9 @@ final readonly class SettleExpiredPaymentRequests
     private function settle(Payment $payment, string $event, bool $abandonIfUnanswered): void
     {
         try {
-            $this->confirm->handle($payment->reference, PaymentUpdate::fromMoolre($this->check->handle($payment->reference)['raw']), $event);
-        } catch (MoolreException) {
-            // Moolre could not answer; try again on the next run.
+            $this->confirm->handle($payment->reference, $payment->provider->gateway()->checkPayment($payment), $event);
+        } catch (PaymentProviderException) {
+            // The provider could not answer; try again on the next run.
             return;
         }
 

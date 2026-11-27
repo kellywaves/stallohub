@@ -3,10 +3,11 @@
 declare(strict_types=1);
 
 /*
- * The one provider new online payments go through: "moolre", "paystack", or empty for none. Until
- * PAYMENT_PROVIDER is set, MOOLRE_ENABLED=true still means Moolre, so existing installs keep working.
+ * The one provider new online payments go through: "moolre" or "paystack" (any case). Left empty,
+ * MOOLRE_ENABLED=true still means Moolre, so existing installs keep working; otherwise online
+ * payments are off. An unknown value is logged at boot (WarnAboutUnknownPaymentProvider).
  */
-$paymentProvider = env('PAYMENT_PROVIDER', env('MOOLRE_ENABLED') ? 'moolre' : null);
+$paymentProvider = mb_strtolower(mb_trim((string) env('PAYMENT_PROVIDER'))) ?: (env('MOOLRE_ENABLED') ? 'moolre' : null);
 
 return [
 
@@ -65,6 +66,10 @@ return [
 
         // Moolre needs an email for every payment link; customers without one get an address on this domain.
         'customer_email_domain' => env('MOOLRE_CUSTOMER_EMAIL_DOMAIN', 'customers.stallohub.com'),
+    ],
+
+    'payments' => [
+        'provider' => $paymentProvider,
     ],
 
     // Online payments through Paystack, when PAYMENT_PROVIDER=paystack.

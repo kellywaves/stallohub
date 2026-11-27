@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Actions\Paystack;
 
 use App\Exceptions\PaystackException;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
 
 final readonly class InitializePaystackTransaction
@@ -18,7 +19,11 @@ final readonly class InitializePaystackTransaction
      */
     public function handle(array $payload): string
     {
-        $response = Http::paystack()->post('/transaction/initialize', $payload);
+        try {
+            $response = Http::paystack()->post('/transaction/initialize', $payload);
+        } catch (ConnectionException) {
+            throw new PaystackException(__('Could not reach the payment provider. Please try again.'));
+        }
 
         $url = $response->json('data.authorization_url');
 

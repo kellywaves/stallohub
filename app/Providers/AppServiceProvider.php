@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Actions\Moolre\DisableSandboxInProduction;
+use App\Actions\Payments\WarnAboutUnknownPaymentProvider;
 use App\Actions\Paystack\DisableTestKeysInProduction;
 use App\Http\Middleware\SetCurrentBusiness;
 use App\Models\User;
@@ -104,6 +105,7 @@ final class AppServiceProvider extends ServiceProvider
     {
         app(DisableSandboxInProduction::class)->handle();
         app(DisableTestKeysInProduction::class)->handle();
+        app(WarnAboutUnknownPaymentProvider::class)->handle();
 
         Http::macro('moolre', fn (): PendingRequest => Http::baseUrl((string) config('services.moolre.base_url'))
             ->withHeaders([

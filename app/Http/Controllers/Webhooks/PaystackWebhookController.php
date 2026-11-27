@@ -20,6 +20,11 @@ use Illuminate\Support\Str;
  */
 final class PaystackWebhookController extends Controller
 {
+    /**
+     * What is kept from events the app does not act on. Card tokens and customer details never are.
+     */
+    private const array LOGGED_FIELDS = ['id', 'status', 'reference', 'amount', 'currency', 'domain', 'reason'];
+
     public function __invoke(Request $request, ConfirmOnlinePayment $confirm): Response
     {
         $secret = (string) config('services.paystack.secret_key');
@@ -45,7 +50,7 @@ final class PaystackWebhookController extends Controller
         try {
             PaymentTransaction::query()->firstOrCreate(
                 $eventId === null ? ['id' => (string) Str::uuid()] : ['provider_event_id' => $eventId],
-                ['event' => $event !== '' ? $event : 'unknown', 'reference' => $reference, 'payload' => $request->all()],
+                ['event' => $event !== '' ? $event : 'unknown', 'reference' => $reference, 'payload' => ['event' => $event, 'data' => array_intersect_key($data, array_flip(self::LOGGED_FIELDS))]],
             );
         } catch (UniqueConstraintViolationException) {
             // The same event is being recorded by a concurrent delivery.

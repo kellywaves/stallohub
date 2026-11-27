@@ -81,3 +81,48 @@ test('checking a payment verifies it with paystack', function (): void {
         ->and($update->transactionId)->toBe('99');
     Http::assertSent(fn (Request $request): bool => $request->url() === 'https://api.paystack.co/transaction/verify/SH-1');
 });
+
+test('paystack being unreachable is a provider error, not a crash', function (string $call): void {
+    Http::fake(fn () => throw new Illuminate\Http\Client\ConnectionException('timed out'));
+    $payment = Payment::factory()->create(['provider' => PaymentProvider::Paystack]);
+    $gateway = PaymentProvider::Paystack->gateway();
+
+    expect(fn () => $call === 'start' ? $gateway->startCheckout($payment, 'https://shop.test/r', 'a@b.test') : $gateway->checkPayment($payment))
+        ->toThrow(PaystackException::class);
+})->with(['start', 'check']);
+
+test('an empty PAYMENT_PROVIDER does not switch off moolre installs that still use MOOLRE_ENABLED', function (): void {
+    $_SERVER['PAYMENT_PROVIDER'] = $_ENV['PAYMENT_PROVIDER'] = '';
+    $_SERVER['MOOLRE_ENABLED'] = $_ENV['MOOLRE_ENABLED'] = 'true';
+
+    try {
+        $services = require config_path('services.php');
+    } finally {
+        unset($_SERVER['MOOLRE_ENABLED'], $_ENV['MOOLRE_ENABLED']);
+        $_SERVER['PAYMENT_PROVIDER'] = $_ENV['PAYMENT_PROVIDER'] = '';
+    }
+
+    expect($services['moolre']['enabled'])->toBeTrue()
+        ->and($services['paystack']['enabled'])->toBeFalse();
+});
+
+test('PAYMENT_PROVIDER is read case-insensitively', function (): void {
+    $_SERVER['PAYMENT_PROVIDER'] = $_ENV['PAYMENT_PROVIDER'] = ' Paystack ';
+
+    try {
+        $services = require config_path('services.php');
+    } finally {
+        $_SERVER['PAYMENT_PROVIDER'] = $_ENV['PAYMENT_PROVIDER'] = '';
+    }
+
+    expect($services['paystack']['enabled'])->toBeTrue();
+});
+
+test('an unknown PAYMENT_PROVIDER is logged loudly', function (): void {
+    Illuminate\Support\Facades\Log::spy();
+    config(['services.payments.provider' => 'stripe']);
+
+    app(App\Actions\Payments\WarnAboutUnknownPaymentProvider::class)->handle();
+
+    Illuminate\Support\Facades\Log::shouldHaveReceived('critical')->once();
+});

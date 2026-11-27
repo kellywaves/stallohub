@@ -193,3 +193,35 @@ test('pages name the active payment provider, or none when online payments are o
     config(['services.moolre.enabled' => false]);
     $this->get(route('home'))->assertInertia(fn (Inertia\Testing\AssertableInertia $page) => $page->where('paymentProvider', null));
 });
+
+test('other paystack events are logged without card tokens or customer details', function (): void {
+    sendPaystackWebhook([
+        'event' => 'charge.dispute.create',
+        'data' => [
+            'id' => 77,
+            'status' => 'awaiting-merchant-feedback',
+            'transaction' => ['reference' => 'SH-1', 'authorization' => ['authorization_code' => 'AUTH_reusable']],
+            'authorization' => ['authorization_code' => 'AUTH_reusable', 'last4' => '4081'],
+            'customer' => ['email' => 'ama@example.com'],
+        ],
+    ])->assertOk();
+
+    $payload = PaymentTransaction::query()->where('event', 'charge.dispute.create')->sole()->payload;
+
+    expect(json_encode($payload))->not->toContain('AUTH_reusable')
+        ->not->toContain('ama@example.com')
+        ->and($payload['data']['id'])->toBe(77);
+});
+
+test('a paystack checkout no webhook settled is confirmed by the scheduled check', function (): void {
+    $payment = startPaystackCheckout($this->order);
+    Http::fake(['api.paystack.co/transaction/verify/*' => Http::response([
+        'status' => true, 'message' => 'Verified', 'data' => paystackCharge($payment)['data'],
+    ])]);
+    $this->travel(11)->minutes();
+
+    $this->artisan('payments:settle-requests')->assertSuccessful();
+
+    expect($payment->refresh()->status)->toBe(PaymentAttemptStatus::Success)
+        ->and($this->order->refresh()->payment_status)->toBe(PaymentStatus::Paid);
+});

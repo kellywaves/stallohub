@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Actions\Paystack;
 
 use App\Exceptions\PaystackException;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
 
 final readonly class VerifyPaystackTransaction
@@ -18,7 +19,11 @@ final readonly class VerifyPaystackTransaction
      */
     public function handle(string $reference): array
     {
-        $response = Http::paystack()->get('/transaction/verify/'.rawurlencode($reference));
+        try {
+            $response = Http::paystack()->get('/transaction/verify/'.rawurlencode($reference));
+        } catch (ConnectionException) {
+            throw new PaystackException(__('Could not reach the payment provider.'));
+        }
 
         if (! $response->successful() || $response->json('status') !== true || ! is_array($response->json('data'))) {
             throw PaystackException::fromResponse($response, __('Could not confirm the payment with Paystack.'));
