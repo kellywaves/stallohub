@@ -66,6 +66,10 @@ return [
 
         // Moolre needs an email for every payment link; customers without one get an address on this domain.
         'customer_email_domain' => env('MOOLRE_CUSTOMER_EMAIL_DOMAIN', 'customers.stallohub.com'),
+
+        // Moolre's charge on each payment (percent) and on each payout (cedis); deducted from the vendor's payout.
+        'fee_percent' => (float) env('MOOLRE_FEE_PERCENT', 0),
+        'transfer_fee' => (string) env('MOOLRE_TRANSFER_FEE', '0'),
     ],
 
     'payments' => [
@@ -78,11 +82,18 @@ return [
         'secret_key' => env('PAYSTACK_SECRET_KEY'),
         'public_key' => env('PAYSTACK_PUBLIC_KEY'),
         'base_url' => env('PAYSTACK_BASE_URL', 'https://api.paystack.co'),
+
+        // Paystack's charge on each payment (percent) and on each payout (cedis); deducted from the vendor's payout.
+        'fee_percent' => (float) env('PAYSTACK_FEE_PERCENT', 0),
+        'transfer_fee' => (string) env('PAYSTACK_TRANSFER_FEE', '0'),
     ],
 
     'payouts' => [
         // Share of each online payment the platform keeps; the rest can be requested as a payout.
         'commission_percent' => (float) env('PLATFORM_COMMISSION_PERCENT', 0),
+
+        // Days after delivery the customer has to report a missing order before the vendor is paid.
+        'release_after_days' => (int) env('PAYOUT_RELEASE_AFTER_DAYS', 3),
     ],
 
     // Linked from the footer of the emails the app sends.

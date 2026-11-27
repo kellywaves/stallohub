@@ -8,8 +8,6 @@ use App\Enums\PaymentMethod;
 use App\Enums\PaymentProvider;
 use App\Enums\PaymentStatus;
 use App\Models\Business;
-use App\Models\Order;
-use App\Models\Payment;
 use App\Models\PaymentTransaction;
 use App\Models\Product;
 use Illuminate\Support\Facades\Http;
@@ -29,50 +27,6 @@ beforeEach(function (): void {
         PaymentMethod::Cash,
     );
 });
-
-function startPaystackCheckout(Order $order): Payment
-{
-    Http::fake(['api.paystack.co/transaction/initialize' => Http::response([
-        'status' => true, 'message' => 'Authorization URL created',
-        'data' => ['authorization_url' => 'https://checkout.paystack.com/abc123'],
-    ])]);
-
-    test()->post(route('public-orders.payments.store', $order->public_token))
-        ->assertRedirect('https://checkout.paystack.com/abc123');
-
-    return $order->payments()->where('status', PaymentAttemptStatus::Pending)->sole();
-}
-
-/**
- * @return array<string, mixed>
- */
-function paystackCharge(Payment $payment, array $data = [], string $event = 'charge.success'): array
-{
-    return [
-        'event' => $event,
-        'data' => [
-            'id' => 4099260516,
-            'status' => $event === 'charge.success' ? 'success' : 'failed',
-            'reference' => $payment->reference,
-            'amount' => 30000,
-            'currency' => 'GHS',
-            'channel' => 'mobile_money',
-            ...$data,
-        ],
-    ];
-}
-
-function sendPaystackWebhook(array $body, ?string $secret = 'sk_live_secret'): Illuminate\Testing\TestResponse
-{
-    $raw = json_encode($body, JSON_THROW_ON_ERROR);
-    $headers = ['CONTENT_TYPE' => 'application/json'];
-
-    if ($secret !== null) {
-        $headers['HTTP_X_PAYSTACK_SIGNATURE'] = hash_hmac('sha512', $raw, $secret);
-    }
-
-    return test()->call('POST', route('webhooks.paystack'), [], [], [], $headers, $raw);
-}
 
 test('paying sends the customer to a paystack checkout for the order total', function (): void {
     $payment = startPaystackCheckout($this->order);

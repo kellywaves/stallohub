@@ -209,6 +209,14 @@ final class Business extends Model implements HasMedia
     }
 
     /**
+     * @return HasMany<OrderPayout, $this>
+     */
+    public function orderPayouts(): HasMany
+    {
+        return $this->hasMany(OrderPayout::class);
+    }
+
+    /**
      * @return HasMany<Payment, $this>
      */
     public function payments(): HasMany
