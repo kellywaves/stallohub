@@ -1,6 +1,6 @@
 import { Form } from '@inertiajs/react';
 import { PackageCheck, PackageX } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import InputError from '@/components/input-error';
 import type { OrderReceipt as Receipt } from '@/components/public-order/types';
 import { Button } from '@/components/ui/button';
@@ -21,6 +21,17 @@ export default function OrderReceipt({
     receipt: Receipt;
 }) {
     const [reporting, setReporting] = useState(false);
+
+    // The code arrives in the link from the text message; take it out of the address bar so it is
+    // not kept in history or shared along with the page.
+    useEffect(() => {
+        const url = new URL(window.location.href);
+
+        if (url.searchParams.has('receipt')) {
+            url.searchParams.delete('receipt');
+            window.history.replaceState(window.history.state, '', url);
+        }
+    }, []);
 
     if (receipt.state === 'confirmed') {
         return (
