@@ -7,6 +7,7 @@ namespace App\Actions;
 use App\Actions\Moolre\ChargeMoolreMobileMoney;
 use App\Enums\MobileMoneyNetwork;
 use App\Enums\PaymentAttemptStatus;
+use App\Enums\PaymentProvider;
 use App\Exceptions\InvalidOrderTransition;
 use App\Exceptions\MoolreException;
 use App\Models\Order;
@@ -61,6 +62,11 @@ final readonly class RequestOrderPayment
         $payment = DB::transaction(function () use ($order, $phone, $network, $requestedBy): Payment {
             $this->lockOrder->handle($order);
 
+            // Mobile money prompts are sent through Moolre only; with Paystack active, customers pay from the order link.
+            if (PaymentProvider::active() !== PaymentProvider::Moolre) {
+                throw new InvalidOrderTransition(__('Online payment is not available right now. Pay as agreed with the shop.'));
+            }
+
             if (self::waitingOn($order) !== null) {
                 throw new InvalidOrderTransition(__('A payment request is already waiting for the customer. Give them a few minutes to approve it.'));
             }
@@ -69,7 +75,7 @@ final readonly class RequestOrderPayment
                 throw new InvalidOrderTransition(__('Too many payment requests for this order. Share the order link instead, or try again later.'));
             }
 
-            $payment = $this->openPayment->handle($order, [
+            $payment = $this->openPayment->handle($order, PaymentProvider::Moolre, [
                 'payment_request' => [
                     'phone' => $phone,
                     'network' => $network->value,

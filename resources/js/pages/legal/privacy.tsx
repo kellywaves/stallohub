@@ -61,7 +61,7 @@ export default function Privacy() {
                     <li>
                         Your orders: items, prices, notes, and the payment
                         status and reference. We never receive your card number
-                        or mobile money PIN; Moolre handles those.
+                        or mobile money PIN; our payment provider handles those.
                     </li>
                 </ul>
                 <p>
@@ -78,8 +78,8 @@ export default function Privacy() {
                         deliver orders.
                     </li>
                     <li>
-                        To process payments through Moolre and pay businesses
-                        the payouts they request.
+                        To process payments through our payment provider and pay
+                        businesses the payouts they request.
                     </li>
                     <li>
                         To send you messages about your account and orders by
@@ -104,8 +104,8 @@ export default function Privacy() {
                         it can fulfil it.
                     </li>
                     <li>
-                        <strong>Moolre</strong>, which processes online
-                        payments.
+                        <strong>Moolre</strong> or <strong>Paystack</strong>,
+                        whichever processes online payments at the time.
                     </li>
                     <li>
                         <strong>Arkesel</strong>, which delivers our text

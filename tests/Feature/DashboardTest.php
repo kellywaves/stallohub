@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Enums\BusinessStatus;
 use App\Enums\OrderStatus;
+use App\Enums\PaymentProvider;
 use App\Enums\PaymentStatus;
 use App\Models\Business;
 use App\Models\Order;
@@ -130,7 +131,7 @@ test('the owner payout summary shows the online balance after commission and pen
     $business = Business::factory()->create(['currency' => 'GHS']);
     $owner = createBusinessUser($business, Role::BUSINESS_OWNER);
     Payment::factory()->for(Order::factory()->for($business)->state(['total' => '200.00']))->successful()
-        ->create(['provider' => Payment::PROVIDER_MOOLRE, 'amount' => '200.00']);
+        ->create(['provider' => PaymentProvider::Moolre, 'amount' => '200.00']);
     PayoutRequest::factory()->for($business)->pending()->create(['amount' => '50.00']);
 
     $this->actingAs($owner)->get(route('dashboard'))
@@ -148,7 +149,7 @@ test('the dashboard commission matches the payout balance to the pesewa', functi
     $business = Business::factory()->create(['currency' => 'GHS']);
     $owner = createBusinessUser($business, Role::BUSINESS_OWNER);
     Payment::factory()->for(Order::factory()->for($business)->state(['total' => '10.05']))->successful()
-        ->create(['provider' => Payment::PROVIDER_MOOLRE, 'amount' => '10.05']);
+        ->create(['provider' => PaymentProvider::Moolre, 'amount' => '10.05']);
 
     $this->actingAs($owner)->get(route('dashboard'))
         ->assertInertia(fn (Assert $page): Assert => $page->loadDeferredProps(fn (Assert $reload): Assert => $reload

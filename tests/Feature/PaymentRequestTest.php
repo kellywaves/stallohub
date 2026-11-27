@@ -7,10 +7,10 @@ use App\Actions\MarkOrderPaid;
 use App\Enums\MobileMoneyNetwork;
 use App\Enums\PaymentAttemptStatus;
 use App\Enums\PaymentMethod;
+use App\Enums\PaymentProvider;
 use App\Enums\PaymentStatus;
 use App\Models\Business;
 use App\Models\Order;
-use App\Models\Payment;
 use App\Models\Product;
 use App\Models\Role;
 use App\Models\User;
@@ -105,7 +105,7 @@ test('a prompt replaces an unfinished checkout, and only one prompt can wait at 
     $checkout = $this->order->payments()->create([
         'business_id' => $this->business->id,
         'reference' => 'SH-checkout',
-        'provider' => Payment::PROVIDER_MOOLRE,
+        'provider' => PaymentProvider::Moolre,
         'amount' => $this->order->total,
         'currency' => 'GHS',
         'status' => PaymentAttemptStatus::Pending,
@@ -140,6 +140,7 @@ test('a prompt is refused when the order cannot be paid online', function (Closu
     Http::assertNothingSent();
 })->with([
     'online payments switched off' => fn () => configureMoolre(['enabled' => false]),
+    'paystack is the active provider' => fn () => configurePaystack(),
     'already paid' => fn (Order $order) => app(MarkOrderPaid::class)->handle($order),
 ]);
 
@@ -285,4 +286,11 @@ test('expired prompts are settled on a schedule even when nobody opens the order
     $this->artisan('payments:settle-requests')->assertSuccessful();
 
     expect($this->order->refresh()->payment_status)->toBe(PaymentStatus::Paid);
+});
+
+test('staff are not offered a mobile money prompt while paystack is the active provider', function (): void {
+    configurePaystack();
+
+    $this->actingAs($this->staff)->get(route('orders.show', $this->order))
+        ->assertInertia(fn (Assert $page) => $page->where('actions.can_request_payment', false));
 });

@@ -5,9 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Storefront;
 
 use App\Actions\ConfirmOnlinePayment;
-use App\Actions\Moolre\CheckMoolrePayment;
 use App\Enums\PaymentAttemptStatus;
-use App\Exceptions\MoolreException;
+use App\Exceptions\PaymentProviderException;
 use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Models\Payment;
@@ -24,20 +23,20 @@ final class OnlinePaymentReturnController extends Controller
 {
     private const int CHECK_EVERY_SECONDS = 15;
 
-    public function __invoke(Order $order, CheckMoolrePayment $check, ConfirmOnlinePayment $confirm): RedirectResponse
+    public function __invoke(Order $order, ConfirmOnlinePayment $confirm): RedirectResponse
     {
-        $payment = $order->payments()->where('provider', Payment::PROVIDER_MOOLRE)->latest()->first();
+        $payment = $order->payments()->latest()->first();
 
         if ($payment === null) {
             return to_route('public-orders.show', $order->public_token);
         }
 
         // Customers refresh this page while they wait; Moolre is asked at most once per window.
-        if ($payment->status === PaymentAttemptStatus::Pending && Cache::add("moolre-status-check:{$payment->id}", true, self::CHECK_EVERY_SECONDS)) {
+        if ($payment->status === PaymentAttemptStatus::Pending && Cache::add("payment-status-check:{$payment->id}", true, self::CHECK_EVERY_SECONDS)) {
             try {
-                $status = $check->handle($payment->reference);
-                $payment = $confirm->handle($payment->reference, $status['raw'], 'return.check') ?? $payment;
-            } catch (MoolreException) {
+                $update = $payment->provider->gateway()->checkPayment($payment);
+                $payment = $confirm->handle($payment->reference, $update, 'return.check') ?? $payment;
+            } catch (PaymentProviderException) {
                 // Moolre could not answer; the webhook or a later visit settles it.
             }
         }

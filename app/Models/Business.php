@@ -8,6 +8,7 @@ use App\Actions\GenerateBusinessOrderPrefix;
 use App\Enums\BusinessStatus;
 use App\Enums\BusinessType;
 use App\Enums\MobileMoneyNetwork;
+use App\Enums\PaymentProvider;
 use App\Enums\PayoutMethod;
 use Carbon\CarbonImmutable;
 use Database\Factories\BusinessFactory;
@@ -96,9 +97,7 @@ final class Business extends Model implements HasMedia
      */
     public static function onlinePaymentsEnabled(): bool
     {
-        return (bool) config('services.moolre.enabled')
-            && self::moolreConfigured()
-            && filled(config('services.moolre.webhook_secret'));
+        return PaymentProvider::active() !== null;
     }
 
     /**

@@ -7,6 +7,7 @@ namespace App\Models;
 use App\Concerns\CalculatesMoney;
 use App\Enums\PaymentAttemptStatus;
 use App\Enums\PaymentMethod;
+use App\Enums\PaymentProvider;
 use App\Enums\RefundStatus;
 use Carbon\CarbonImmutable;
 use Database\Factories\PaymentFactory;
@@ -27,7 +28,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $business_id
  * @property string $order_id
  * @property string $reference
- * @property string $provider
+ * @property PaymentProvider $provider
  * @property string $amount
  * @property string $currency
  * @property PaymentMethod|null $method
@@ -63,8 +64,6 @@ final class Payment extends Model
     use HasFactory;
 
     use HasUuids;
-
-    public const string PROVIDER_MOOLRE = 'moolre';
 
     /**
      * @return BelongsTo<Business, $this>
@@ -189,6 +188,7 @@ final class Payment extends Model
     {
         return [
             'amount' => 'decimal:2',
+            'provider' => PaymentProvider::class,
             'method' => PaymentMethod::class,
             'status' => PaymentAttemptStatus::class,
             'metadata' => 'array',

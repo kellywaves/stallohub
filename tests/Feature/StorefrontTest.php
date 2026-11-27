@@ -8,6 +8,7 @@ use App\Enums\InventoryTransactionType;
 use App\Enums\OrderSource;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentMethod;
+use App\Enums\PaymentProvider;
 use App\Models\Business;
 use App\Models\Coupon;
 use App\Models\Customer;
@@ -147,6 +148,19 @@ test('paying online sends the customer to the moolre checkout', function (): voi
 
     // Online payers are only texted once the payment goes through.
     Notification::assertNothingSent();
+});
+
+test('paying online goes through paystack when paystack is the active provider', function (): void {
+    configurePaystack();
+    Http::fake(['api.paystack.co/transaction/initialize' => Http::response([
+        'status' => true, 'message' => 'Authorization URL created',
+        'data' => ['authorization_url' => 'https://checkout.paystack.com/store123'],
+    ])]);
+
+    $this->post(route('storefront.orders.store', $this->business), checkoutPayload($this->variation->id, ['payment_option' => 'online']))
+        ->assertRedirect('https://checkout.paystack.com/store123');
+
+    expect(Order::query()->sole()->payments()->sole()->provider)->toBe(PaymentProvider::Paystack);
 });
 
 test('online payment is refused and not offered while it is switched off', function (): void {

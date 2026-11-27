@@ -8,7 +8,7 @@ use App\Actions\PlaceStorefrontOrder;
 use App\Actions\StartOrderPayment;
 use App\Enums\BusinessStatus;
 use App\Exceptions\InvalidOrderTransition;
-use App\Exceptions\MoolreException;
+use App\Exceptions\PaymentProviderException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreStorefrontOrderRequest;
 use App\Models\Business;
@@ -49,8 +49,8 @@ final class StorefrontOrderController extends Controller
 
         try {
             return Inertia::location($startPayment->handle($order));
-        } catch (MoolreException|InvalidOrderTransition $exception) {
-            $message = $exception instanceof MoolreException ? $exception->customerMessage() : $exception->getMessage();
+        } catch (PaymentProviderException|InvalidOrderTransition $exception) {
+            $message = $exception instanceof PaymentProviderException ? $exception->customerMessage() : $exception->getMessage();
 
             Inertia::flash('toast', ['type' => 'error', 'message' => $message]);
 

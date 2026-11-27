@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Actions;
 
+use App\Actions\Payments\PaymentUpdate;
 use App\Concerns\CalculatesMoney;
 use App\Enums\PaymentAttemptStatus;
 use App\Enums\PaymentMethod;
@@ -15,7 +16,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
 /**
- * Applies what Moolre says about a payment, from the webhook or from a status check. Both can
+ * Applies what the provider says about a payment, from the webhook or from a status check. Both can
  * arrive for the same payment, in any order, more than once: only the first success counts, and
  * a webhook event already seen (same event id) is ignored.
  *
@@ -32,11 +33,12 @@ final readonly class ConfirmOnlinePayment
     }
 
     /**
-     * @param  array<string, mixed>  $data  Moolre's payment data: txstatus (0 pending, 1 success, 2 failed), amount, transactionid.
+     * @param  PaymentUpdate  $update  What the provider says, from its webhook or a status check.
      */
-    public function handle(string $reference, array $data, string $event, ?string $eventId = null): ?Payment
+    public function handle(string $reference, PaymentUpdate $update, string $event, ?string $eventId = null): ?Payment
     {
         // Moolre still sends a deprecated callback "secret"; it is never stored.
+        $data = $update->payload;
         unset($data['secret']);
 
         if ($eventId !== null && PaymentTransaction::query()->where('provider_event_id', $eventId)->exists()) {
@@ -44,12 +46,12 @@ final readonly class ConfirmOnlinePayment
         }
 
         // A status check (no event id) that only says "still pending" changes nothing: not worth a log row.
-        if ($eventId === null && (int) ($data['txstatus'] ?? 0) === 0) {
+        if ($eventId === null && $update->status === PaymentAttemptStatus::Pending) {
             return Payment::query()->where('reference', $reference)->first();
         }
 
         try {
-            return DB::transaction(function () use ($reference, $data, $event, $eventId): ?Payment {
+            return DB::transaction(function () use ($reference, $update, $data, $event, $eventId): ?Payment {
                 $payment = Payment::query()->with('order.business')->where('reference', $reference)->lockForUpdate()->first();
 
                 $log = PaymentTransaction::query()->create([
@@ -61,12 +63,19 @@ final readonly class ConfirmOnlinePayment
                 ]);
 
                 if ($payment === null) {
-                    Log::warning('Moolre sent a payment we have no record of.', ['reference' => $reference, 'event' => $event]);
+                    Log::warning('A provider sent a payment we have no record of.', ['provider' => $update->provider->value, 'reference' => $reference, 'event' => $event]);
 
                     return null;
                 }
 
-                $this->apply($payment, $data);
+                // Only the provider that started the payment can settle it.
+                if ($payment->provider !== $update->provider) {
+                    Log::warning('A provider sent an update for a payment started with another provider.', ['provider' => $update->provider->value, 'reference' => $reference, 'event' => $event]);
+
+                    return $payment;
+                }
+
+                $this->apply($payment, $update);
 
                 $log->update(['processed_at' => now()]);
 
@@ -81,40 +90,44 @@ final readonly class ConfirmOnlinePayment
     /**
      * @param  array<string, mixed>  $data
      */
-    private function apply(Payment $payment, array $data): void
+    private function apply(Payment $payment, PaymentUpdate $update): void
     {
         if ($payment->status === PaymentAttemptStatus::Success) {
             return;
         }
 
-        $txstatus = (int) ($data['txstatus'] ?? 0);
-
-        if ($txstatus === 2) {
+        if ($update->status === PaymentAttemptStatus::Failed) {
             $payment->update(['status' => PaymentAttemptStatus::Failed]);
 
             return;
         }
 
-        if ($txstatus !== 1) {
+        if ($update->status !== PaymentAttemptStatus::Success) {
             return;
         }
 
-        $paidMinor = isset($data['amount']) && is_numeric($data['amount']) ? (int) round((float) $data['amount'] * 100) : -1;
+        $paidMinor = is_numeric($update->amount) ? (int) round((float) $update->amount * 100) : -1;
         $isPaymentRequest = isset($payment->metadata['payment_request']);
 
         $payment->update([
             'status' => PaymentAttemptStatus::Success,
             'paid_at' => now(),
-            'provider_transaction_id' => isset($data['transactionid']) ? (string) $data['transactionid'] : null,
+            'provider_transaction_id' => $update->transactionId,
             'method' => $isPaymentRequest ? PaymentMethod::MobileMoney : null,
             'metadata' => [
                 ...($payment->metadata ?? []),
-                'paid_amount' => $data['amount'] ?? null,
-                'payer' => $data['payer'] ?? null,
+                'paid_amount' => $update->amount,
+                'payer' => $update->payer,
             ],
         ]);
 
         $order = $payment->order;
+
+        if ($update->currency !== null && $update->currency !== $payment->currency) {
+            $this->flagForRefund($payment, __('The payment was made in a different currency from the order.'));
+
+            return;
+        }
 
         if ($paidMinor !== self::toMinor($payment->amount) || $order->total !== $payment->amount) {
             $this->flagForRefund($payment, __('The amount paid does not match the order total.'));

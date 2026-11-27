@@ -6,13 +6,12 @@ namespace App\Exceptions;
 
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Log;
-use RuntimeException;
 
 /**
  * Moolre refused a request or could not be reached. The message is Moolre's own wording, fine for
  * staff; customers get customerMessage() instead, and the original is logged.
  */
-final class MoolreException extends RuntimeException
+final class MoolreException extends PaymentProviderException
 {
     public ?string $moolreCode = null;
 

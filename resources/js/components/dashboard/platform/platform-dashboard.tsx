@@ -333,7 +333,7 @@ export function PlatformDashboard({
                                     </CardTitle>
                                 </div>
                                 <CardDescription className="text-xs">
-                                    Moolre payment success rates & refund ledger
+                                    Online payment success rates & refund ledger
                                 </CardDescription>
                             </div>
                             <div className="flex items-center gap-3">

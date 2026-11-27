@@ -35,12 +35,12 @@ interface Props {
     payment: Payment;
     /** Link to the order, when the viewer can open it. */
     orderHref?: string;
-    /** Super-admins also see Moolre's raw payloads. */
+    /** Super-admins also see the provider's raw payloads. */
     showRawData?: boolean;
 }
 
 /**
- * One payment attempt: what was charged, the refund if one is owed, and every event Moolre sent.
+ * One payment attempt: what was charged, the refund if one is owed, and every event the provider sent.
  */
 export default function PaymentDetail({
     payment,
@@ -63,7 +63,7 @@ export default function PaymentDetail({
                     <CardHeader>
                         <CardTitle>Charge</CardTitle>
                         <CardDescription>
-                            What Moolre reported for this payment.
+                            What the provider reported for this payment.
                         </CardDescription>
                     </CardHeader>
                     <CardContent>
@@ -74,7 +74,7 @@ export default function PaymentDetail({
                             </Row>
                             <Row label="Method">{payment.method}</Row>
                             <Row label="Paid from">{payment.charge.payer}</Row>
-                            <Row label="Moolre transaction">
+                            <Row label="Provider transaction">
                                 {payment.charge.transaction_id}
                             </Row>
                             <Row label="Network reference">
@@ -96,8 +96,8 @@ export default function PaymentDetail({
                     <CardContent>
                         {payment.timeline.length === 0 ? (
                             <p className="text-sm text-muted-foreground">
-                                Nothing from Moolre yet. The customer may not
-                                have finished checkout.
+                                Nothing from the provider yet. The customer may
+                                not have finished checkout.
                             </p>
                         ) : (
                             <ol className="grid gap-4 border-l pl-4">
@@ -155,7 +155,7 @@ export default function PaymentDetail({
                                     {payment.reference}
                                 </span>
                             </Row>
-                            <Row label="Moolre ID">
+                            <Row label="Provider ID">
                                 {payment.provider_transaction_id}
                             </Row>
                             <Row label="Started">
@@ -243,8 +243,9 @@ function RefundCard({
                                     Send {money(payment.refund_amount)} back to{' '}
                                     {payment.order?.customer?.name ??
                                         'the customer'}{' '}
-                                    from the Moolre wallet first, then enter the
-                                    transfer reference. This can't be undone.
+                                    from the provider account first, then enter
+                                    the transfer reference. This can't be
+                                    undone.
                                 </DialogDescription>
                             </DialogHeader>
                             <Form

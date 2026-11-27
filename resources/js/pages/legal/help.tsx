@@ -11,6 +11,7 @@ import {
 import { Button } from '@/components/ui/button';
 import {
     supportMailto,
+    usePaymentProvider,
     useSubscriptionTerms,
     useSupportEmail,
 } from '@/lib/support';
@@ -20,6 +21,7 @@ import { show as trackOrder } from '@/routes/order-tracking';
 type Question = { question: string; answer: ReactNode };
 
 export default function Help() {
+    const paymentProvider = usePaymentProvider();
     const supportEmail = useSupportEmail();
     const fee = useSubscriptionTerms();
 
@@ -62,9 +64,12 @@ export default function Help() {
             question: 'Is it safe to pay online?',
             answer: (
                 <>
-                    Yes. Online payments are processed by Moolre, a licensed
-                    payment provider. StalloHub never sees your card number or
-                    your mobile money PIN.
+                    Yes. Online payments are processed by{' '}
+                    {paymentProvider
+                        ? `${paymentProvider}, a licensed payment provider`
+                        : 'a licensed payment provider'}
+                    . StalloHub never sees your card number or your mobile money
+                    PIN.
                 </>
             ),
         },

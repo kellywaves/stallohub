@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Actions;
 
 use App\Enums\PaymentAttemptStatus;
+use App\Enums\PaymentProvider;
 use App\Exceptions\InvalidOrderTransition;
 use App\Models\Order;
 use App\Models\Payment;
@@ -28,9 +29,9 @@ final readonly class OpenOnlinePayment
      *
      * @throws InvalidOrderTransition when the order cannot be paid (closed, already paid, or online payments are off).
      */
-    public function handle(Order $order, array $metadata = []): Payment
+    public function handle(Order $order, PaymentProvider $provider, array $metadata = []): Payment
     {
-        return DB::transaction(function () use ($order, $metadata): Payment {
+        return DB::transaction(function () use ($order, $provider, $metadata): Payment {
             $this->lockOrder->handle($order);
 
             if ($order->status->isFinal() || $order->isPaid()) {
@@ -46,7 +47,7 @@ final readonly class OpenOnlinePayment
             return $order->payments()->create([
                 'business_id' => $order->business_id,
                 'reference' => 'SH-'.$order->order_number.'-'.Str::upper(Str::random(10)),
-                'provider' => Payment::PROVIDER_MOOLRE,
+                'provider' => $provider,
                 'amount' => $order->total,
                 'currency' => $order->business->currency ?? 'GHS',
                 'status' => PaymentAttemptStatus::Pending,

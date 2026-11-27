@@ -6,6 +6,7 @@ namespace Database\Factories;
 
 use App\Enums\PaymentAttemptStatus;
 use App\Enums\PaymentMethod;
+use App\Enums\PaymentProvider;
 use App\Models\Order;
 use App\Models\Payment;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -27,7 +28,7 @@ final class PaymentFactory extends Factory
             'order_id' => Order::factory(),
             'business_id' => fn (array $attributes): string => Order::query()->findOrFail($attributes['order_id'])->business_id,
             'reference' => 'SH-'.Str::upper(Str::random(12)),
-            'provider' => Payment::PROVIDER_MOOLRE,
+            'provider' => PaymentProvider::Moolre,
             'amount' => fn (array $attributes): string => Order::query()->findOrFail($attributes['order_id'])->total,
             'currency' => 'GHS',
             'method' => PaymentMethod::MobileMoney,

@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Actions\Moolre\DisableSandboxInProduction;
+use App\Actions\Payments\WarnAboutUnknownPaymentProvider;
+use App\Actions\Paystack\DisableTestKeysInProduction;
 use App\Http\Middleware\SetCurrentBusiness;
 use App\Models\User;
 use App\Notifications\Channels\SmsChannel;
@@ -28,6 +30,7 @@ use Mirror\Events\ImpersonationStopped;
 use RalphJSmit\Laravel\SEO\Facades\SEOManager;
 use RalphJSmit\Laravel\SEO\TagCollection;
 use RalphJSmit\Laravel\SEO\Tags\TitleTag;
+use Throwable;
 
 final class AppServiceProvider extends ServiceProvider
 {
@@ -93,10 +96,16 @@ final class AppServiceProvider extends ServiceProvider
     /**
      * Http::moolre() is a client pointed at the Moolre API with the public key, which is all
      * collections and status checks need. Nothing is retried: Moolre dedupes on Idempotency-Key.
+     *
+     * Http::paystack() is a client already pointed at the Paystack API with the secret key. Only
+     * reads are retried: a repeated POST reuses its reference, so Paystack answers "Duplicate
+     * Transaction Reference" and hides why the first one failed.
      */
     private function configureHttpClients(): void
     {
         app(DisableSandboxInProduction::class)->handle();
+        app(DisableTestKeysInProduction::class)->handle();
+        app(WarnAboutUnknownPaymentProvider::class)->handle();
 
         Http::macro('moolre', fn (): PendingRequest => Http::baseUrl((string) config('services.moolre.base_url'))
             ->withHeaders([
@@ -106,6 +115,13 @@ final class AppServiceProvider extends ServiceProvider
             ->acceptJson()
             ->asJson()
             ->timeout(15));
+
+        Http::macro('paystack', fn (): PendingRequest => Http::baseUrl((string) config('services.paystack.base_url'))
+            ->withToken((string) config('services.paystack.secret_key'))
+            ->acceptJson()
+            ->asJson()
+            ->timeout(20)
+            ->retry(2, 250, fn (Throwable $exception, PendingRequest $request, ?string $method): bool => $method === 'GET', throw: false));
 
     }
 

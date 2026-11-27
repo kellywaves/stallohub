@@ -100,8 +100,9 @@ export default function Terms() {
                 <ul>
                     <li>
                         Online payments (mobile money and card) are processed by
-                        Moolre and are also subject to Moolre's terms. StalloHub
-                        collects them on the business's behalf.
+                        our payment provider, Moolre or Paystack, and are also
+                        subject to that provider's terms. StalloHub collects
+                        them on the business's behalf.
                     </li>
                     <li>
                         Businesses request payouts of their online sales from

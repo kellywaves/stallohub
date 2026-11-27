@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Webhooks;
 
 use App\Actions\ConfirmOnlinePayment;
+use App\Actions\Payments\PaymentUpdate;
 use App\Http\Controllers\Controller;
 use App\Models\PaymentTransaction;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -47,7 +48,7 @@ final class MoolreWebhookController extends Controller
             $hookEventId = is_string($hookEventId) && $hookEventId !== '' ? $hookEventId : null;
 
             if ($reference !== null && in_array($hookEvent, ['payment.succeeded', 'payment.failed'], true)) {
-                $confirm->handle($reference, $data, $hookEvent, $hookEventId);
+                $confirm->handle($reference, PaymentUpdate::fromMoolre($data), $hookEvent, $hookEventId);
 
                 continue;
             }

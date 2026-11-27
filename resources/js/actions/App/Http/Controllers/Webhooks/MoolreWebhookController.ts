@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Webhooks\MoolreWebhookController::__invoke
-* @see app/Http/Controllers/Webhooks/MoolreWebhookController.php:26
+* @see app/Http/Controllers/Webhooks/MoolreWebhookController.php:27
 * @route '/webhooks/moolre'
 */
 const MoolreWebhookController = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ MoolreWebhookController.definition = {
 
 /**
 * @see \App\Http\Controllers\Webhooks\MoolreWebhookController::__invoke
-* @see app/Http/Controllers/Webhooks/MoolreWebhookController.php:26
+* @see app/Http/Controllers/Webhooks/MoolreWebhookController.php:27
 * @route '/webhooks/moolre'
 */
 MoolreWebhookController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ MoolreWebhookController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Webhooks\MoolreWebhookController::__invoke
-* @see app/Http/Controllers/Webhooks/MoolreWebhookController.php:26
+* @see app/Http/Controllers/Webhooks/MoolreWebhookController.php:27
 * @route '/webhooks/moolre'
 */
 MoolreWebhookController.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ MoolreWebhookController.post = (options?: RouteQueryOptions): RouteDefinition<'p
 
 /**
 * @see \App\Http\Controllers\Webhooks\MoolreWebhookController::__invoke
-* @see app/Http/Controllers/Webhooks/MoolreWebhookController.php:26
+* @see app/Http/Controllers/Webhooks/MoolreWebhookController.php:27
 * @route '/webhooks/moolre'
 */
 const MoolreWebhookControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ const MoolreWebhookControllerForm = (options?: RouteQueryOptions): RouteFormDefi
 
 /**
 * @see \App\Http\Controllers\Webhooks\MoolreWebhookController::__invoke
-* @see app/Http/Controllers/Webhooks/MoolreWebhookController.php:26
+* @see app/Http/Controllers/Webhooks/MoolreWebhookController.php:27
 * @route '/webhooks/moolre'
 */
 MoolreWebhookControllerForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

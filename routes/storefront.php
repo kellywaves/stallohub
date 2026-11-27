@@ -21,6 +21,7 @@ use App\Http\Controllers\Storefront\StorefrontController;
 use App\Http\Controllers\Storefront\StorefrontCouponCheckController;
 use App\Http\Controllers\Storefront\StorefrontOrderController;
 use App\Http\Controllers\Webhooks\MoolreWebhookController;
+use App\Http\Controllers\Webhooks\PaystackWebhookController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('shops', [ShopDirectoryController::class, 'index'])->middleware('throttle:60,1')->name('shops.index');
@@ -46,6 +47,7 @@ Route::middleware('throttle:60,1')->prefix('o/{order:public_token}')->name('publ
 });
 
 Route::post('webhooks/moolre', MoolreWebhookController::class)->name('webhooks.moolre');
+Route::post('webhooks/paystack', PaystackWebhookController::class)->name('webhooks.paystack');
 
 Route::middleware('throttle:20,1')->prefix('invitations/{token}')->name('invitations.')->group(function (): void {
     Route::get('/', [BusinessInvitationController::class, 'show'])->name('show');
