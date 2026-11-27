@@ -28,6 +28,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $commission
  * @property string $fee
  * @property string $net
+ * @property string|null $customer_phone
  * @property OrderPayoutStatus $status
  * @property CarbonImmutable|null $delivered_at
  * @property CarbonImmutable|null $release_due_at
@@ -52,7 +53,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property-read User|null $resolver
  */
 #[Fillable([
-    'order_id', 'business_id', 'payment_id', 'provider', 'gross', 'commission', 'fee', 'net', 'status',
+    'order_id', 'business_id', 'payment_id', 'provider', 'gross', 'commission', 'fee', 'net', 'customer_phone', 'status',
     'delivered_at', 'release_due_at', 'confirmed_at', 'receipt_code_hash', 'released_at', 'paid_at', 'attempts',
     'transfer_reference', 'provider_transfer_id', 'failure_reason',
     'disputed_at', 'dispute_note', 'resolved_by', 'resolved_at', 'resolution',

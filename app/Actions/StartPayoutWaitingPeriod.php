@@ -7,19 +7,16 @@ namespace App\Actions;
 use App\Enums\OrderPayoutStatus;
 use App\Models\Order;
 use App\Notifications\ConfirmOrderReceipt;
+use Illuminate\Support\Facades\Notification as Notifier;
 use Illuminate\Support\Str;
 
 /**
  * Delivery starts the customer's window to report a missing order; once it passes the vendor is
- * paid. The customer is texted their order link to confirm or report. Runs in the caller's transaction.
+ * paid. The customer is texted their order link with a one-time confirmation code, to the number
+ * fixed when they paid (see HoldOrderPayout). Runs in the caller's transaction.
  */
 final readonly class StartPayoutWaitingPeriod
 {
-    public function __construct(private TextOrderCustomer $textCustomer)
-    {
-        //
-    }
-
     public function handle(Order $order): void
     {
         $payout = $order->payout()->where('status', OrderPayoutStatus::Held)->whereNull('delivered_at')->first();
@@ -37,6 +34,8 @@ final readonly class StartPayoutWaitingPeriod
             'receipt_code_hash' => hash('sha256', $code),
         ]);
 
-        $this->textCustomer->handle($order, new ConfirmOrderReceipt($order, $code));
+        if (filled($payout->customer_phone)) {
+            Notifier::route('sms', $payout->customer_phone)->notify(new ConfirmOrderReceipt($order, $code));
+        }
     }
 }

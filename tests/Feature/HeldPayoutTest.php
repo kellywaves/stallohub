@@ -392,3 +392,35 @@ test('a bank payout account is left for an admin to pay by hand', function (): v
         ->failure_reason->toBe('bank_manual')
         ->and(transfersSent())->toBe(0);
 });
+
+test('the delivery text goes to the number that paid, even if the vendor edits the customers phone', function (): void {
+    $payment = startMoolreCheckout($this->order);
+    sendMoolreWebhook(moolreCallback($payment, ['payer' => '233201112222']))->assertOk();
+    $this->order->customer->update(['phone' => '+233559998888']);
+    Notification::fake();
+
+    deliverOrder($this->order);
+
+    Notification::assertSentTo(
+        new AnonymousNotifiable,
+        ConfirmOrderReceipt::class,
+        fn (ConfirmOrderReceipt $notification, array $channels, AnonymousNotifiable $notifiable): bool => $notifiable->routes === ['sms' => '+233201112222'],
+    );
+    Notification::assertSentTimes(ConfirmOrderReceipt::class, 1);
+});
+
+test('without a payer number the delivery text goes to the customers phone as it was when they paid', function (): void {
+    $payment = startMoolreCheckout($this->order);
+    sendMoolreWebhook(moolreCallback($payment, ['payer' => null]))->assertOk();
+    $original = $this->order->customer->phone;
+    $this->order->customer->update(['phone' => '+233559998888']);
+    Notification::fake();
+
+    deliverOrder($this->order);
+
+    Notification::assertSentTo(
+        new AnonymousNotifiable,
+        ConfirmOrderReceipt::class,
+        fn (ConfirmOrderReceipt $notification, array $channels, AnonymousNotifiable $notifiable): bool => $notifiable->routes === ['sms' => $original],
+    );
+});
