@@ -7,8 +7,8 @@ namespace App\Console\Commands;
 use App\Actions\RequestOrderPayment;
 use App\Actions\SettleExpiredPaymentRequests;
 use App\Enums\PaymentAttemptStatus;
+use App\Enums\PaymentProvider;
 use App\Models\Order;
-use App\Models\Payment;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
@@ -26,7 +26,7 @@ final class SettlePaymentRequestsCommand extends Command
                     ->whereNotNull('metadata->payment_request')
                     ->where('created_at', '<=', now()->subSeconds(RequestOrderPayment::APPROVAL_WINDOW_SECONDS)))
                 ->orWhere(fn ($links) => $links
-                    ->where('provider', Payment::PROVIDER_MOOLRE)
+                    ->where('provider', PaymentProvider::Moolre)
                     ->whereNull('metadata->payment_request')
                     ->where('created_at', '<=', now()->subMinutes(SettleExpiredPaymentRequests::LINK_CHECK_AFTER_MINUTES)))));
 

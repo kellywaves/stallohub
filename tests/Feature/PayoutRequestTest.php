@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Actions\BusinessPayoutBalance;
+use App\Enums\PaymentProvider;
 use App\Enums\PayoutMethod;
 use App\Enums\PayoutRequestStatus;
 use App\Models\Business;
@@ -39,7 +40,7 @@ function paidOnline(Business $business, string $amount, array $attributes = []):
     return Payment::factory()
         ->for(Order::factory()->for($business)->state(['total' => $amount]))
         ->successful()
-        ->create(['provider' => Payment::PROVIDER_MOOLRE, 'amount' => $amount, ...$attributes]);
+        ->create(['provider' => PaymentProvider::Moolre, 'amount' => $amount, ...$attributes]);
 }
 
 function requestPayout(User $user, string $amount): Illuminate\Testing\TestResponse
@@ -51,8 +52,7 @@ test('the balance is online sales minus commission and refunds owed', function (
     paidOnline($this->business, '100.00');
     paidOnline($this->business, '50.00');
     paidOnline($this->business, '30.00', ['requires_refund' => true]);
-    paidOnline($this->business, '80.00', ['provider' => 'cash-desk']);
-    Payment::factory()->for(Order::factory()->for($this->business))->create(['provider' => Payment::PROVIDER_MOOLRE, 'amount' => '40.00']);
+    Payment::factory()->for(Order::factory()->for($this->business))->create(['provider' => PaymentProvider::Moolre, 'amount' => '40.00']);
     paidOnline(Business::factory()->create(), '500.00');
 
     expect(app(BusinessPayoutBalance::class)->handle($this->business))->toBe([

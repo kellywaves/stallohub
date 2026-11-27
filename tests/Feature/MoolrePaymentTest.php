@@ -8,6 +8,7 @@ use App\Actions\MarkOrderPaid;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentAttemptStatus;
 use App\Enums\PaymentMethod;
+use App\Enums\PaymentProvider;
 use App\Enums\PaymentStatus;
 use App\Models\Business;
 use App\Models\Order;
@@ -116,7 +117,7 @@ test('paying sends the customer to a moolre payment link for the order total', f
 
     expect($payment->amount)->toBe('300.00')
         ->and($payment->currency)->toBe('GHS')
-        ->and($payment->provider)->toBe('moolre');
+        ->and($payment->provider)->toBe(PaymentProvider::Moolre);
 
     Http::assertSent(fn (Request $request): bool => $request->url() === 'https://api.moolre.com/embed/link'
         && $request['amount'] === '300.00'

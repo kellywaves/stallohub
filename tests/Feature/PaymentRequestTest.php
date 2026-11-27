@@ -7,10 +7,10 @@ use App\Actions\MarkOrderPaid;
 use App\Enums\MobileMoneyNetwork;
 use App\Enums\PaymentAttemptStatus;
 use App\Enums\PaymentMethod;
+use App\Enums\PaymentProvider;
 use App\Enums\PaymentStatus;
 use App\Models\Business;
 use App\Models\Order;
-use App\Models\Payment;
 use App\Models\Product;
 use App\Models\Role;
 use App\Models\User;
@@ -105,7 +105,7 @@ test('a prompt replaces an unfinished checkout, and only one prompt can wait at 
     $checkout = $this->order->payments()->create([
         'business_id' => $this->business->id,
         'reference' => 'SH-checkout',
-        'provider' => Payment::PROVIDER_MOOLRE,
+        'provider' => PaymentProvider::Moolre,
         'amount' => $this->order->total,
         'currency' => 'GHS',
         'status' => PaymentAttemptStatus::Pending,

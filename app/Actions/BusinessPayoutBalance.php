@@ -6,9 +6,9 @@ namespace App\Actions;
 
 use App\Concerns\CalculatesMoney;
 use App\Enums\PaymentAttemptStatus;
+use App\Enums\PaymentProvider;
 use App\Enums\PayoutRequestStatus;
 use App\Models\Business;
-use App\Models\Payment;
 
 /**
  * What the business can still ask StalloHub to pay out: its successful online payments, less the
@@ -27,7 +27,7 @@ final readonly class BusinessPayoutBalance
         $percent = (float) config('services.payouts.commission_percent');
 
         $grossMinor = $business->payments()
-            ->where('provider', Payment::PROVIDER_MOOLRE)
+            ->whereIn('provider', PaymentProvider::cases())
             ->where('status', PaymentAttemptStatus::Success)
             ->where('requires_refund', false)
             ->pluck('amount')

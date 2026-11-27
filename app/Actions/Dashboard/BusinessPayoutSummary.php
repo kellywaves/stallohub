@@ -8,6 +8,7 @@ use App\Actions\BusinessPayoutBalance;
 use App\Concerns\CalculatesMoney;
 use App\Enums\DashboardRange;
 use App\Enums\PaymentAttemptStatus;
+use App\Enums\PaymentProvider;
 use App\Enums\PayoutRequestStatus;
 use App\Models\Business;
 use App\Models\Payment;
@@ -44,7 +45,7 @@ final readonly class BusinessPayoutSummary
     {
         $payments = $business->payments()
             ->where('status', PaymentAttemptStatus::Success)
-            ->where('provider', Payment::PROVIDER_MOOLRE)
+            ->whereIn('provider', PaymentProvider::cases())
             ->where('requires_refund', false)
             ->whereBetween('paid_at', [$range->start(), $range->end()])
             ->get(['amount']);

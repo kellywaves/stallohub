@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Actions;
 
 use App\Actions\Moolre\CheckMoolrePayment;
+use App\Actions\Payments\PaymentUpdate;
 use App\Enums\PaymentAttemptStatus;
+use App\Enums\PaymentProvider;
 use App\Exceptions\MoolreException;
 use App\Models\Order;
 use App\Models\Payment;
@@ -49,7 +51,7 @@ final readonly class SettleExpiredPaymentRequests
         }
 
         $links = $order->payments()
-            ->where('provider', Payment::PROVIDER_MOOLRE)
+            ->where('provider', PaymentProvider::Moolre)
             ->where('status', PaymentAttemptStatus::Pending)
             ->whereNull('metadata->payment_request')
             ->where('created_at', '<=', now()->subMinutes(self::LINK_CHECK_AFTER_MINUTES))
@@ -63,7 +65,7 @@ final readonly class SettleExpiredPaymentRequests
     private function settle(Payment $payment, string $event, bool $abandonIfUnanswered): void
     {
         try {
-            $this->confirm->handle($payment->reference, $this->check->handle($payment->reference)['raw'], $event);
+            $this->confirm->handle($payment->reference, PaymentUpdate::fromMoolre($this->check->handle($payment->reference)['raw']), $event);
         } catch (MoolreException) {
             // Moolre could not answer; try again on the next run.
             return;
