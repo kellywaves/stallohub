@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Settings;
 
-use App\Actions\BusinessPayoutBalance;
 use App\Actions\SaveBusinessPayout;
 use App\Enums\MobileMoneyNetwork;
 use App\Enums\PayoutMethod;
@@ -13,7 +12,6 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\UpdatePayoutRequest;
 use App\Models\Business;
 use App\Models\OrderPayout;
-use App\Models\PayoutRequest;
 use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -26,7 +24,7 @@ final class PayoutController extends Controller
 {
     use ResolvesCurrentBusiness;
 
-    public function edit(BusinessPayoutBalance $balance): Response
+    public function edit(): Response
     {
         $this->authorize('business:payouts');
 
@@ -38,8 +36,6 @@ final class PayoutController extends Controller
             'networks' => MobileMoneyNetwork::options(),
             'onlinePaymentsEnabled' => Business::onlinePaymentsEnabled(),
             'commissionPercent' => (float) config('services.payouts.commission_percent'),
-            'balance' => $balance->handle($business),
-            'payoutRequests' => $business->payoutRequests()->limit(20)->get()->map(fn (PayoutRequest $request): array => $request->toListItem()),
             'orderPayouts' => $business->orderPayouts()
                 ->with(['order:id,order_number', 'payment:id,currency'])
                 ->latest()

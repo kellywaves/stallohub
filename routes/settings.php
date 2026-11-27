@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use App\Http\Controllers\PayoutRequestController;
 use App\Http\Controllers\Settings\BusinessController;
 use App\Http\Controllers\Settings\PayoutController;
 use App\Http\Controllers\Settings\PhoneChangeController;
@@ -37,7 +36,6 @@ Route::middleware(['auth', 'phone.verified'])->group(function (): void {
 
     Route::get('settings/payouts', [PayoutController::class, 'edit'])->name('payouts.edit');
     Route::put('settings/payouts', [PayoutController::class, 'update'])->name('payouts.update');
-    Route::post('settings/payouts/requests', [PayoutRequestController::class, 'store'])->middleware('throttle:6,1')->name('payouts.requests.store');
 
     Route::inertia('settings/appearance', 'settings/appearance')->name('appearance.edit');
 });

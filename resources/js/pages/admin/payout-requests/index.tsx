@@ -3,7 +3,6 @@ import { useState } from 'react';
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
 import type { Option, Paginated } from '@/components/payments/types';
-import type { PayoutRequestItem } from '@/components/payouts/payout-request-panel';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -21,6 +20,21 @@ import { Textarea } from '@/components/ui/textarea';
 import { formatMoney } from '@/lib/money';
 import { cn } from '@/lib/utils';
 import { index, update } from '@/routes/admin/payout-requests';
+
+/** A payout request from before payouts were sent per order, kept for history. */
+type PayoutRequestItem = {
+    id: string;
+    amount: string;
+    currency: string;
+    status: 'pending' | 'paid' | 'rejected';
+    status_label: string;
+    account: string;
+    account_name: string | null;
+    reference: string | null;
+    note: string | null;
+    created_at: string;
+    processed_at: string | null;
+};
 
 type AdminPayoutRequest = PayoutRequestItem & {
     provider_name: string;
