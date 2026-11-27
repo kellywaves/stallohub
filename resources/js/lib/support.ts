@@ -42,3 +42,11 @@ export function useSubscriptionTerms(): SubscriptionTerms {
         }
     );
 }
+
+/** The provider that processes online payments ("Moolre" or "Paystack"), shared with every page; null while online payments are off. */
+export function usePaymentProvider(): string | null {
+    const { paymentProvider } = usePage<{ paymentProvider?: string | null }>()
+        .props;
+
+    return paymentProvider ?? null;
+}

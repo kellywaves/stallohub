@@ -72,6 +72,7 @@ function configureMoolre(array $overrides = []): void
         ...$overrides,
     ];
 
+    config(['services.paystack.enabled' => false]);
     config(collect($settings)->mapWithKeys(fn (mixed $value, string $key): array => ["services.moolre.{$key}" => $value])->all());
 }
 

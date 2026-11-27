@@ -183,3 +183,13 @@ test('a paystack webhook naming a payment started with moolre changes nothing', 
     expect($payment->refresh()->status)->toBe(PaymentAttemptStatus::Pending)
         ->and($this->order->refresh()->payment_status)->not->toBe(PaymentStatus::Paid);
 });
+
+test('pages name the active payment provider, or none when online payments are off', function (): void {
+    $this->get(route('home'))->assertInertia(fn (Inertia\Testing\AssertableInertia $page) => $page->where('paymentProvider', 'Paystack'));
+
+    configureMoolre();
+    $this->get(route('home'))->assertInertia(fn (Inertia\Testing\AssertableInertia $page) => $page->where('paymentProvider', 'Moolre'));
+
+    config(['services.moolre.enabled' => false]);
+    $this->get(route('home'))->assertInertia(fn (Inertia\Testing\AssertableInertia $page) => $page->where('paymentProvider', null));
+});

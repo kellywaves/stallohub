@@ -35,6 +35,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/utils';
 import { couponCheck } from '@/routes/storefront';
 import { store as placeOrder } from '@/routes/storefront/orders';
+import { usePaymentProvider } from '@/lib/support';
 
 type CheckoutForm = {
     name: string;
@@ -62,6 +63,7 @@ export default function CheckoutSheet({
     money: FormatMoney;
     onPlaced: () => void;
 }) {
+    const paymentProvider = usePaymentProvider();
     const [location, setLocation] = useState<AddressValue>(emptyAddress);
     const form = useForm<CheckoutForm>({
         name: '',
@@ -109,7 +111,7 @@ export default function CheckoutSheet({
 
         let failed = false;
 
-        // Paying online leaves for the Moolre checkout without a success callback, so the cart is
+        // Paying online leaves for the provider's checkout without a success callback, so the cart is
         // emptied whenever the order went through.
         form.submit(placeOrder(business.slug), {
             preserveScroll: true,
@@ -308,7 +310,8 @@ export default function CheckoutSheet({
                             {payOnline && (
                                 <span className="mb-1 flex items-center justify-center gap-1">
                                     <Lock className="size-3" />
-                                    Payment is processed securely by Moolre.
+                                    Payment is processed securely by{' '}
+                                    {paymentProvider ?? 'our payment provider'}.
                                 </span>
                             )}
                             By placing this order, you agree to the{' '}

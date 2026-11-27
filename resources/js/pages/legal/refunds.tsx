@@ -68,9 +68,9 @@ export default function Refunds() {
                     </li>
                 </ul>
                 <p>
-                    We check these with Moolre, our payment provider. Payments
-                    that don't match their order are flagged for refund
-                    automatically.
+                    We check these with our payment provider (Moolre or
+                    Paystack). Payments that don't match their order are flagged
+                    for refund automatically.
                 </p>
             </LegalSection>
 

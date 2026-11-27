@@ -3,8 +3,9 @@ import type { FormatMoney, PublicOrder } from '@/components/public-order/types';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { store as startPayment } from '@/routes/public-orders/payments';
+import { usePaymentProvider } from '@/lib/support';
 
-/** How the customer pays an unpaid order: online via Moolre, on delivery, or as agreed in chat. */
+/** How the customer pays an unpaid order: online through the active provider, on delivery, or as agreed in chat. */
 export default function OrderPayment({
     order,
     businessName,
@@ -16,6 +17,7 @@ export default function OrderPayment({
     paysOnDelivery: boolean;
     money: FormatMoney;
 }) {
+    const paymentProvider = usePaymentProvider();
     return (
         <section className="rounded-xl border bg-background p-4">
             {order.can_pay_online ? (
@@ -32,8 +34,10 @@ export default function OrderPayment({
                                 Pay {money(order.total)} with MoMo or card
                             </Button>
                             <p className="mt-2 text-center text-xs text-muted-foreground">
-                                Secure payment by Moolre. Approve the prompt on
-                                your phone to finish.
+                                Secure payment by{' '}
+                                {paymentProvider ?? 'our payment provider'}.
+                                Approve the prompt on your phone or enter your
+                                card to finish.
                             </p>
                         </>
                     )}

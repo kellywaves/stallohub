@@ -4,7 +4,7 @@ import AppLogoIcon from '@/components/app-logo-icon';
 import { help, login, privacy, refunds, register, terms } from '@/routes';
 import { show as trackOrder } from '@/routes/order-tracking';
 import { index as shopsIndex } from '@/routes/shops';
-import { useSupportEmail } from '@/lib/support';
+import { usePaymentProvider, useSupportEmail } from '@/lib/support';
 import { cn } from '@/lib/utils';
 
 const year = new Date().getFullYear();
@@ -18,6 +18,7 @@ export default function SiteFooter({
     /** e.g. bottom padding so a fixed bar (like the store's cart bar) doesn't cover the footer. */
     className?: string;
 }) {
+    const paymentProvider = usePaymentProvider();
     const supportEmail = useSupportEmail();
 
     return (
@@ -65,7 +66,8 @@ export default function SiteFooter({
                     <p>&copy; {year} StalloHub. All rights reserved.</p>
                     <p className="inline-flex items-center gap-1.5">
                         <Lock className="size-3" />
-                        Online payments are processed securely by Moolre.
+                        Online payments are processed securely by{' '}
+                        {paymentProvider ?? 'our payment provider'}.
                     </p>
                 </div>
             </div>

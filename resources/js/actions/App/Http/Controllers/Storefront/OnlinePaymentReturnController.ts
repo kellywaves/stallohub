@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Storefront\OnlinePaymentReturnController::__invoke
-* @see app/Http/Controllers/Storefront/OnlinePaymentReturnController.php:27
+* @see app/Http/Controllers/Storefront/OnlinePaymentReturnController.php:26
 * @route '/o/{order}/payments/return'
 */
 const OnlinePaymentReturnController = (args: { order: string | { public_token: string } } | [order: string | { public_token: string } ] | string | { public_token: string }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ OnlinePaymentReturnController.definition = {
 
 /**
 * @see \App\Http\Controllers\Storefront\OnlinePaymentReturnController::__invoke
-* @see app/Http/Controllers/Storefront/OnlinePaymentReturnController.php:27
+* @see app/Http/Controllers/Storefront/OnlinePaymentReturnController.php:26
 * @route '/o/{order}/payments/return'
 */
 OnlinePaymentReturnController.url = (args: { order: string | { public_token: string } } | [order: string | { public_token: string } ] | string | { public_token: string }, options?: RouteQueryOptions) => {
@@ -49,7 +49,7 @@ OnlinePaymentReturnController.url = (args: { order: string | { public_token: str
 
 /**
 * @see \App\Http\Controllers\Storefront\OnlinePaymentReturnController::__invoke
-* @see app/Http/Controllers/Storefront/OnlinePaymentReturnController.php:27
+* @see app/Http/Controllers/Storefront/OnlinePaymentReturnController.php:26
 * @route '/o/{order}/payments/return'
 */
 OnlinePaymentReturnController.get = (args: { order: string | { public_token: string } } | [order: string | { public_token: string } ] | string | { public_token: string }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -59,7 +59,7 @@ OnlinePaymentReturnController.get = (args: { order: string | { public_token: str
 
 /**
 * @see \App\Http\Controllers\Storefront\OnlinePaymentReturnController::__invoke
-* @see app/Http/Controllers/Storefront/OnlinePaymentReturnController.php:27
+* @see app/Http/Controllers/Storefront/OnlinePaymentReturnController.php:26
 * @route '/o/{order}/payments/return'
 */
 OnlinePaymentReturnController.head = (args: { order: string | { public_token: string } } | [order: string | { public_token: string } ] | string | { public_token: string }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -69,7 +69,7 @@ OnlinePaymentReturnController.head = (args: { order: string | { public_token: st
 
 /**
 * @see \App\Http\Controllers\Storefront\OnlinePaymentReturnController::__invoke
-* @see app/Http/Controllers/Storefront/OnlinePaymentReturnController.php:27
+* @see app/Http/Controllers/Storefront/OnlinePaymentReturnController.php:26
 * @route '/o/{order}/payments/return'
 */
 const OnlinePaymentReturnControllerForm = (args: { order: string | { public_token: string } } | [order: string | { public_token: string } ] | string | { public_token: string }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -79,7 +79,7 @@ const OnlinePaymentReturnControllerForm = (args: { order: string | { public_toke
 
 /**
 * @see \App\Http\Controllers\Storefront\OnlinePaymentReturnController::__invoke
-* @see app/Http/Controllers/Storefront/OnlinePaymentReturnController.php:27
+* @see app/Http/Controllers/Storefront/OnlinePaymentReturnController.php:26
 * @route '/o/{order}/payments/return'
 */
 OnlinePaymentReturnControllerForm.get = (args: { order: string | { public_token: string } } | [order: string | { public_token: string } ] | string | { public_token: string }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -89,7 +89,7 @@ OnlinePaymentReturnControllerForm.get = (args: { order: string | { public_token:
 
 /**
 * @see \App\Http\Controllers\Storefront\OnlinePaymentReturnController::__invoke
-* @see app/Http/Controllers/Storefront/OnlinePaymentReturnController.php:27
+* @see app/Http/Controllers/Storefront/OnlinePaymentReturnController.php:26
 * @route '/o/{order}/payments/return'
 */
 OnlinePaymentReturnControllerForm.head = (args: { order: string | { public_token: string } } | [order: string | { public_token: string } ] | string | { public_token: string }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

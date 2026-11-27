@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Middleware;
 
+use App\Enums\PaymentProvider;
 use App\Models\Business;
 use App\Models\BusinessInvitation;
 use App\Models\User;
@@ -45,6 +46,8 @@ final class HandleInertiaRequests extends Middleware
             ...parent::share($request),
             'name' => config('app.name'),
             'support' => ['email' => config('app.support_email')],
+            // Named in checkout and footer copy; null while online payments are off.
+            'paymentProvider' => fn (): ?string => PaymentProvider::active()?->label(),
             'subscriptionTerms' => fn (): array => [
                 'fee' => (string) config('app.subscription.monthly_fee'),
                 'currency' => config('app.subscription.currency'),

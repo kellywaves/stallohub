@@ -103,7 +103,7 @@ export default function PaymentEventsIndex({
             <div className="flex h-full flex-1 flex-col gap-6 overflow-x-auto rounded-xl p-4">
                 <Heading
                     title="Webhook log"
-                    description="Every Moolre notification and status check, including ones that matched no payment."
+                    description="Every Moolre and Paystack notification and status check, including ones that matched no payment."
                 />
 
                 <PaymentFilters
