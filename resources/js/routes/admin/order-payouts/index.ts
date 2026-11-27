@@ -320,11 +320,254 @@ paidForm.post = (args: { orderPayout: string | number | { id: string | number } 
 
 paid.form = paidForm
 
+/**
+* @see \App\Http\Controllers\Admin\OrderPayoutCheckController::check
+* @see app/Http/Controllers/Admin/OrderPayoutCheckController.php:19
+* @route '/admin/order-payouts/{orderPayout}/check'
+*/
+export const check = (args: { orderPayout: string | number | { id: string | number } } | [orderPayout: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: check.url(args, options),
+    method: 'post',
+})
+
+check.definition = {
+    methods: ["post"],
+    url: '/admin/order-payouts/{orderPayout}/check',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \App\Http\Controllers\Admin\OrderPayoutCheckController::check
+* @see app/Http/Controllers/Admin/OrderPayoutCheckController.php:19
+* @route '/admin/order-payouts/{orderPayout}/check'
+*/
+check.url = (args: { orderPayout: string | number | { id: string | number } } | [orderPayout: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { orderPayout: args }
+    }
+
+    if (typeof args === 'object' && !Array.isArray(args) && 'id' in args) {
+        args = { orderPayout: args.id }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            orderPayout: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        orderPayout: typeof args.orderPayout === 'object'
+        ? args.orderPayout.id
+        : args.orderPayout,
+    }
+
+    return check.definition.url
+            .replace('{orderPayout}', parsedArgs.orderPayout.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\Admin\OrderPayoutCheckController::check
+* @see app/Http/Controllers/Admin/OrderPayoutCheckController.php:19
+* @route '/admin/order-payouts/{orderPayout}/check'
+*/
+check.post = (args: { orderPayout: string | number | { id: string | number } } | [orderPayout: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: check.url(args, options),
+    method: 'post',
+})
+
+/**
+* @see \App\Http\Controllers\Admin\OrderPayoutCheckController::check
+* @see app/Http/Controllers/Admin/OrderPayoutCheckController.php:19
+* @route '/admin/order-payouts/{orderPayout}/check'
+*/
+const checkForm = (args: { orderPayout: string | number | { id: string | number } } | [orderPayout: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: check.url(args, options),
+    method: 'post',
+})
+
+/**
+* @see \App\Http\Controllers\Admin\OrderPayoutCheckController::check
+* @see app/Http/Controllers/Admin/OrderPayoutCheckController.php:19
+* @route '/admin/order-payouts/{orderPayout}/check'
+*/
+checkForm.post = (args: { orderPayout: string | number | { id: string | number } } | [orderPayout: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: check.url(args, options),
+    method: 'post',
+})
+
+check.form = checkForm
+
+/**
+* @see \App\Http\Controllers\Admin\OrderPayoutFailureController::failed
+* @see app/Http/Controllers/Admin/OrderPayoutFailureController.php:19
+* @route '/admin/order-payouts/{orderPayout}/failed'
+*/
+export const failed = (args: { orderPayout: string | number | { id: string | number } } | [orderPayout: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: failed.url(args, options),
+    method: 'post',
+})
+
+failed.definition = {
+    methods: ["post"],
+    url: '/admin/order-payouts/{orderPayout}/failed',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \App\Http\Controllers\Admin\OrderPayoutFailureController::failed
+* @see app/Http/Controllers/Admin/OrderPayoutFailureController.php:19
+* @route '/admin/order-payouts/{orderPayout}/failed'
+*/
+failed.url = (args: { orderPayout: string | number | { id: string | number } } | [orderPayout: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { orderPayout: args }
+    }
+
+    if (typeof args === 'object' && !Array.isArray(args) && 'id' in args) {
+        args = { orderPayout: args.id }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            orderPayout: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        orderPayout: typeof args.orderPayout === 'object'
+        ? args.orderPayout.id
+        : args.orderPayout,
+    }
+
+    return failed.definition.url
+            .replace('{orderPayout}', parsedArgs.orderPayout.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\Admin\OrderPayoutFailureController::failed
+* @see app/Http/Controllers/Admin/OrderPayoutFailureController.php:19
+* @route '/admin/order-payouts/{orderPayout}/failed'
+*/
+failed.post = (args: { orderPayout: string | number | { id: string | number } } | [orderPayout: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: failed.url(args, options),
+    method: 'post',
+})
+
+/**
+* @see \App\Http\Controllers\Admin\OrderPayoutFailureController::failed
+* @see app/Http/Controllers/Admin/OrderPayoutFailureController.php:19
+* @route '/admin/order-payouts/{orderPayout}/failed'
+*/
+const failedForm = (args: { orderPayout: string | number | { id: string | number } } | [orderPayout: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: failed.url(args, options),
+    method: 'post',
+})
+
+/**
+* @see \App\Http\Controllers\Admin\OrderPayoutFailureController::failed
+* @see app/Http/Controllers/Admin/OrderPayoutFailureController.php:19
+* @route '/admin/order-payouts/{orderPayout}/failed'
+*/
+failedForm.post = (args: { orderPayout: string | number | { id: string | number } } | [orderPayout: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: failed.url(args, options),
+    method: 'post',
+})
+
+failed.form = failedForm
+
+/**
+* @see \App\Http\Controllers\Admin\OrderPayoutRefundOutcomeController::refundOutcome
+* @see app/Http/Controllers/Admin/OrderPayoutRefundOutcomeController.php:19
+* @route '/admin/order-payouts/{orderPayout}/refund-outcome'
+*/
+export const refundOutcome = (args: { orderPayout: string | number | { id: string | number } } | [orderPayout: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: refundOutcome.url(args, options),
+    method: 'post',
+})
+
+refundOutcome.definition = {
+    methods: ["post"],
+    url: '/admin/order-payouts/{orderPayout}/refund-outcome',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \App\Http\Controllers\Admin\OrderPayoutRefundOutcomeController::refundOutcome
+* @see app/Http/Controllers/Admin/OrderPayoutRefundOutcomeController.php:19
+* @route '/admin/order-payouts/{orderPayout}/refund-outcome'
+*/
+refundOutcome.url = (args: { orderPayout: string | number | { id: string | number } } | [orderPayout: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { orderPayout: args }
+    }
+
+    if (typeof args === 'object' && !Array.isArray(args) && 'id' in args) {
+        args = { orderPayout: args.id }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            orderPayout: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        orderPayout: typeof args.orderPayout === 'object'
+        ? args.orderPayout.id
+        : args.orderPayout,
+    }
+
+    return refundOutcome.definition.url
+            .replace('{orderPayout}', parsedArgs.orderPayout.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\Admin\OrderPayoutRefundOutcomeController::refundOutcome
+* @see app/Http/Controllers/Admin/OrderPayoutRefundOutcomeController.php:19
+* @route '/admin/order-payouts/{orderPayout}/refund-outcome'
+*/
+refundOutcome.post = (args: { orderPayout: string | number | { id: string | number } } | [orderPayout: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: refundOutcome.url(args, options),
+    method: 'post',
+})
+
+/**
+* @see \App\Http\Controllers\Admin\OrderPayoutRefundOutcomeController::refundOutcome
+* @see app/Http/Controllers/Admin/OrderPayoutRefundOutcomeController.php:19
+* @route '/admin/order-payouts/{orderPayout}/refund-outcome'
+*/
+const refundOutcomeForm = (args: { orderPayout: string | number | { id: string | number } } | [orderPayout: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: refundOutcome.url(args, options),
+    method: 'post',
+})
+
+/**
+* @see \App\Http\Controllers\Admin\OrderPayoutRefundOutcomeController::refundOutcome
+* @see app/Http/Controllers/Admin/OrderPayoutRefundOutcomeController.php:19
+* @route '/admin/order-payouts/{orderPayout}/refund-outcome'
+*/
+refundOutcomeForm.post = (args: { orderPayout: string | number | { id: string | number } } | [orderPayout: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: refundOutcome.url(args, options),
+    method: 'post',
+})
+
+refundOutcome.form = refundOutcomeForm
+
 const orderPayouts = {
     index: Object.assign(index, index),
     release: Object.assign(release, release),
     refund: Object.assign(refund, refund),
     paid: Object.assign(paid, paid),
+    check: Object.assign(check, check),
+    failed: Object.assign(failed, failed),
+    refundOutcome: Object.assign(refundOutcome, refundOutcome),
 }
 
 export default orderPayouts

@@ -32,14 +32,18 @@ final readonly class MarkOrderPayoutPaidManually
         $payout = DB::transaction(function () use ($payout, $admin): OrderPayout {
             $payout = OrderPayout::query()->lockForUpdate()->findOrFail($payout->id);
 
-            if ($payout->status !== OrderPayoutStatus::Failed) {
+            // Failed payouts the admin paid by hand, or stuck ones they confirmed on the provider's dashboard.
+            if (! in_array($payout->status, [OrderPayoutStatus::Failed, OrderPayoutStatus::Releasing], true)) {
                 throw new InvalidOrderTransition(__('Only payouts that need attention can be marked paid by hand.'));
             }
 
-            // Out of the releasable states before the lock is released, so a Retry cannot also send it.
+            // A stuck transfer confirmed on the dashboard settles under its own reference, so the
+            // provider's late webhook for it is not mistaken for a second payment. A failed one
+            // paid by hand gets a new attempt reference. Either way it leaves the releasable states
+            // before the lock is released, so a Retry cannot also send it.
             $payout->update([
                 'status' => OrderPayoutStatus::Releasing,
-                ...$payout->nextAttempt(),
+                ...($payout->status === OrderPayoutStatus::Releasing ? [] : $payout->nextAttempt()),
                 'resolved_by' => $admin->id,
                 'resolved_at' => now(),
             ]);

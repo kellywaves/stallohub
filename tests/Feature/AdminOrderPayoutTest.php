@@ -230,3 +230,86 @@ test('refunds whose outcome is unknown are listed for checking', function (): vo
     $this->actingAs($this->admin)->get(route('admin.order-payouts.index'))
         ->assertInertia(fn (Assert $page): Assert => $page->has('stuck', 1));
 });
+
+test('payouts flagged as paid twice or paid after a refund are listed', function (): void {
+    adminPayout($this->business, OrderPayoutStatus::Paid, attributes: ['failure_reason' => 'paid_twice']);
+    adminPayout($this->business, OrderPayoutStatus::Refunded, attributes: ['failure_reason' => 'paid_after_refund']);
+    adminPayout($this->business, OrderPayoutStatus::Paid);
+
+    $this->actingAs($this->admin)->get(route('admin.order-payouts.index'))
+        ->assertInertia(fn (Assert $page): Assert => $page->has('flagged', 2));
+});
+
+test('checking a stuck paystack transfer applies what paystack says', function (): void {
+    $payout = adminPayout($this->business, OrderPayoutStatus::Releasing, PaymentProvider::Paystack, ['transfer_reference' => 'po_stuck_1', 'released_at' => now()->subHours(2)]);
+    Http::fake(['api.paystack.co/transfer/verify/po_stuck_1' => Http::response(['status' => true, 'data' => ['status' => 'success', 'transfer_code' => 'TRF_s', 'reference' => 'po_stuck_1']])]);
+
+    $this->actingAs($this->admin)->post(route('admin.order-payouts.check', $payout))->assertRedirect();
+
+    expect($payout->refresh()->status)->toBe(OrderPayoutStatus::Paid);
+});
+
+test('a stuck moolre transfer is left as it is with a pointer to the moolre dashboard', function (): void {
+    Http::fake();
+    $payout = adminPayout($this->business, OrderPayoutStatus::Releasing, attributes: ['transfer_reference' => 'po_stuck_2']);
+
+    $this->actingAs($this->admin)->post(route('admin.order-payouts.check', $payout))->assertRedirect();
+
+    expect($payout->refresh()->status)->toBe(OrderPayoutStatus::Releasing)
+        ->and(session('inertia.flash_data.toast.type'))->toBe('info');
+    Http::assertNothingSent();
+});
+
+test('a stuck transfer the admin found did not go through can be marked failed to retry', function (): void {
+    $payout = adminPayout($this->business, OrderPayoutStatus::Releasing, attributes: ['transfer_reference' => 'po_stuck_3']);
+
+    $this->actingAs($this->admin)->post(route('admin.order-payouts.failed', $payout))->assertRedirect();
+
+    expect($payout->refresh())
+        ->status->toBe(OrderPayoutStatus::Failed)
+        ->failure_reason->toBe('not_sent');
+});
+
+test('a stuck transfer the admin confirmed went through can be marked paid', function (): void {
+    Notification::fake();
+    $payout = adminPayout($this->business, OrderPayoutStatus::Releasing, attributes: ['transfer_reference' => 'po_stuck_4']);
+
+    $this->actingAs($this->admin)->post(route('admin.order-payouts.paid', $payout), ['reference' => 'MOOLRE-55'])->assertRedirect();
+
+    expect($payout->refresh()->status)->toBe(OrderPayoutStatus::Paid);
+});
+
+test('an unconfirmed refund is finished or reopened by the admin', function (string $outcome, OrderPayoutStatus $status, ?string $resolution): void {
+    $payout = adminPayout($this->business, OrderPayoutStatus::Refunded, PaymentProvider::Paystack, ['resolution' => 'refunding']);
+
+    $this->actingAs($this->admin)->post(route('admin.order-payouts.refund-outcome', $payout), ['outcome' => $outcome, 'reference' => 'RF-1'])->assertRedirect();
+
+    expect($payout->refresh())
+        ->status->toBe($status)
+        ->resolution->toBe($resolution);
+})->with([
+    'went through' => ['refunded', OrderPayoutStatus::Refunded, 'refunded'],
+    'did not happen' => ['not_refunded', OrderPayoutStatus::Disputed, null],
+]);
+
+test('stuck actions are refused on payouts that are not stuck', function (): void {
+    Http::fake();
+    $held = adminPayout($this->business, OrderPayoutStatus::Held);
+
+    $this->actingAs($this->admin)->post(route('admin.order-payouts.failed', $held));
+    $this->actingAs($this->admin)->post(route('admin.order-payouts.refund-outcome', $held), ['outcome' => 'not_refunded']);
+
+    expect($held->refresh()->status)->toBe(OrderPayoutStatus::Held);
+});
+
+test('confirming a stuck transfer as paid is not later mistaken for a double payout', function (): void {
+    Notification::fake();
+    $payout = adminPayout($this->business, OrderPayoutStatus::Releasing, PaymentProvider::Paystack, ['transfer_reference' => 'po_stuck_9']);
+
+    $this->actingAs($this->admin)->post(route('admin.order-payouts.paid', $payout), ['reference' => 'TRF_seen_on_dashboard']);
+    sendPaystackWebhook(['event' => 'transfer.success', 'data' => ['id' => 300, 'reference' => 'po_stuck_9', 'transfer_code' => 'TRF_seen_on_dashboard']])->assertOk();
+
+    expect($payout->refresh())
+        ->status->toBe(OrderPayoutStatus::Paid)
+        ->failure_reason->toBeNull();
+});

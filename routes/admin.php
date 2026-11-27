@@ -14,9 +14,12 @@ use App\Http\Controllers\Admin\BusinessOnboardingController;
 use App\Http\Controllers\Admin\BusinessOwnerController;
 use App\Http\Controllers\Admin\BusinessRejectionController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
+use App\Http\Controllers\Admin\OrderPayoutCheckController;
 use App\Http\Controllers\Admin\OrderPayoutController;
+use App\Http\Controllers\Admin\OrderPayoutFailureController;
 use App\Http\Controllers\Admin\OrderPayoutManualPaymentController;
 use App\Http\Controllers\Admin\OrderPayoutRefundController;
+use App\Http\Controllers\Admin\OrderPayoutRefundOutcomeController;
 use App\Http\Controllers\Admin\OrderPayoutReleaseController;
 use App\Http\Controllers\Admin\PaymentController as AdminPaymentController;
 use App\Http\Controllers\Admin\PaymentEventController;
@@ -57,6 +60,9 @@ Route::middleware(['auth', 'phone.verified'])->group(function (): void {
         Route::post('order-payouts/{orderPayout}/release', [OrderPayoutReleaseController::class, 'store'])->name('order-payouts.release');
         Route::post('order-payouts/{orderPayout}/refund', [OrderPayoutRefundController::class, 'store'])->name('order-payouts.refund');
         Route::post('order-payouts/{orderPayout}/paid', [OrderPayoutManualPaymentController::class, 'store'])->name('order-payouts.paid');
+        Route::post('order-payouts/{orderPayout}/check', [OrderPayoutCheckController::class, 'store'])->name('order-payouts.check');
+        Route::post('order-payouts/{orderPayout}/failed', [OrderPayoutFailureController::class, 'store'])->name('order-payouts.failed');
+        Route::post('order-payouts/{orderPayout}/refund-outcome', [OrderPayoutRefundOutcomeController::class, 'store'])->name('order-payouts.refund-outcome');
 
         Route::scopeBindings()->group(function (): void {
             Route::post('businesses/{business}/invitations/{invitation}/resend', ResendBusinessInvitationController::class)

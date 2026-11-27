@@ -26,6 +26,7 @@ final class OrderPayoutController extends Controller
         return Inertia::render('admin/order-payouts/index', [
             'disputed' => $this->list(fn (Builder $query) => $query->where('status', OrderPayoutStatus::Disputed)->oldest('disputed_at')),
             'failed' => $this->list(fn (Builder $query) => $query->where('status', OrderPayoutStatus::Failed)->oldest('updated_at')),
+            'flagged' => $this->list(fn (Builder $query) => $query->whereIn('failure_reason', ['paid_twice', 'paid_after_refund'])->latest('updated_at')),
             'stuck' => $this->list(fn (Builder $query) => $query
                 ->where(fn (Builder $stuck) => $stuck
                     ->where(fn (Builder $sending) => $sending
