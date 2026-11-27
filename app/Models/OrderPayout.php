@@ -38,6 +38,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property CarbonImmutable|null $paid_at
  * @property int $attempts
  * @property string|null $transfer_reference
+ * @property list<string>|null $previous_transfer_references
  * @property string|null $provider_transfer_id
  * @property string|null $failure_reason
  * @property CarbonImmutable|null $disputed_at
@@ -55,7 +56,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 #[Fillable([
     'order_id', 'business_id', 'payment_id', 'provider', 'gross', 'commission', 'fee', 'net', 'customer_phone', 'status',
     'delivered_at', 'release_due_at', 'confirmed_at', 'receipt_code_hash', 'released_at', 'paid_at', 'attempts',
-    'transfer_reference', 'provider_transfer_id', 'failure_reason',
+    'transfer_reference', 'previous_transfer_references', 'provider_transfer_id', 'failure_reason',
     'disputed_at', 'dispute_note', 'resolved_by', 'resolved_at', 'resolution',
 ])]
 #[Hidden(['receipt_code_hash'])]
@@ -65,6 +66,24 @@ final class OrderPayout extends Model
     use HasFactory;
 
     use HasUuids;
+
+    /**
+     * The attributes for starting a new transfer attempt: a fresh reference, keeping the old one so
+     * a late success for it is still recognised (see ApplyTransferUpdate).
+     *
+     * @return array{attempts: int, transfer_reference: string, previous_transfer_references: list<string>|null}
+     */
+    public function nextAttempt(): array
+    {
+        $attempt = $this->attempts + 1;
+        $previous = array_values(array_filter([...($this->previous_transfer_references ?? []), $this->transfer_reference]));
+
+        return [
+            'attempts' => $attempt,
+            'transfer_reference' => 'po_'.str_replace('-', '', $this->id).'_'.$attempt,
+            'previous_transfer_references' => $previous === [] ? null : $previous,
+        ];
+    }
 
     /**
      * Whether the code is the one texted to the customer on delivery.
@@ -126,6 +145,7 @@ final class OrderPayout extends Model
             'disputed_at' => 'datetime',
             'resolved_at' => 'datetime',
             'attempts' => 'integer',
+            'previous_transfer_references' => 'array',
         ];
     }
 }

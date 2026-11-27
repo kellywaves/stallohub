@@ -37,6 +37,11 @@ final readonly class SendPaystackTransfer
 
         $message = is_string($response->json('message')) ? $response->json('message') : null;
 
+        // A server error or an answer we cannot read may still have sent the money: wait for the webhook.
+        if ($response->serverError() || ! is_array($response->json())) {
+            return new TransferResult(PaymentAttemptStatus::Pending, null, 'unknown');
+        }
+
         if (! $response->successful() || $response->json('status') !== true) {
             return new TransferResult(PaymentAttemptStatus::Failed, null, $message ?: 'refused');
         }

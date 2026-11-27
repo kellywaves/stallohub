@@ -76,6 +76,11 @@ final readonly class RefundDisputedOrder
                 ? $this->refundPaystack->handle($payout->payment)
                 : (string) $manualReference;
         } catch (PaystackException $exception) {
+            // Unknown outcome: keep it claimed (never releasable) until someone checks Paystack.
+            if ($exception->uncertain) {
+                throw ValidationException::withMessages(['reference' => $exception->getMessage().' '.__('Check the Paystack dashboard before doing anything else with this order.')]);
+            }
+
             $payout->update(['status' => OrderPayoutStatus::Disputed, 'resolution' => null, 'resolved_by' => null]);
 
             throw ValidationException::withMessages(['reference' => $exception->getMessage()]);

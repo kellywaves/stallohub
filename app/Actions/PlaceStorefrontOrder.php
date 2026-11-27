@@ -51,6 +51,9 @@ final readonly class PlaceStorefrontOrder
             couponCode: $couponCode,
         );
 
+        // The phone the customer typed themselves: the vendor can edit the customer record later, not this.
+        $order->forceFill(['customer_contact_phone' => $order->customer?->phone])->save();
+
         if (! $payOnline) {
             $this->textCustomer->handle($order, new OrderPlacedOnDelivery($order));
         }

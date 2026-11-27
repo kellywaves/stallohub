@@ -36,12 +36,9 @@ final readonly class ReleaseOrderPayout
                 return null;
             }
 
-            $attempt = $payout->attempts + 1;
-
             $payout->update([
                 'status' => OrderPayoutStatus::Releasing,
-                'attempts' => $attempt,
-                'transfer_reference' => 'po_'.str_replace('-', '', $payout->id).'_'.$attempt,
+                ...$payout->nextAttempt(),
                 'released_at' => now(),
                 'failure_reason' => null,
                 ...($releasedBy !== null && $payout->status === OrderPayoutStatus::Disputed

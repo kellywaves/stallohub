@@ -212,3 +212,21 @@ test('marking a payout paid by hand never leaves it releasable on the way', func
 
     expect($seen)->toBe([OrderPayoutStatus::Releasing, OrderPayoutStatus::Paid]);
 });
+
+test('a paystack refund that times out stays claimed so the vendor cannot also be paid', function (): void {
+    Http::fake(['api.paystack.co/refund' => fn () => throw new Illuminate\Http\Client\ConnectionException('timed out')]);
+    $payout = adminPayout($this->business, OrderPayoutStatus::Disputed, PaymentProvider::Paystack);
+
+    $this->actingAs($this->admin)->post(route('admin.order-payouts.refund', $payout))->assertSessionHasErrors('reference');
+
+    expect($payout->refresh()->status->canBeReleased())->toBeFalse();
+    $this->actingAs($this->admin)->post(route('admin.order-payouts.release', $payout));
+    expect($payout->refresh()->status)->toBe(OrderPayoutStatus::Refunded);
+});
+
+test('refunds whose outcome is unknown are listed for checking', function (): void {
+    adminPayout($this->business, OrderPayoutStatus::Refunded, attributes: ['resolution' => 'refunding']);
+
+    $this->actingAs($this->admin)->get(route('admin.order-payouts.index'))
+        ->assertInertia(fn (Assert $page): Assert => $page->has('stuck', 1));
+});

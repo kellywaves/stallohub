@@ -20,6 +20,14 @@ final readonly class ResolvePayoutDestination
     public const string NO_PAYOUT_DETAILS = 'no_payout_details';
 
     /**
+     * Identifies the payout details a cached Paystack recipient was created for.
+     */
+    public function fingerprint(Business $business): string
+    {
+        return hash('sha256', implode('|', [$business->payout_method?->value, $business->payout_bank_name, $business->payout_account_number, $business->payout_account_name]));
+    }
+
+    /**
      * @return array{network: MobileMoneyNetwork, number: string, name: string}|string The destination, or why there is none.
      */
     public function handle(Business $business): array|string

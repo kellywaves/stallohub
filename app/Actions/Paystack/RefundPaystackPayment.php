@@ -24,7 +24,11 @@ final readonly class RefundPaystackPayment
         try {
             $response = Http::paystack()->post('/refund', ['transaction' => $payment->reference]);
         } catch (ConnectionException) {
-            throw new PaystackException(__('Could not reach the payment provider.'));
+            throw PaystackException::uncertain(__('Paystack did not answer, so the refund may have gone through.'));
+        }
+
+        if ($response->serverError()) {
+            throw PaystackException::uncertain(__('Paystack had an error, so the refund may have gone through.'));
         }
 
         $id = $response->json('data.id');

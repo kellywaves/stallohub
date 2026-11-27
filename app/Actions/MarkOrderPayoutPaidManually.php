@@ -36,12 +36,10 @@ final readonly class MarkOrderPayoutPaidManually
                 throw new InvalidOrderTransition(__('Only payouts that need attention can be marked paid by hand.'));
             }
 
-            $attempt = $payout->attempts + 1;
             // Out of the releasable states before the lock is released, so a Retry cannot also send it.
             $payout->update([
                 'status' => OrderPayoutStatus::Releasing,
-                'attempts' => $attempt,
-                'transfer_reference' => 'po_'.str_replace('-', '', $payout->id).'_'.$attempt,
+                ...$payout->nextAttempt(),
                 'resolved_by' => $admin->id,
                 'resolved_at' => now(),
             ]);

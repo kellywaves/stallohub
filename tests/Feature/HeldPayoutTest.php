@@ -425,3 +425,37 @@ test('without a payer number no confirmation code is made, but the customer is s
             && ! str_contains($notification->toSms($notifiable)->content, 'receipt='),
     );
 })->with(['no payer' => [null], 'not a phone number' => ['abc123456789xyz']]);
+
+test('a card payer gets the confirmation code at the number they typed at checkout, not an edited one', function (): void {
+    configurePaystack();
+    $variation = $this->business->products()->first()->variations()->sole();
+    $order = app(App\Actions\PlaceStorefrontOrder::class)->handle(
+        $this->business,
+        ['name' => 'Esi', 'phone' => '0277000111'],
+        [['product_variation_id' => $variation->id, 'quantity' => 1]],
+        [],
+        true,
+    );
+    startPaystackCheckout($order);
+    $payment = $order->payments()->sole();
+    sendPaystackWebhook(paystackCharge($payment, ['amount' => (int) round((float) $order->total * 100), 'channel' => 'card']))->assertOk();
+    $order->customer->update(['phone' => '+233559998888']);
+    Notification::fake();
+
+    deliverOrder($order);
+
+    Notification::assertSentTo(
+        new AnonymousNotifiable,
+        ConfirmOrderReceipt::class,
+        fn (ConfirmOrderReceipt $notification, array $channels, AnonymousNotifiable $notifiable): bool => $notification->code !== null && $notifiable->routes === ['sms' => '+233277000111'],
+    );
+});
+
+test('a payer number in international form is kept as is, whatever the business country', function (): void {
+    $this->business->update(['country' => 'KE']);
+    $payment = startMoolreCheckout($this->order);
+
+    sendMoolreWebhook(moolreCallback($payment, ['payer' => '233201112222']))->assertOk();
+
+    expect($this->order->payout->customer_phone)->toBe('+233201112222');
+});

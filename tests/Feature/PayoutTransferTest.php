@@ -213,7 +213,7 @@ test('a reversed transfer after success puts the payout back for an admin', func
 
 test('a webhook that lands before the transfer call returns still leaves the payout paid', function (): void {
     $payout = heldPayout($this->business, PaymentProvider::Paystack);
-    $this->business->forceFill(['paystack_recipient_code' => 'RCP_first'])->save();
+    $this->business->forceFill(['paystack_recipient_code' => 'RCP_first', 'paystack_recipient_for' => app(App\Actions\Payments\ResolvePayoutDestination::class)->fingerprint($this->business)])->save();
     Http::fake(['api.paystack.co/transfer' => function () use ($payout) {
         // Paystack's webhook for this transfer arrives while the API call is still open.
         sendPaystackWebhook(paystackTransferEvent($payout->refresh(), 'transfer.success'));
@@ -247,4 +247,79 @@ test('a webhook for an earlier attempt changes nothing', function (): void {
     sendPaystackWebhook(['event' => 'transfer.success', 'data' => ['id' => 9, 'reference' => $old, 'transfer_code' => 'TRF_old']])->assertOk();
 
     expect($payout->refresh()->status)->toBe(App\Enums\OrderPayoutStatus::Releasing);
+});
+
+test('a paystack server error or timeout leaves the transfer pending, never failed', function (int $status): void {
+    $this->business->forceFill(['paystack_recipient_code' => 'RCP_first', 'paystack_recipient_for' => app(App\Actions\Payments\ResolvePayoutDestination::class)->fingerprint($this->business)])->save();
+    Http::fake(['api.paystack.co/transfer' => Http::response('<html>Bad gateway</html>', $status)]);
+
+    expect(PaymentProvider::Paystack->gateway()->sendTransfer(heldPayout($this->business, PaymentProvider::Paystack))->status)
+        ->toBe(PaymentAttemptStatus::Pending);
+})->with([502, 500, 504]);
+
+test('a moolre server error leaves the transfer pending, never failed', function (): void {
+    Http::fake(['api.moolre.com/open/transact/transfer' => Http::response('', 503)]);
+
+    expect(PaymentProvider::Moolre->gateway()->sendTransfer(heldPayout($this->business, PaymentProvider::Moolre))->status)
+        ->toBe(PaymentAttemptStatus::Pending);
+});
+
+test('a late success for an earlier attempt still marks the payout paid', function (): void {
+    $payout = releasingPayout($this->business, PaymentProvider::Paystack);
+    $first = $payout->transfer_reference;
+    $payout->update(['transfer_reference' => 'po_second_attempt_2', 'previous_transfer_references' => [$first]]);
+
+    sendPaystackWebhook(['event' => 'transfer.success', 'data' => ['id' => 70, 'reference' => $first, 'transfer_code' => 'TRF_first']])->assertOk();
+
+    expect($payout->refresh()->status)->toBe(App\Enums\OrderPayoutStatus::Paid);
+});
+
+test('a success for an earlier attempt on an already paid payout is flagged as paid twice', function (): void {
+    Illuminate\Support\Facades\Log::spy();
+    $payout = releasingPayout($this->business, PaymentProvider::Paystack);
+    $first = $payout->transfer_reference;
+    $payout->update(['status' => App\Enums\OrderPayoutStatus::Paid, 'paid_at' => now(), 'transfer_reference' => 'po_second_attempt_2', 'previous_transfer_references' => [$first]]);
+
+    sendPaystackWebhook(['event' => 'transfer.success', 'data' => ['id' => 71, 'reference' => $first, 'transfer_code' => 'TRF_first']])->assertOk();
+
+    expect($payout->refresh()->failure_reason)->toBe('paid_twice');
+    Illuminate\Support\Facades\Log::shouldHaveReceived('critical')->once();
+});
+
+test('a success delivered after a reversal of the same transfer does not mark it paid', function (): void {
+    $payout = releasingPayout($this->business, PaymentProvider::Paystack);
+
+    sendPaystackWebhook(paystackTransferEvent($payout, 'transfer.reversed', 601))->assertOk();
+    sendPaystackWebhook(paystackTransferEvent($payout, 'transfer.success', 602))->assertOk();
+
+    expect($payout->refresh())
+        ->status->toBe(App\Enums\OrderPayoutStatus::Failed)
+        ->failure_reason->toBe('reversed');
+});
+
+test('a recipient saved for old payout details is never reused for new ones', function (): void {
+    $stale = Business::query()->findOrFail($this->business->id);
+    $calls = 0;
+    Http::fake([
+        'api.paystack.co/transferrecipient' => function () use (&$calls) {
+            if (++$calls === 1) {
+                // The vendor saves new details while the first recipient is being created.
+                app(SaveBusinessPayout::class)->handle(Business::query()->findOrFail($this->business->id), PayoutMethod::MobileMoney, MobileMoneyNetwork::Telecel->label(), '0201234567', 'Kofi Mensah');
+
+                return Http::response(['status' => true, 'data' => ['recipient_code' => 'RCP_old']]);
+            }
+
+            return Http::response(['status' => true, 'data' => ['recipient_code' => 'RCP_new']]);
+        },
+        'api.paystack.co/transfer' => Http::response(['status' => true, 'data' => ['status' => 'success', 'transfer_code' => 'TRF_1']]),
+    ]);
+
+    $payment = Payment::factory()->for(Order::factory()->for($stale))->create(['provider' => PaymentProvider::Paystack]);
+    $first = OrderPayout::factory()->for($payment)->create(['provider' => PaymentProvider::Paystack, 'net' => '10.00', 'transfer_reference' => 'po_a_1']);
+    $first->setRelation('business', $stale);
+    PaymentProvider::Paystack->gateway()->sendTransfer($first);
+
+    PaymentProvider::Paystack->gateway()->sendTransfer(heldPayout($this->business->refresh(), PaymentProvider::Paystack));
+
+    Http::assertSent(fn (Request $request): bool => $request->url() === 'https://api.paystack.co/transfer' && $request['recipient'] === 'RCP_new');
 });

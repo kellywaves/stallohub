@@ -27,9 +27,15 @@ final class OrderPayoutController extends Controller
             'disputed' => $this->list(fn (Builder $query) => $query->where('status', OrderPayoutStatus::Disputed)->oldest('disputed_at')),
             'failed' => $this->list(fn (Builder $query) => $query->where('status', OrderPayoutStatus::Failed)->oldest('updated_at')),
             'stuck' => $this->list(fn (Builder $query) => $query
-                ->where('status', OrderPayoutStatus::Releasing)
-                ->where('released_at', '<=', now()->subMinutes(self::STUCK_AFTER_MINUTES))
-                ->oldest('released_at')),
+                ->where(fn (Builder $stuck) => $stuck
+                    ->where(fn (Builder $sending) => $sending
+                        ->where('status', OrderPayoutStatus::Releasing)
+                        ->where('released_at', '<=', now()->subMinutes(self::STUCK_AFTER_MINUTES)))
+                    // A refund Paystack never confirmed either way.
+                    ->orWhere(fn (Builder $refunding) => $refunding
+                        ->where('status', OrderPayoutStatus::Refunded)
+                        ->where('resolution', 'refunding')))
+                ->oldest('updated_at')),
         ]);
     }
 
@@ -54,6 +60,7 @@ final class OrderPayoutController extends Controller
                 'net' => $payout->net,
                 'attempts' => $payout->attempts,
                 'failure_reason' => $payout->failure_reason,
+                'resolution' => $payout->resolution,
                 'dispute_note' => $payout->dispute_note,
                 'disputed_at' => $payout->disputed_at?->toIso8601String(),
                 'released_at' => $payout->released_at?->toIso8601String(),

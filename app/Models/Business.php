@@ -72,6 +72,7 @@ use Spatie\Sluggable\SlugOptions;
  * @property string|null $payout_bank_name
  * @property string|null $payout_account_number
  * @property string|null $paystack_recipient_code
+ * @property string|null $paystack_recipient_for
  * @property string|null $payout_account_name
  *
  * @method static BusinessFactory factory($count = null, $state = [])

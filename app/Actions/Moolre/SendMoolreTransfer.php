@@ -45,6 +45,11 @@ final readonly class SendMoolreTransfer
             return new TransferResult(PaymentAttemptStatus::Pending, null, 'unreachable');
         }
 
+        // A server error or an answer we cannot read may still have sent the money: wait for the webhook.
+        if ($response->serverError() || ! is_array($response->json())) {
+            return new TransferResult(PaymentAttemptStatus::Pending, null, 'unknown');
+        }
+
         $code = $response->json('code');
         $txstatus = $response->json('data.txstatus');
         $transactionId = $response->json('data.transactionid');
