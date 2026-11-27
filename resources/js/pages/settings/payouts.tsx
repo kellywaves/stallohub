@@ -2,11 +2,8 @@ import { Form, Head } from '@inertiajs/react';
 import { CheckCircle2, CircleAlert } from 'lucide-react';
 import Heading from '@/components/heading';
 import PayoutFields from '@/components/payouts/payout-fields';
-import PayoutRequestPanel from '@/components/payouts/payout-request-panel';
-import type {
-    PayoutBalance,
-    PayoutRequestItem,
-} from '@/components/payouts/payout-request-panel';
+import OrderPayoutList from '@/components/payouts/order-payout-list';
+import type { OrderPayoutItem } from '@/components/payouts/order-payout-list';
 import type { Option, SavedPayout } from '@/components/payouts/payout-fields';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
@@ -19,8 +16,7 @@ interface Props {
     networks: Option[];
     onlinePaymentsEnabled: boolean;
     commissionPercent: number;
-    balance: PayoutBalance;
-    payoutRequests: PayoutRequestItem[];
+    orderPayouts: OrderPayoutItem[];
 }
 
 export default function PayoutSettings({
@@ -29,10 +25,8 @@ export default function PayoutSettings({
     networks,
     onlinePaymentsEnabled,
     commissionPercent,
-    balance,
-    payoutRequests,
+    orderPayouts,
 }: Props) {
-    const currency = payoutRequests[0]?.currency ?? 'GHS';
     const hasPayout = payout.account_number !== null;
 
     return (
@@ -45,15 +39,10 @@ export default function PayoutSettings({
                 <Heading
                     variant="small"
                     title="Payouts"
-                    description="Where StalloHub sends your money when you request a payout"
+                    description="Your share of each online-paid order, sent to you once the customer confirms they received it"
                 />
 
-                <PayoutRequestPanel
-                    balance={balance}
-                    requests={payoutRequests}
-                    currency={currency}
-                    hasPayoutAccount={hasPayout}
-                />
+                <OrderPayoutList payouts={orderPayouts} />
 
                 <Heading
                     variant="small"
@@ -80,7 +69,7 @@ export default function PayoutSettings({
                         <CircleAlert className="mt-0.5 size-4 shrink-0 text-amber-600" />
                         <p>
                             {onlinePaymentsEnabled
-                                ? 'Add where you want to be paid. You need this before you can request a payout of your online sales.'
+                                ? 'Add where you want to be paid. Payouts for online orders can only be sent once this is saved.'
                                 : 'Online payments are switched off right now, so customers pay on delivery. You can still save where you want to be paid.'}
                         </p>
                     </div>
@@ -102,11 +91,14 @@ export default function PayoutSettings({
                             />
 
                             <p className="text-xs text-muted-foreground">
-                                Online payments are collected by StalloHub
+                                Online payments are held by StalloHub
                                 {commissionPercent > 0 &&
-                                    `, which keeps a ${commissionPercent}% platform fee`}
-                                . Request a payout and we send the rest to this
-                                account.
+                                    `, which keeps a ${commissionPercent}% commission`}
+                                . Once the customer confirms they received the
+                                order (or a few days after delivery), we send
+                                the rest, less the payment fee, to this account.
+                                MoMo accounts are paid automatically; bank
+                                accounts by hand.
                             </p>
 
                             <Button

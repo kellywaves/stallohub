@@ -346,3 +346,19 @@ test('a category with products cannot be deleted', function (): void {
 
     expect($this->category->fresh()->trashed())->toBeFalse();
 });
+
+test('the product form shows what the vendor receives from an online sale', function (): void {
+    configurePaystack();
+    config(['services.payouts.commission_percent' => 5, 'services.paystack.fee_percent' => 1.95, 'services.paystack.transfer_fee' => '1.00']);
+
+    $this->actingAs($this->owner)->get(route('products.create'))
+        ->assertInertia(fn (Assert $page): Assert => $page
+            ->where('payoutRates.commission_percent', 5)
+            ->where('payoutRates.fee_percent', 1.95)
+            ->where('payoutRates.transfer_fee', '1.00'));
+});
+
+test('the product form shows no payout breakdown while online payments are off', function (): void {
+    $this->actingAs($this->owner)->get(route('products.create'))
+        ->assertInertia(fn (Assert $page): Assert => $page->where('payoutRates', null));
+});

@@ -31,7 +31,9 @@ import {
 import { Spinner } from '@/components/ui/spinner';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
-import { useCan } from '@/lib/can';
+import PayoutBreakdown from '@/components/payouts/payout-breakdown';
+import type { PayoutRates } from '@/components/payouts/payout-breakdown';
+import { useCan, useCurrentBusiness } from '@/lib/can';
 import { useMoney } from '@/lib/money';
 import { cn } from '@/lib/utils';
 import {
@@ -77,6 +79,7 @@ interface Props {
     categories: Option[];
     stockTypes: Option[];
     history?: StockHistoryEntry[];
+    payoutRates: PayoutRates | null;
 }
 
 const emptyVariation = (name = ''): VariationRow => ({
@@ -96,8 +99,10 @@ export default function ProductFormPage({
     categories,
     stockTypes,
     history = [],
+    payoutRates,
 }: Props) {
     const can = useCan();
+    const businessCurrency = useCurrentBusiness()?.currency ?? 'GHS';
     const money = useMoney();
     const isEditing = product !== null;
 
@@ -423,6 +428,13 @@ export default function ProductFormPage({
                                         }
                                     />
                                 </Field>
+                                {payoutRates && (
+                                    <PayoutBreakdown
+                                        price={form.data.price}
+                                        rates={payoutRates}
+                                        currency={businessCurrency}
+                                    />
+                                )}
                             </CardContent>
                         </Card>
 
