@@ -28,7 +28,8 @@ test('paystack statuses map to payment attempt statuses and pesewas become cedis
 })->with([
     'success' => ['success', PaymentAttemptStatus::Success],
     'failed' => ['failed', PaymentAttemptStatus::Failed],
-    'abandoned' => ['abandoned', PaymentAttemptStatus::Failed],
+    // Paystack calls an unfinished checkout abandoned; the customer may still complete it.
+    'abandoned' => ['abandoned', PaymentAttemptStatus::Pending],
     'reversed' => ['reversed', PaymentAttemptStatus::Failed],
     'ongoing' => ['ongoing', PaymentAttemptStatus::Pending],
 ]);

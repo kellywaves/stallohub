@@ -94,8 +94,8 @@ final class Business extends Model implements HasMedia
     public const string COVER_COLLECTION = 'cover';
 
     /**
-     * Online payments are switched on (MOOLRE_ENABLED) and Moolre is configured, including the
-     * webhook secret: without it every webhook is refused and payments would go unconfirmed.
+     * Online payments are on: PAYMENT_PROVIDER names a provider and its keys are set (for Moolre,
+     * including the webhook secret: without it every webhook is refused and payments would go unconfirmed).
      */
     public static function onlinePaymentsEnabled(): bool
     {
