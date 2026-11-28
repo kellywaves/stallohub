@@ -7,6 +7,7 @@ use App\Http\Controllers\Settings\PayoutController;
 use App\Http\Controllers\Settings\PhoneChangeController;
 use App\Http\Controllers\Settings\ProfileController;
 use App\Http\Controllers\Settings\SecurityController;
+use App\Http\Controllers\Settings\SenderIdController;
 use App\Http\Middleware\RequirePasswordIfSet;
 use Illuminate\Support\Facades\Route;
 
@@ -36,6 +37,9 @@ Route::middleware(['auth', 'phone.verified'])->group(function (): void {
 
     Route::get('settings/payouts', [PayoutController::class, 'edit'])->name('payouts.edit');
     Route::put('settings/payouts', [PayoutController::class, 'update'])->name('payouts.update');
+
+    Route::get('settings/sender-id', [SenderIdController::class, 'edit'])->name('sender-id.edit');
+    Route::post('settings/sender-id', [SenderIdController::class, 'store'])->name('sender-id.store');
 
     Route::inertia('settings/appearance', 'settings/appearance')->name('appearance.edit');
 });

@@ -10,6 +10,7 @@ use App\Enums\BusinessType;
 use App\Enums\MobileMoneyNetwork;
 use App\Enums\PaymentProvider;
 use App\Enums\PayoutMethod;
+use App\Enums\SenderIdStatus;
 use Carbon\CarbonImmutable;
 use Database\Factories\BusinessFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -233,6 +234,22 @@ final class Business extends Model implements HasMedia
     public function subscriptionPayments(): HasMany
     {
         return $this->hasMany(SubscriptionPayment::class);
+    }
+
+    /**
+     * @return HasMany<SenderIdApplication, $this>
+     */
+    public function senderIdApplications(): HasMany
+    {
+        return $this->hasMany(SenderIdApplication::class);
+    }
+
+    /**
+     * The business's own SMS sender name, once StalloHub approved it; null sends as StalloHub.
+     */
+    public function approvedSenderId(): ?string
+    {
+        return $this->senderIdApplications()->where('status', SenderIdStatus::Approved)->value('sender_id');
     }
 
     /**

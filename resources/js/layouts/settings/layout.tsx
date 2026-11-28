@@ -10,6 +10,7 @@ import { dashboard } from '@/routes';
 import { edit as editAppearance } from '@/routes/appearance';
 import { edit as editBusiness } from '@/routes/business';
 import { edit as editPayouts } from '@/routes/payouts';
+import { edit as editSenderId } from '@/routes/sender-id';
 import { edit } from '@/routes/profile';
 import { edit as editSecurity } from '@/routes/security';
 import type { BreadcrumbItem, NavItem } from '@/types';
@@ -54,6 +55,9 @@ export default function SettingsLayout({ children }: PropsWithChildren) {
                   : []),
               ...(can('business:payouts')
                   ? [{ title: 'Payouts', href: editPayouts(), icon: null }]
+                  : []),
+              ...(can('business:update')
+                  ? [{ title: 'Sender ID', href: editSenderId(), icon: null }]
                   : []),
           ]
         : [];
