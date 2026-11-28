@@ -7,6 +7,7 @@ declare(strict_types=1);
  * review, and payments across every business. Access is checked by the controllers and policies.
  */
 
+use App\Http\Controllers\Admin\BroadcastController as AdminBroadcastController;
 use App\Http\Controllers\Admin\BusinessApprovalController;
 use App\Http\Controllers\Admin\BusinessChangeRequestController;
 use App\Http\Controllers\Admin\BusinessInvitationController as AdminBusinessInvitationController;
@@ -56,6 +57,8 @@ Route::middleware(['auth', 'phone.verified'])->group(function (): void {
         Route::resource('payments', AdminPaymentController::class)->only(['index', 'show']);
         Route::get('subscription-payments', SubscriptionPaymentIndexController::class)->name('subscription-payments.index');
         Route::get('sender-ids', [SenderIdApplicationController::class, 'index'])->name('sender-ids.index');
+        Route::resource('broadcasts', AdminBroadcastController::class)->only(['index', 'create', 'store', 'show']);
+        Route::post('broadcasts/{broadcast}/cancel', [AdminBroadcastController::class, 'cancel'])->name('broadcasts.cancel');
         Route::patch('sender-ids/{senderIdApplication}', [SenderIdApplicationController::class, 'update'])->name('sender-ids.update');
         Route::post('payments/{payment}/refund', [AdminPaymentRefundController::class, 'store'])->name('payments.refund.store');
         Route::get('payment-events', [PaymentEventController::class, 'index'])->name('payment-events.index');

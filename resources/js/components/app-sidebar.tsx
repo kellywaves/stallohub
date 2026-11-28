@@ -17,6 +17,7 @@ import {
     LifeBuoy,
     ReceiptText,
     BadgeCheck,
+    Megaphone,
     MessageSquareText,
 } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
@@ -37,6 +38,7 @@ import { index as adminBusinessesIndex } from '@/routes/admin/businesses';
 import { index as adminOrdersIndex } from '@/routes/admin/orders';
 import { index as adminPaymentsIndex } from '@/routes/admin/payments';
 import { index as adminOrderPayoutsIndex } from '@/routes/admin/order-payouts';
+import { index as adminBroadcastsIndex } from '@/routes/admin/broadcasts';
 import { index as adminSenderIdsIndex } from '@/routes/admin/sender-ids';
 import { index as adminSubscriptionPaymentsIndex } from '@/routes/admin/subscription-payments';
 import { index as categoriesIndex } from '@/routes/categories';
@@ -161,6 +163,12 @@ const mainNavItems: NavItem[] = [
         title: 'Vendor payouts',
         href: adminOrderPayoutsIndex(),
         icon: HandCoins,
+        superAdminOnly: true,
+    },
+    {
+        title: 'Broadcasts',
+        href: adminBroadcastsIndex(),
+        icon: Megaphone,
         superAdminOnly: true,
     },
     {
