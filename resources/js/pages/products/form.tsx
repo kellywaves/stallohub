@@ -433,6 +433,9 @@ export default function ProductFormPage({
                                         price={form.data.price}
                                         rates={payoutRates}
                                         currency={businessCurrency}
+                                        onPriceChange={(price) =>
+                                            form.setData('price', price)
+                                        }
                                     />
                                 )}
                             </CardContent>
@@ -514,6 +517,7 @@ export default function ProductFormPage({
                                                             value={
                                                                 variation.sku
                                                             }
+                                                            placeholder="Auto"
                                                             onChange={(event) =>
                                                                 setVariation(
                                                                     index,
@@ -618,6 +622,27 @@ export default function ProductFormPage({
                                                             <X className="size-4" />
                                                         </Button>
                                                     </div>
+                                                    {payoutRates && (
+                                                        <PayoutBreakdown
+                                                            className="col-span-2 sm:col-span-12"
+                                                            price={
+                                                                variation.price
+                                                            }
+                                                            rates={payoutRates}
+                                                            currency={
+                                                                businessCurrency
+                                                            }
+                                                            onPriceChange={(
+                                                                price,
+                                                            ) =>
+                                                                setVariation(
+                                                                    index,
+                                                                    'price',
+                                                                    price,
+                                                                )
+                                                            }
+                                                        />
+                                                    )}
                                                 </div>
                                             ),
                                         )}
@@ -649,6 +674,7 @@ export default function ProductFormPage({
                                                 value={
                                                     form.data.variations[0].sku
                                                 }
+                                                placeholder="Created when you save"
                                                 onChange={(event) =>
                                                     setVariation(
                                                         0,

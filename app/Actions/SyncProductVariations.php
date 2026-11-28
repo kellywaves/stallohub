@@ -11,13 +11,15 @@ use App\Models\User;
 
 /**
  * Makes the product's variations match the submitted list: updates listed ones, creates new ones
- * (recording any opening stock in the ledger) and deletes unlisted ones. Callers validate that
- * variations with stock history are never dropped.
+ * (recording any opening stock in the ledger) and deletes unlisted ones. A blank SKU is generated.
+ * Callers validate that variations with stock history are never dropped.
  */
 final readonly class SyncProductVariations
 {
-    public function __construct(private RecordInventoryTransaction $recordTransaction)
-    {
+    public function __construct(
+        private RecordInventoryTransaction $recordTransaction,
+        private GenerateProductSku $generateSku,
+    ) {
         //
     }
 
@@ -29,9 +31,14 @@ final readonly class SyncProductVariations
         $keptIds = [];
 
         foreach ($variations as $data) {
+            $name = $product->has_variations ? $data['name'] : Product::DEFAULT_VARIATION_NAME;
             $attributes = [
-                'name' => $product->has_variations ? $data['name'] : Product::DEFAULT_VARIATION_NAME,
-                'sku' => $data['sku'] ?? null,
+                'name' => $name,
+                'sku' => ($data['sku'] ?? null) ?: $this->generateSku->handle(
+                    $product->business_id,
+                    $product->name,
+                    $product->has_variations ? $name : null,
+                ),
                 'price' => $product->has_variations ? ($data['price'] ?? null) : null,
                 'cost_price' => $data['cost_price'] ?? null,
                 'status' => $data['status'] ?? true,
