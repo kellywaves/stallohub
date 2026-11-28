@@ -26,11 +26,17 @@ final readonly class SendMoolreTransfer
     public function handle(OrderPayout $payout, MobileMoneyNetwork $network, string $localNumber): TransferResult
     {
         try {
-            $response = Http::moolre()
+            // Not Http::moolre(): Moolre refuses a transfer that also carries the public key
+            // (X-API-PUBKEY) with IN01 "Authentication Error", so only the private key is sent.
+            $response = Http::baseUrl((string) config('services.moolre.base_url'))
                 ->withHeaders([
+                    'X-API-USER' => (string) config('services.moolre.user'),
                     'X-API-KEY' => (string) config('services.moolre.private_key'),
                     'Idempotency-Key' => (string) $payout->transfer_reference,
                 ])
+                ->acceptJson()
+                ->asJson()
+                ->timeout(15)
                 ->post('/open/transact/transfer', [
                     'type' => 1,
                     'channel' => $network->moolreChannel(),
