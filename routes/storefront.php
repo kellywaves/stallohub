@@ -11,6 +11,8 @@ use App\Http\Controllers\BusinessInvitationController;
 use App\Http\Controllers\InvitationAcceptanceController;
 use App\Http\Controllers\InvitationRegistrationController;
 use App\Http\Controllers\Storefront\OnlinePaymentReturnController;
+use App\Http\Controllers\Storefront\OrderReceiptController;
+use App\Http\Controllers\Storefront\OrderReceiptProblemController;
 use App\Http\Controllers\Storefront\OrderTrackingController;
 use App\Http\Controllers\Storefront\PublicOrderController;
 use App\Http\Controllers\Storefront\PublicOrderCouponController;
@@ -39,6 +41,8 @@ Route::middleware('throttle:60,1')->prefix('s/{business:slug}')->name('storefron
 Route::middleware('throttle:60,1')->prefix('o/{order:public_token}')->name('public-orders.')->group(function (): void {
     Route::get('/', [PublicOrderController::class, 'show'])->name('show');
     Route::put('delivery', [PublicOrderDeliveryController::class, 'update'])->middleware('throttle:10,1')->name('delivery.update');
+    Route::post('receipt', [OrderReceiptController::class, 'store'])->middleware('throttle:10,1')->name('receipt.store');
+    Route::post('receipt/problem', [OrderReceiptProblemController::class, 'store'])->middleware('throttle:5,1')->name('receipt.problem');
 
     Route::post('coupon', [PublicOrderCouponController::class, 'store'])->middleware('throttle:5,1')->name('coupon.store');
     Route::delete('coupon', [PublicOrderCouponController::class, 'destroy'])->middleware('throttle:10,1')->name('coupon.destroy');

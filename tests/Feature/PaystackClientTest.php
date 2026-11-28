@@ -126,3 +126,26 @@ test('an unknown PAYMENT_PROVIDER is logged loudly', function (): void {
 
     Illuminate\Support\Facades\Log::shouldHaveReceived('critical')->once();
 });
+
+test('a paystack answer that a payment does not exist is not retried', function (): void {
+    Http::fake(['api.paystack.co/transaction/verify/*' => Http::response(['status' => false, 'message' => 'Transaction reference not found'], 400)]);
+    $payment = Payment::factory()->create(['provider' => PaymentProvider::Paystack]);
+
+    try {
+        PaymentProvider::Paystack->gateway()->checkPayment($payment);
+    } catch (PaystackException) {
+        //
+    }
+
+    Http::assertSentCount(1);
+});
+
+test('a paystack server error on a status check is retried', function (): void {
+    Http::fake(['api.paystack.co/transaction/verify/*' => Http::sequence()
+        ->push('', 502)
+        ->push(['status' => true, 'data' => ['status' => 'success', 'amount' => 100, 'id' => 1]])]);
+    $payment = Payment::factory()->create(['provider' => PaymentProvider::Paystack]);
+
+    expect(PaymentProvider::Paystack->gateway()->checkPayment($payment)->status)->toBe(App\Enums\PaymentAttemptStatus::Success);
+    Http::assertSentCount(2);
+});

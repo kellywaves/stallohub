@@ -36,7 +36,8 @@ export function PayoutSummary({ data, currency = 'GHS' }: PayoutSummaryProps) {
                         </CardTitle>
                     </div>
                     <CardDescription className="text-xs">
-                        Online sales in this period and what you can request now
+                        Online sales in this period, and money held until
+                        customers confirm
                     </CardDescription>
                 </div>
                 <Link
@@ -67,20 +68,18 @@ export function PayoutSummary({ data, currency = 'GHS' }: PayoutSummaryProps) {
                     </div>
                     <div>
                         <span className="text-[11px] text-muted-foreground">
-                            Available to pay out
+                            Paid to you
                         </span>
                         <div className="text-sm font-bold text-emerald-600 sm:text-base dark:text-emerald-400">
-                            {formatMoney(data.available_balance, currency)}
+                            {formatMoney(data.paid_amount, currency)}
                         </div>
-                        {Number(data.pending_payout_amount) > 0 && (
-                            <span className="text-[11px] text-muted-foreground">
-                                {formatMoney(
-                                    data.pending_payout_amount,
-                                    currency,
-                                )}{' '}
-                                requested
-                            </span>
-                        )}
+                        <span className="text-[11px] text-muted-foreground">
+                            {formatMoney(data.held_amount, currency)} held
+                            {Number(data.disputed_amount) > 0 &&
+                                ` · ${formatMoney(data.disputed_amount, currency)} reported`}
+                            {data.failed_count > 0 &&
+                                ` · ${data.failed_count} needs attention`}
+                        </span>
                     </div>
                 </div>
 

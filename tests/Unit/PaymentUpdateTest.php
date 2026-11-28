@@ -28,7 +28,8 @@ test('paystack statuses map to payment attempt statuses and pesewas become cedis
 })->with([
     'success' => ['success', PaymentAttemptStatus::Success],
     'failed' => ['failed', PaymentAttemptStatus::Failed],
-    'abandoned' => ['abandoned', PaymentAttemptStatus::Failed],
+    // Paystack calls an unfinished checkout abandoned; the customer may still complete it.
+    'abandoned' => ['abandoned', PaymentAttemptStatus::Pending],
     'reversed' => ['reversed', PaymentAttemptStatus::Failed],
     'ongoing' => ['ongoing', PaymentAttemptStatus::Pending],
 ]);
@@ -61,4 +62,8 @@ test('the paystack payload kept for the payment log drops the reusable card toke
         'channel' => 'card',
         'authorization' => ['last4' => '4081', 'card_type' => 'visa', 'channel' => 'card'],
     ]);
+});
+
+test('a paystack customer profile phone is not taken as the payer', function (): void {
+    expect(PaymentUpdate::fromPaystack(['status' => 'success', 'amount' => 100, 'id' => 1, 'customer' => ['phone' => '0241234567']])->payer)->toBeNull();
 });

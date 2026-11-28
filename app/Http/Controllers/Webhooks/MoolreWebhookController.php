@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Webhooks;
 
+use App\Actions\ApplyTransferUpdate;
 use App\Actions\ConfirmOnlinePayment;
 use App\Actions\Payments\PaymentUpdate;
+use App\Actions\Payments\TransferResult;
+use App\Enums\PaymentAttemptStatus;
 use App\Http\Controllers\Controller;
 use App\Models\PaymentTransaction;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -24,7 +27,7 @@ final class MoolreWebhookController extends Controller
 {
     private const int TOLERANCE_SECONDS = 300;
 
-    public function __invoke(Request $request, ConfirmOnlinePayment $confirm): Response
+    public function __invoke(Request $request, ConfirmOnlinePayment $confirm, ApplyTransferUpdate $applyTransfer): Response
     {
         if (! $this->hasValidSignature($request)) {
             return response('Invalid signature', 401);
@@ -49,6 +52,16 @@ final class MoolreWebhookController extends Controller
 
             if ($reference !== null && in_array($hookEvent, ['payment.succeeded', 'payment.failed'], true)) {
                 $confirm->handle($reference, PaymentUpdate::fromMoolre($data), $hookEvent, $hookEventId);
+
+                continue;
+            }
+
+            if ($reference !== null && in_array($hookEvent, ['payout.succeeded', 'payout.failed', 'payout.reversed'], true)) {
+                $transactionId = isset($data['transactionid']) && is_scalar($data['transactionid']) ? (string) $data['transactionid'] : null;
+                $result = new TransferResult($hookEvent === 'payout.succeeded' ? PaymentAttemptStatus::Success : PaymentAttemptStatus::Failed, $transactionId, $hookEvent === 'payout.failed' ? 'failed' : null);
+                $logged = array_intersect_key($data, array_flip(['txstatus', 'externalref', 'transactionid', 'amount', 'currency']));
+
+                $applyTransfer->handle($reference, $result, $hookEvent, $hookEventId, ['event' => $hookEvent, 'data' => $logged], reversed: $hookEvent === 'payout.reversed');
 
                 continue;
             }

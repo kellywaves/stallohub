@@ -7,6 +7,7 @@ namespace App\Http\Controllers;
 use App\Actions\CreateProduct;
 use App\Actions\UpdateProduct;
 use App\Enums\InventoryTransactionType;
+use App\Enums\PaymentProvider;
 use App\Http\Controllers\Concerns\ResolvesCurrentBusiness;
 use App\Http\Requests\StoreProductRequest;
 use App\Http\Requests\UpdateProductRequest;
@@ -70,6 +71,7 @@ final class ProductController extends Controller
             'product' => null,
             'categories' => $this->categoryOptions(),
             'stockTypes' => $this->stockTypeOptions(),
+            'payoutRates' => PaymentProvider::payoutRates(),
         ]);
     }
 
@@ -122,6 +124,7 @@ final class ProductController extends Controller
                 ]),
             'categories' => $this->categoryOptions(),
             'stockTypes' => $this->stockTypeOptions(),
+            'payoutRates' => PaymentProvider::payoutRates(),
         ]);
     }
 

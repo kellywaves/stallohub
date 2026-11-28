@@ -27,8 +27,10 @@ final readonly class ConfirmOnlinePayment
 {
     use CalculatesMoney;
 
-    public function __construct(private MarkOrderPaid $markPaid)
-    {
+    public function __construct(
+        private MarkOrderPaid $markPaid,
+        private HoldOrderPayout $holdPayout,
+    ) {
         //
     }
 
@@ -141,6 +143,7 @@ final readonly class ConfirmOnlinePayment
             }
 
             $this->markPaid->handle($order);
+            $this->holdPayout->handle($payment);
         } catch (InvalidOrderTransition $exception) {
             $this->flagForRefund($payment, $exception->getMessage());
         }

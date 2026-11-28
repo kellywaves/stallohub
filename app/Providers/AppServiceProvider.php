@@ -14,7 +14,9 @@ use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Contracts\Http\Kernel;
 use Illuminate\Contracts\Support\Renderable;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Http\Client\RequestException;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
@@ -98,7 +100,7 @@ final class AppServiceProvider extends ServiceProvider
      * collections and status checks need. Nothing is retried: Moolre dedupes on Idempotency-Key.
      *
      * Http::paystack() is a client already pointed at the Paystack API with the secret key. Only
-     * reads are retried: a repeated POST reuses its reference, so Paystack answers "Duplicate
+     * reads are retried, and only when Paystack could not answer (no connection or a server error): a repeated POST reuses its reference, so Paystack answers "Duplicate
      * Transaction Reference" and hides why the first one failed.
      */
     private function configureHttpClients(): void
@@ -121,7 +123,8 @@ final class AppServiceProvider extends ServiceProvider
             ->acceptJson()
             ->asJson()
             ->timeout(20)
-            ->retry(2, 250, fn (Throwable $exception, PendingRequest $request, ?string $method): bool => $method === 'GET', throw: false));
+            ->retry(2, 250, fn (Throwable $exception, PendingRequest $request, ?string $method): bool => $method === 'GET'
+                && ($exception instanceof ConnectionException || ($exception instanceof RequestException && $exception->response->serverError())), throw: false));
 
     }
 

@@ -66,6 +66,18 @@ enum MobileMoneyNetwork: string
     }
 
     /**
+     * The bank code Paystack expects for a mobile money transfer recipient on this network.
+     */
+    public function paystackBankCode(): string
+    {
+        return match ($this) {
+            self::Mtn => 'MTN',
+            self::Telecel => 'VOD',
+            self::AirtelTigo => 'ATL',
+        };
+    }
+
+    /**
      * The channel code Moolre expects for this network.
      */
     public function moolreChannel(): string

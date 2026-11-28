@@ -9,7 +9,6 @@ use App\Enums\PaymentStatus;
 use App\Models\Business;
 use App\Models\Order;
 use App\Models\Payment;
-use App\Models\PayoutRequest;
 use App\Models\Product;
 use App\Models\ProductVariation;
 use App\Models\Role;
@@ -125,21 +124,32 @@ test('business owner receives full business dashboard including payouts and reve
         );
 });
 
-test('the owner payout summary shows the online balance after commission and pending payouts', function (): void {
+test('the owner payout summary shows held, reported and paid payouts', function (): void {
     configureMoolre();
     config(['services.payouts.commission_percent' => 10]);
     $business = Business::factory()->create(['currency' => 'GHS']);
     $owner = createBusinessUser($business, Role::BUSINESS_OWNER);
     Payment::factory()->for(Order::factory()->for($business)->state(['total' => '200.00']))->successful()
         ->create(['provider' => PaymentProvider::Moolre, 'amount' => '200.00']);
-    PayoutRequest::factory()->for($business)->pending()->create(['amount' => '50.00']);
+    $payout = fn (App\Enums\OrderPayoutStatus $status, string $net, array $attributes = []) => App\Models\OrderPayout::factory()
+        ->for(Payment::factory()->for(Order::factory()->for($business)))
+        ->create(['status' => $status, 'net' => $net, ...$attributes]);
+    $payout(App\Enums\OrderPayoutStatus::Held, '100.00');
+    $payout(App\Enums\OrderPayoutStatus::Releasing, '10.00');
+    $payout(App\Enums\OrderPayoutStatus::Disputed, '50.00');
+    $payout(App\Enums\OrderPayoutStatus::Paid, '30.00', ['paid_at' => now()]);
+    $payout(App\Enums\OrderPayoutStatus::Failed, '5.00');
+    $payout(App\Enums\OrderPayoutStatus::Held, '999.00', ['business_id' => Business::factory()->create()->id]);
 
     $this->actingAs($owner)->get(route('dashboard'))
         ->assertInertia(fn (Assert $page): Assert => $page->loadDeferredProps(fn (Assert $reload): Assert => $reload
             ->where('payoutSummary.online_payments_volume', '200.00')
             ->where('payoutSummary.commission', '20.00')
-            ->where('payoutSummary.pending_payout_amount', '50.00')
-            ->where('payoutSummary.available_balance', '130.00')
+            ->where('payoutSummary.held_amount', '110.00')
+            ->where('payoutSummary.disputed_amount', '50.00')
+            ->where('payoutSummary.paid_amount', '30.00')
+            ->where('payoutSummary.failed_count', 1)
+            ->missing('payoutSummary.available_balance')
             ->missing('payoutSummary.fees_estimated')));
 });
 
@@ -153,8 +163,7 @@ test('the dashboard commission matches the payout balance to the pesewa', functi
 
     $this->actingAs($owner)->get(route('dashboard'))
         ->assertInertia(fn (Assert $page): Assert => $page->loadDeferredProps(fn (Assert $reload): Assert => $reload
-            ->where('payoutSummary.commission', '1.01')
-            ->where('payoutSummary.available_balance', '9.04')));
+            ->where('payoutSummary.commission', '1.01')));
 });
 
 test('business admin receives business dashboard without payouts', function (): void {

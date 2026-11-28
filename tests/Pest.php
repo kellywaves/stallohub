@@ -12,6 +12,9 @@ declare(strict_types=1);
 | need to change it using the "pest()" function to bind a different classes or traits.
 |
 */
+use App\Enums\PaymentAttemptStatus;
+use App\Models\Order;
+use App\Models\Payment;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Sleep;
@@ -94,4 +97,112 @@ function configurePaystack(array $overrides = []): void
 
     config(['services.moolre.enabled' => false]);
     config(collect($settings)->mapWithKeys(fn (mixed $value, string $key): array => ["services.paystack.{$key}" => $value])->all());
+}
+
+function fakeMoolreLink(): void
+{
+    Http::fake([
+        'api.moolre.com/embed/link' => Http::response([
+            'status' => 1, 'code' => 'POS09', 'message' => 'Created',
+            'data' => ['reference' => 'ML-1', 'authorization_url' => 'https://pos.moolre.com/pay/abc123'],
+        ]),
+    ]);
+}
+
+function startMoolreCheckout(Order $order): Payment
+{
+    fakeMoolreLink();
+
+    test()->post(route('public-orders.payments.store', $order->public_token))
+        ->assertRedirect('https://pos.moolre.com/pay/abc123');
+
+    return $order->payments()->where('status', PaymentAttemptStatus::Pending)->sole();
+}
+
+/**
+ * @return array<string, mixed>
+ */
+function moolreCallback(Payment $payment, array $data = [], string $event = 'payment.succeeded', string $eventId = 'evt_1'): array
+{
+    return [
+        'status' => 1,
+        'code' => $event === 'payment.succeeded' ? 'P01' : 'P02',
+        'message' => 'Payment',
+        'data' => [
+            'txstatus' => $event === 'payment.succeeded' ? 1 : 2,
+            'payer' => '233241234567',
+            'accountnumber' => '1000000000001',
+            'amount' => '300.00',
+            'value' => '297.00',
+            'transactionid' => '31772290',
+            'externalref' => $payment->reference,
+            'ts' => '2026-11-25 10:00:00',
+            ...$data,
+        ],
+        'event_id' => $eventId,
+        'event' => $event,
+        'created' => '2026-11-25T10:00:00Z',
+    ];
+}
+
+function sendMoolreWebhook(array $body, ?string $secret = 'whsec', ?int $timestamp = null): Illuminate\Testing\TestResponse
+{
+    $raw = json_encode($body, JSON_THROW_ON_ERROR);
+    $timestamp ??= now()->getTimestamp();
+
+    $headers = [
+        'CONTENT_TYPE' => 'application/json',
+        'HTTP_X_MOOLRE_EVENT_ID' => (string) ($body['event_id'] ?? ''),
+        'HTTP_X_MOOLRE_EVENT' => (string) ($body['event'] ?? ''),
+    ];
+
+    if ($secret !== null) {
+        $headers['HTTP_X_MOOLRE_SIGNATURE'] = 't='.$timestamp.',v1='.hash_hmac('sha256', $timestamp.'.'.$raw, $secret);
+    }
+
+    return test()->call('POST', route('webhooks.moolre'), [], [], [], $headers, $raw);
+}
+
+function startPaystackCheckout(Order $order): Payment
+{
+    Http::fake(['api.paystack.co/transaction/initialize' => Http::response([
+        'status' => true, 'message' => 'Authorization URL created',
+        'data' => ['authorization_url' => 'https://checkout.paystack.com/abc123'],
+    ])]);
+
+    test()->post(route('public-orders.payments.store', $order->public_token))
+        ->assertRedirect('https://checkout.paystack.com/abc123');
+
+    return $order->payments()->where('status', PaymentAttemptStatus::Pending)->sole();
+}
+
+/**
+ * @return array<string, mixed>
+ */
+function paystackCharge(Payment $payment, array $data = [], string $event = 'charge.success'): array
+{
+    return [
+        'event' => $event,
+        'data' => [
+            'id' => 4099260516,
+            'status' => $event === 'charge.success' ? 'success' : 'failed',
+            'reference' => $payment->reference,
+            'amount' => 30000,
+            'currency' => 'GHS',
+            'channel' => 'mobile_money',
+            ...$data,
+        ],
+    ];
+}
+
+function sendPaystackWebhook(array $body, ?string $secret = 'sk_live_secret'): Illuminate\Testing\TestResponse
+{
+    $raw = json_encode($body, JSON_THROW_ON_ERROR);
+    $headers = ['CONTENT_TYPE' => 'application/json'];
+
+    if ($secret !== null) {
+        $headers['HTTP_X_PAYSTACK_SIGNATURE'] = hash_hmac('sha512', $raw, $secret);
+    }
+
+    return test()->call('POST', route('webhooks.paystack'), [], [], [], $headers, $raw);
 }

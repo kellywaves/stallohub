@@ -135,3 +135,22 @@ test('payout secrets never reach the browser through the business record', funct
 
     expect($this->business->refresh()->toArray())->not->toHaveKey('payout_account_number');
 });
+
+test('the payouts page lists the business recent payouts with their breakdown', function (): void {
+    $payment = App\Models\Payment::factory()->for(App\Models\Order::factory()->for($this->business))->create(['amount' => '300.00']);
+    App\Models\OrderPayout::factory()->for($payment)->create([
+        'status' => App\Enums\OrderPayoutStatus::Paid, 'gross' => '300.00', 'commission' => '15.00', 'fee' => '5.50', 'net' => '279.50', 'paid_at' => now(),
+    ]);
+    App\Models\OrderPayout::factory()->create();
+
+    $this->actingAs($this->owner)->get(route('payouts.edit'))
+        ->assertInertia(fn (Assert $page): Assert => $page
+            ->has('orderPayouts', 1)
+            ->where('orderPayouts.0.order_number', $payment->order->order_number)
+            ->where('orderPayouts.0.status', 'paid')
+            ->where('orderPayouts.0.status_label', 'Paid')
+            ->where('orderPayouts.0.gross', '300.00')
+            ->where('orderPayouts.0.commission', '15.00')
+            ->where('orderPayouts.0.fee', '5.50')
+            ->where('orderPayouts.0.net', '279.50'));
+});

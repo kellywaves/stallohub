@@ -32,6 +32,27 @@ enum PaymentProvider: string
         return null;
     }
 
+    /**
+     * What is taken from an online sale before the vendor is paid, for the active provider; null
+     * while online payments are off. Shown to vendors on the product form.
+     *
+     * @return array{commission_percent: float, fee_percent: float, transfer_fee: string}|null
+     */
+    public static function payoutRates(): ?array
+    {
+        $provider = self::active();
+
+        if ($provider === null) {
+            return null;
+        }
+
+        return [
+            'commission_percent' => (float) config('services.payouts.commission_percent'),
+            'fee_percent' => (float) config("services.{$provider->value}.fee_percent"),
+            'transfer_fee' => number_format((float) config("services.{$provider->value}.transfer_fee"), 2, '.', ''),
+        ];
+    }
+
     public function label(): string
     {
         return match ($this) {

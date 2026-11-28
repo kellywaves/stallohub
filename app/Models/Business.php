@@ -71,6 +71,8 @@ use Spatie\Sluggable\SlugOptions;
  * @property PayoutMethod|null $payout_method
  * @property string|null $payout_bank_name
  * @property string|null $payout_account_number
+ * @property string|null $paystack_recipient_code
+ * @property string|null $paystack_recipient_for
  * @property string|null $payout_account_name
  *
  * @method static BusinessFactory factory($count = null, $state = [])
@@ -92,8 +94,8 @@ final class Business extends Model implements HasMedia
     public const string COVER_COLLECTION = 'cover';
 
     /**
-     * Online payments are switched on (MOOLRE_ENABLED) and Moolre is configured, including the
-     * webhook secret: without it every webhook is refused and payments would go unconfirmed.
+     * Online payments are on: PAYMENT_PROVIDER names a provider and its keys are set (for Moolre,
+     * including the webhook secret: without it every webhook is refused and payments would go unconfirmed).
      */
     public static function onlinePaymentsEnabled(): bool
     {
@@ -209,6 +211,14 @@ final class Business extends Model implements HasMedia
     }
 
     /**
+     * @return HasMany<OrderPayout, $this>
+     */
+    public function orderPayouts(): HasMany
+    {
+        return $this->hasMany(OrderPayout::class);
+    }
+
+    /**
      * @return HasMany<Payment, $this>
      */
     public function payments(): HasMany
@@ -265,7 +275,7 @@ final class Business extends Model implements HasMedia
      */
     public function payoutDetails(): array
     {
-        $network = collect(MobileMoneyNetwork::cases())->first(fn (MobileMoneyNetwork $network): bool => $network->label() === $this->payout_bank_name);
+        $network = $this->payoutNetwork();
 
         return [
             'method' => $this->payout_method?->value,
@@ -275,6 +285,14 @@ final class Business extends Model implements HasMedia
             'account_number' => $this->maskedPayoutAccount(),
             'account_name' => $this->payout_account_name,
         ];
+    }
+
+    /**
+     * The mobile money network payouts go to, from the network name saved with the payout details.
+     */
+    public function payoutNetwork(): ?MobileMoneyNetwork
+    {
+        return collect(MobileMoneyNetwork::cases())->first(fn (MobileMoneyNetwork $network): bool => $network->label() === $this->payout_bank_name);
     }
 
     /**

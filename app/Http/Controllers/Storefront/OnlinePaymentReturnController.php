@@ -15,9 +15,9 @@ use Illuminate\Support\Facades\Cache;
 use Inertia\Inertia;
 
 /**
- * Where Moolre sends the customer after checkout. The query string is never trusted: the order's
- * latest payment is checked with Moolre before anything changes. The webhook may already have
- * done the same work, which is fine; confirming is idempotent.
+ * Where the provider (Moolre or Paystack) sends the customer after checkout. The query string is
+ * never trusted: the order's latest payment is checked with its provider before anything changes.
+ * The webhook may already have done the same work, which is fine; confirming is idempotent.
  */
 final class OnlinePaymentReturnController extends Controller
 {
@@ -31,13 +31,13 @@ final class OnlinePaymentReturnController extends Controller
             return to_route('public-orders.show', $order->public_token);
         }
 
-        // Customers refresh this page while they wait; Moolre is asked at most once per window.
+        // Customers refresh this page while they wait; the provider is asked at most once per window.
         if ($payment->status === PaymentAttemptStatus::Pending && Cache::add("payment-status-check:{$payment->id}", true, self::CHECK_EVERY_SECONDS)) {
             try {
                 $update = $payment->provider->gateway()->checkPayment($payment);
                 $payment = $confirm->handle($payment->reference, $update, 'return.check') ?? $payment;
             } catch (PaymentProviderException) {
-                // Moolre could not answer; the webhook or a later visit settles it.
+                // The provider could not answer; the webhook or a later visit settles it.
             }
         }
 

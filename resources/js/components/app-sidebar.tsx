@@ -34,7 +34,7 @@ import { dashboard, help } from '@/routes';
 import { index as adminBusinessesIndex } from '@/routes/admin/businesses';
 import { index as adminOrdersIndex } from '@/routes/admin/orders';
 import { index as adminPaymentsIndex } from '@/routes/admin/payments';
-import { index as adminPayoutRequestsIndex } from '@/routes/admin/payout-requests';
+import { index as adminOrderPayoutsIndex } from '@/routes/admin/order-payouts';
 import { index as adminSubscriptionPaymentsIndex } from '@/routes/admin/subscription-payments';
 import { index as categoriesIndex } from '@/routes/categories';
 import { index as couponsIndex } from '@/routes/coupons';
@@ -147,8 +147,8 @@ const mainNavItems: NavItem[] = [
         superAdminOnly: true,
     },
     {
-        title: 'Payout requests',
-        href: adminPayoutRequestsIndex(),
+        title: 'Vendor payouts',
+        href: adminOrderPayoutsIndex(),
         icon: HandCoins,
         superAdminOnly: true,
     },

@@ -12,6 +12,19 @@ use Illuminate\Support\Facades\Log;
  */
 final class PaystackException extends PaymentProviderException
 {
+    /**
+     * Paystack may have done it: the request timed out or failed on Paystack's side.
+     */
+    public bool $uncertain = false;
+
+    public static function uncertain(string $message): self
+    {
+        $exception = new self($message);
+        $exception->uncertain = true;
+
+        return $exception;
+    }
+
     public static function fromResponse(Response $response, string $fallback): self
     {
         $message = $response->json('message');

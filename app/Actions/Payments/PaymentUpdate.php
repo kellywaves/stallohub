@@ -66,13 +66,15 @@ final readonly class PaymentUpdate
      */
     public static function fromPaystack(array $data): self
     {
-        $payer = $data['authorization']['mobile_money_number'] ?? $data['customer']['phone'] ?? null;
+        // Only the number that actually paid; the customer profile phone is not proof of who paid.
+        $payer = $data['authorization']['mobile_money_number'] ?? null;
 
         return new self(
             provider: PaymentProvider::Paystack,
             status: match ($data['status'] ?? null) {
                 'success' => PaymentAttemptStatus::Success,
-                'failed', 'abandoned', 'reversed' => PaymentAttemptStatus::Failed,
+                // "abandoned" only means the checkout is unfinished; the sweep gives up on it after the link expires.
+                'failed', 'reversed' => PaymentAttemptStatus::Failed,
                 default => PaymentAttemptStatus::Pending,
             },
             amount: isset($data['amount']) && is_numeric($data['amount']) ? self::fromMinor((int) $data['amount']) : null,
