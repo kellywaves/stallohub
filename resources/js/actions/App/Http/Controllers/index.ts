@@ -8,6 +8,9 @@ import ProductController from './ProductController'
 import ProductStockController from './ProductStockController'
 import InventoryTransactionController from './InventoryTransactionController'
 import CustomerController from './CustomerController'
+import BroadcastEstimateController from './BroadcastEstimateController'
+import BroadcastController from './BroadcastController'
+import BroadcastCancellationController from './BroadcastCancellationController'
 import OrderController from './OrderController'
 import OrderItemController from './OrderItemController'
 import CheckOrderCouponController from './CheckOrderCouponController'
@@ -46,6 +49,9 @@ const Controllers = {
     ProductStockController: Object.assign(ProductStockController, ProductStockController),
     InventoryTransactionController: Object.assign(InventoryTransactionController, InventoryTransactionController),
     CustomerController: Object.assign(CustomerController, CustomerController),
+    BroadcastEstimateController: Object.assign(BroadcastEstimateController, BroadcastEstimateController),
+    BroadcastController: Object.assign(BroadcastController, BroadcastController),
+    BroadcastCancellationController: Object.assign(BroadcastCancellationController, BroadcastCancellationController),
     OrderController: Object.assign(OrderController, OrderController),
     OrderItemController: Object.assign(OrderItemController, OrderItemController),
     CheckOrderCouponController: Object.assign(CheckOrderCouponController, CheckOrderCouponController),

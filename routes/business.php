@@ -7,6 +7,9 @@ declare(strict_types=1);
  * Access is checked per business by the controllers, policies and permission middleware.
  */
 
+use App\Http\Controllers\BroadcastCancellationController;
+use App\Http\Controllers\BroadcastController;
+use App\Http\Controllers\BroadcastEstimateController;
 use App\Http\Controllers\BusinessUserController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\CheckOrderCouponController;
@@ -40,6 +43,12 @@ Route::middleware(['auth', 'phone.verified'])->group(function (): void {
     Route::get('inventory', [InventoryTransactionController::class, 'index'])->name('inventory.index');
 
     Route::resource('customers', CustomerController::class)->except(['create', 'edit']);
+
+    Route::post('broadcasts/estimate', BroadcastEstimateController::class)
+        ->middleware('throttle:30,1')
+        ->name('broadcasts.estimate');
+    Route::resource('broadcasts', BroadcastController::class)->only(['index', 'create', 'store', 'show']);
+    Route::post('broadcasts/{broadcast}/cancel', [BroadcastCancellationController::class, 'store'])->name('broadcasts.cancel');
 
     Route::resource('orders', OrderController::class)->except(['edit', 'destroy']);
     Route::get('orders/{order}/items/edit', [OrderItemController::class, 'edit'])->name('orders.items.edit');

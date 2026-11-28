@@ -17,6 +17,7 @@ import {
     LifeBuoy,
     ReceiptText,
     BadgeCheck,
+    MessageSquareText,
 } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavFooter } from '@/components/nav-footer';
@@ -40,6 +41,7 @@ import { index as adminSenderIdsIndex } from '@/routes/admin/sender-ids';
 import { index as adminSubscriptionPaymentsIndex } from '@/routes/admin/subscription-payments';
 import { index as categoriesIndex } from '@/routes/categories';
 import { index as couponsIndex } from '@/routes/coupons';
+import { index as broadcastsIndex } from '@/routes/broadcasts';
 import { index as customersIndex } from '@/routes/customers';
 import { index as inventoryIndex } from '@/routes/inventory';
 import { index as ordersIndex } from '@/routes/orders';
@@ -82,6 +84,13 @@ const mainNavItems: NavItem[] = [
         href: customersIndex(),
         icon: Contact,
         permission: 'customers:view',
+        requiresBusiness: true,
+    },
+    {
+        title: 'Messages',
+        href: broadcastsIndex(),
+        icon: MessageSquareText,
+        permission: 'broadcasts:view',
         requiresBusiness: true,
     },
     {
