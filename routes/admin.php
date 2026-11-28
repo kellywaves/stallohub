@@ -7,6 +7,8 @@ declare(strict_types=1);
  * review, and payments across every business. Access is checked by the controllers and policies.
  */
 
+use App\Http\Controllers\Admin\BroadcastCancellationController as AdminBroadcastCancellationController;
+use App\Http\Controllers\Admin\BroadcastController as AdminBroadcastController;
 use App\Http\Controllers\Admin\BusinessApprovalController;
 use App\Http\Controllers\Admin\BusinessChangeRequestController;
 use App\Http\Controllers\Admin\BusinessInvitationController as AdminBusinessInvitationController;
@@ -26,6 +28,8 @@ use App\Http\Controllers\Admin\PaymentEventController;
 use App\Http\Controllers\Admin\PaymentRefundController as AdminPaymentRefundController;
 use App\Http\Controllers\Admin\PayoutRequestController as AdminPayoutRequestController;
 use App\Http\Controllers\Admin\ResendBusinessInvitationController;
+use App\Http\Controllers\Admin\SenderIdApplicationController;
+use App\Http\Controllers\Admin\SmsCreditTopUpController;
 use App\Http\Controllers\Admin\SubscriptionPaymentController;
 use App\Http\Controllers\Admin\SubscriptionPaymentIndexController;
 use App\Http\Controllers\RoleController;
@@ -53,6 +57,10 @@ Route::middleware(['auth', 'phone.verified'])->group(function (): void {
         Route::get('orders', [AdminOrderController::class, 'index'])->name('orders.index');
         Route::resource('payments', AdminPaymentController::class)->only(['index', 'show']);
         Route::get('subscription-payments', SubscriptionPaymentIndexController::class)->name('subscription-payments.index');
+        Route::get('sender-ids', [SenderIdApplicationController::class, 'index'])->name('sender-ids.index');
+        Route::resource('broadcasts', AdminBroadcastController::class)->only(['index', 'create', 'store', 'show']);
+        Route::post('broadcasts/{broadcast}/cancel', [AdminBroadcastCancellationController::class, 'store'])->name('broadcasts.cancel');
+        Route::patch('sender-ids/{senderIdApplication}', [SenderIdApplicationController::class, 'update'])->name('sender-ids.update');
         Route::post('payments/{payment}/refund', [AdminPaymentRefundController::class, 'store'])->name('payments.refund.store');
         Route::get('payment-events', [PaymentEventController::class, 'index'])->name('payment-events.index');
         Route::resource('payout-requests', AdminPayoutRequestController::class)->only(['index', 'update']);
@@ -81,6 +89,8 @@ Route::middleware(['auth', 'phone.verified'])->group(function (): void {
             ->name('businesses.rejection.store');
         Route::post('businesses/{business}/subscription-payments', [SubscriptionPaymentController::class, 'store'])
             ->name('businesses.subscription-payments.store');
+        Route::post('businesses/{business}/sms-credits', [SmsCreditTopUpController::class, 'store'])
+            ->name('businesses.sms-credits.store');
     });
 });
 

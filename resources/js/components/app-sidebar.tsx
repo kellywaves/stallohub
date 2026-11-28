@@ -16,6 +16,9 @@ import {
     Landmark,
     LifeBuoy,
     ReceiptText,
+    BadgeCheck,
+    Megaphone,
+    MessageSquareText,
 } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavFooter } from '@/components/nav-footer';
@@ -35,9 +38,12 @@ import { index as adminBusinessesIndex } from '@/routes/admin/businesses';
 import { index as adminOrdersIndex } from '@/routes/admin/orders';
 import { index as adminPaymentsIndex } from '@/routes/admin/payments';
 import { index as adminOrderPayoutsIndex } from '@/routes/admin/order-payouts';
+import { index as adminBroadcastsIndex } from '@/routes/admin/broadcasts';
+import { index as adminSenderIdsIndex } from '@/routes/admin/sender-ids';
 import { index as adminSubscriptionPaymentsIndex } from '@/routes/admin/subscription-payments';
 import { index as categoriesIndex } from '@/routes/categories';
 import { index as couponsIndex } from '@/routes/coupons';
+import { index as broadcastsIndex } from '@/routes/broadcasts';
 import { index as customersIndex } from '@/routes/customers';
 import { index as inventoryIndex } from '@/routes/inventory';
 import { index as ordersIndex } from '@/routes/orders';
@@ -80,6 +86,13 @@ const mainNavItems: NavItem[] = [
         href: customersIndex(),
         icon: Contact,
         permission: 'customers:view',
+        requiresBusiness: true,
+    },
+    {
+        title: 'Messages',
+        href: broadcastsIndex(),
+        icon: MessageSquareText,
+        permission: 'broadcasts:view',
         requiresBusiness: true,
     },
     {
@@ -150,6 +163,18 @@ const mainNavItems: NavItem[] = [
         title: 'Vendor payouts',
         href: adminOrderPayoutsIndex(),
         icon: HandCoins,
+        superAdminOnly: true,
+    },
+    {
+        title: 'Broadcasts',
+        href: adminBroadcastsIndex(),
+        icon: Megaphone,
+        superAdminOnly: true,
+    },
+    {
+        title: 'Sender IDs',
+        href: adminSenderIdsIndex(),
+        icon: BadgeCheck,
         superAdminOnly: true,
     },
 ];

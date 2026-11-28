@@ -112,3 +112,19 @@ export type BusinessSubscription = {
         recorder: string | null;
     }>;
 };
+
+export type BusinessSmsCredits = {
+    balance: number;
+    credit_price: string;
+    transactions: Array<{
+        id: string;
+        credits: number;
+        balance_after: number;
+        reason: string;
+        amount_paid: string | null;
+        reference: string | null;
+        note: string | null;
+        created_at: string | null;
+        creator: string | null;
+    }>;
+};

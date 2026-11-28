@@ -2,6 +2,9 @@ import BusinessOnboardingController from './BusinessOnboardingController'
 import OrderController from './OrderController'
 import PaymentController from './PaymentController'
 import SubscriptionPaymentIndexController from './SubscriptionPaymentIndexController'
+import SenderIdApplicationController from './SenderIdApplicationController'
+import BroadcastController from './BroadcastController'
+import BroadcastCancellationController from './BroadcastCancellationController'
 import PaymentRefundController from './PaymentRefundController'
 import PaymentEventController from './PaymentEventController'
 import PayoutRequestController from './PayoutRequestController'
@@ -19,12 +22,16 @@ import BusinessApprovalController from './BusinessApprovalController'
 import BusinessChangeRequestController from './BusinessChangeRequestController'
 import BusinessRejectionController from './BusinessRejectionController'
 import SubscriptionPaymentController from './SubscriptionPaymentController'
+import SmsCreditTopUpController from './SmsCreditTopUpController'
 
 const Admin = {
     BusinessOnboardingController: Object.assign(BusinessOnboardingController, BusinessOnboardingController),
     OrderController: Object.assign(OrderController, OrderController),
     PaymentController: Object.assign(PaymentController, PaymentController),
     SubscriptionPaymentIndexController: Object.assign(SubscriptionPaymentIndexController, SubscriptionPaymentIndexController),
+    SenderIdApplicationController: Object.assign(SenderIdApplicationController, SenderIdApplicationController),
+    BroadcastController: Object.assign(BroadcastController, BroadcastController),
+    BroadcastCancellationController: Object.assign(BroadcastCancellationController, BroadcastCancellationController),
     PaymentRefundController: Object.assign(PaymentRefundController, PaymentRefundController),
     PaymentEventController: Object.assign(PaymentEventController, PaymentEventController),
     PayoutRequestController: Object.assign(PayoutRequestController, PayoutRequestController),
@@ -42,6 +49,7 @@ const Admin = {
     BusinessChangeRequestController: Object.assign(BusinessChangeRequestController, BusinessChangeRequestController),
     BusinessRejectionController: Object.assign(BusinessRejectionController, BusinessRejectionController),
     SubscriptionPaymentController: Object.assign(SubscriptionPaymentController, SubscriptionPaymentController),
+    SmsCreditTopUpController: Object.assign(SmsCreditTopUpController, SmsCreditTopUpController),
 }
 
 export default Admin

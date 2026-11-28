@@ -11,6 +11,7 @@ Artisan::command('inspire', function (): void {
 })->purpose('Display an inspiring quote');
 
 Schedule::command('orders:expire')->everyFiveMinutes()->withoutOverlapping();
+Schedule::command('broadcasts:dispatch-due')->everyMinute()->withoutOverlapping();
 Schedule::command('payments:settle-requests')->everyMinute()->withoutOverlapping();
 Schedule::command('payouts:release-due')->hourly()->withoutOverlapping();
 Schedule::command('subscriptions:pause-overdue')->dailyAt('08:00')->withoutOverlapping();

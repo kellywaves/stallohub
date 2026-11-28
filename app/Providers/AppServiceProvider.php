@@ -11,6 +11,7 @@ use App\Http\Middleware\SetCurrentBusiness;
 use App\Models\User;
 use App\Notifications\Channels\SmsChannel;
 use Carbon\CarbonImmutable;
+use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Contracts\Http\Kernel;
 use Illuminate\Contracts\Support\Renderable;
@@ -25,6 +26,7 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 use Mirror\Events\ImpersonationStarted;
@@ -54,7 +56,16 @@ final class AppServiceProvider extends ServiceProvider
         $this->configureHttpClients();
         $this->configureSeo();
         $this->configureNotificationChannels();
+        $this->configureRateLimits();
         $this->configureImpersonationAuditLogging();
+    }
+
+    /**
+     * Broadcast texts are sent at most this many a minute, so Arkesel is never flooded.
+     */
+    private function configureRateLimits(): void
+    {
+        RateLimiter::for('broadcast-sms', fn (): Limit => Limit::perMinute((int) config('services.sms.broadcast_per_minute')));
     }
 
     /**

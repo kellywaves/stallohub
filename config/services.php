@@ -47,6 +47,10 @@ return [
     // 'arkesel' sends real texts; 'log' writes them to the log and the SMS catcher inbox (/sms-catcher).
     'sms' => [
         'driver' => env('SMS_DRIVER', 'arkesel'),
+        // Cedis per prepaid credit; one credit sends one SMS segment to one recipient.
+        'credit_price' => (string) env('SMS_CREDIT_PRICE', '0.05'),
+        // Broadcast texts sent per minute, so Arkesel is never flooded.
+        'broadcast_per_minute' => (int) env('SMS_BROADCAST_PER_MINUTE', 300),
     ],
 
     'arkesel' => [

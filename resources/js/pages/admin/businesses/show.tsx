@@ -4,10 +4,12 @@ import ApplicationReviewCard from '@/components/admin/businesses/application-rev
 import type { BusinessApplication } from '@/components/admin/businesses/application-review-card';
 import BusinessStatusBadge from '@/components/admin/businesses/business-status-badge';
 import ChangeOwnerDialog from '@/components/admin/businesses/change-owner-dialog';
+import SmsCreditsCard from '@/components/admin/businesses/sms-credits-card';
 import SubscriptionCard from '@/components/admin/businesses/subscription-card';
 import type {
     BusinessDetails,
     BusinessInvitation,
+    BusinessSmsCredits,
     BusinessSubscription,
 } from '@/components/admin/businesses/types';
 import { Badge } from '@/components/ui/badge';
@@ -34,6 +36,7 @@ interface Props {
     invitations: BusinessInvitation[];
     application: BusinessApplication | null;
     subscription: BusinessSubscription | null;
+    smsCredits: BusinessSmsCredits;
 }
 
 function invitationState(invitation: BusinessInvitation): string {
@@ -53,6 +56,7 @@ export default function ShowBusiness({
     invitations,
     application,
     subscription,
+    smsCredits,
 }: Props) {
     const openInvitations = invitations.filter(
         (invitation) => !invitation.accepted_at && !invitation.revoked_at,
@@ -138,6 +142,11 @@ export default function ShowBusiness({
                                 subscription={subscription}
                             />
                         )}
+
+                        <SmsCreditsCard
+                            businessSlug={business.slug}
+                            smsCredits={smsCredits}
+                        />
 
                         {application && (
                             <ApplicationReviewCard

@@ -18,6 +18,7 @@ import {
     DialogTrigger,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
+import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import { Textarea } from '@/components/ui/textarea';
@@ -54,6 +55,9 @@ export default function CustomerFormDialog({
     const [open, setOpen] = useState(false);
     const [location, setLocation] = useState(() => addressFromRecord(customer));
     const isEditing = customer !== undefined;
+    const [receivesPromotions, setReceivesPromotions] = useState(
+        customer?.receives_promotions ?? true,
+    );
 
     const changeOpen = (isOpen: boolean) => {
         if (isOpen) {
@@ -146,6 +150,24 @@ export default function CustomerFormDialog({
                                 />
                                 <InputError message={errors.notes} />
                             </div>
+
+                            {isEditing && (
+                                <div className="flex items-center gap-2 sm:col-span-2">
+                                    <input
+                                        type="hidden"
+                                        name="receives_promotions"
+                                        value={receivesPromotions ? '1' : '0'}
+                                    />
+                                    <Switch
+                                        id="customer-receives-promotions"
+                                        checked={receivesPromotions}
+                                        onCheckedChange={setReceivesPromotions}
+                                    />
+                                    <Label htmlFor="customer-receives-promotions">
+                                        Gets promotional texts
+                                    </Label>
+                                </div>
+                            )}
 
                             <DialogFooter className="sm:col-span-2">
                                 <Button type="submit" disabled={processing}>

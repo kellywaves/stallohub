@@ -18,27 +18,30 @@ final readonly class SendSms
     /**
      * Send a text message through the configured driver: Arkesel, or the log (and SMS catcher inbox).
      *
+     * A null sender id sends as the platform's default (services.arkesel.sender_id).
+     *
      * @throws SmsDeliveryFailed
      */
-    public function handle(string $phone, string $message): void
+    public function handle(string $phone, string $message, ?string $senderId = null): void
     {
+        $senderId ??= (string) config('services.arkesel.sender_id');
         $key = config('services.arkesel.key');
 
         if (config('services.sms.driver') === 'log' || ! is_string($key) || $key === '') {
-            $this->log($phone, $message);
+            $this->log($phone, $message, $senderId);
 
             return;
         }
 
-        $this->sendThroughArkesel($key, $phone, $message);
+        $this->sendThroughArkesel($key, $phone, $message, $senderId);
     }
 
     /**
      * Write the message to the application log and, when the dev-only SMS catcher is installed, its inbox (/sms-catcher).
      */
-    private function log(string $phone, string $message): void
+    private function log(string $phone, string $message, string $senderId): void
     {
-        Log::info("SMS to {$phone}: {$message}");
+        Log::info("SMS to {$phone} from {$senderId}: {$message}");
 
         if (! class_exists(MessageRepository::class)) {
             return;
@@ -54,14 +57,14 @@ final readonly class SendSms
     /**
      * @throws SmsDeliveryFailed
      */
-    private function sendThroughArkesel(string $key, string $phone, string $message): void
+    private function sendThroughArkesel(string $key, string $phone, string $message, string $senderId): void
     {
         try {
             $response = Http::withHeaders(['api-key' => $key])
                 ->acceptJson()
                 ->timeout(10)
                 ->post((string) config('services.arkesel.url'), [
-                    'sender' => (string) config('services.arkesel.sender_id'),
+                    'sender' => $senderId,
                     'message' => $message,
                     'recipients' => [mb_ltrim($phone, '+')],
                 ]);

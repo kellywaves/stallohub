@@ -59,7 +59,10 @@ final class CustomerController extends Controller
         $orders = $customer->orders()->latest()->limit(50)->get();
 
         return Inertia::render('customers/show', [
-            'customer' => $customer->only(['id', 'name', 'phone', 'email', 'address', 'city', 'region', 'country', 'latitude', 'longitude', 'mapbox_id', 'landmark', 'notes', 'created_at']),
+            'customer' => [
+                ...$customer->only(['id', 'name', 'phone', 'email', 'address', 'city', 'region', 'country', 'latitude', 'longitude', 'mapbox_id', 'landmark', 'notes', 'created_at']),
+                'receives_promotions' => $customer->sms_opted_out_at === null,
+            ],
             'orders' => $orders->map(fn (Order $order): array => [
                 ...$order->only(['id', 'order_number', 'total', 'created_at']),
                 'status' => $order->status->value,
@@ -75,7 +78,7 @@ final class CustomerController extends Controller
 
     public function update(UpdateCustomerRequest $request, Customer $customer): RedirectResponse
     {
-        $customer->update($request->validated());
+        $customer->update($request->customerAttributes());
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Customer saved.')]);
 
