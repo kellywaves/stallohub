@@ -48,6 +48,8 @@ final class Broadcast extends Model
 
     public const string INSUFFICIENT_CREDITS = 'insufficient_credits';
 
+    public const string QUEUE_FAILED = 'queue_failed';
+
     public function isPlatform(): bool
     {
         return $this->business_id === null;

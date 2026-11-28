@@ -63,6 +63,12 @@ final class StoreBroadcastRequest extends FormRequest
                 }
 
                 $business = $this->currentBusiness();
+                $this->validateFilledLength($validator, $business);
+
+                if ($validator->errors()->isNotEmpty()) {
+                    return;
+                }
+
                 $estimate = resolve(EstimateBroadcast::class)->handle((string) $this->input('body'), $this->audience(), $business);
 
                 if ($estimate['credits'] > $business->sms_credits) {

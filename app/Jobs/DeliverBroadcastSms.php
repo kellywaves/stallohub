@@ -8,20 +8,22 @@ use App\Actions\SendSms;
 use App\Enums\DeliveryStatus;
 use App\Exceptions\SmsDeliveryFailed;
 use App\Models\BroadcastRecipient;
+use DateTimeInterface;
 use Illuminate\Bus\Batchable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Queue\Attributes\Backoff;
-use Illuminate\Queue\Attributes\Tries;
+use Illuminate\Queue\Attributes\MaxExceptions;
 use Illuminate\Queue\Middleware\RateLimited;
 use Throwable;
 
 /**
  * Sends one broadcast text and records whether Arkesel took it. A refusal Arkesel will repeat
  * (a 4xx other than 429, such as an invalid number) is recorded straight away; an outage or rate
- * limit is retried.
+ * limit is retried. Waiting for the shared rate limit is not a failure: the job keeps its place
+ * for up to 12 hours, and only 3 real errors give up on the text.
  */
-#[Tries(3)]
+#[MaxExceptions(3)]
 #[Backoff(60, 300)]
 final class DeliverBroadcastSms implements ShouldQueue
 {
@@ -31,6 +33,11 @@ final class DeliverBroadcastSms implements ShouldQueue
     public function __construct(public readonly string $recipientId)
     {
         //
+    }
+
+    public function retryUntil(): DateTimeInterface
+    {
+        return now()->addHours(12);
     }
 
     /**

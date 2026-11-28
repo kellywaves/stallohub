@@ -6,6 +6,7 @@ namespace App\Actions;
 
 use App\Enums\BroadcastStatus;
 use App\Enums\DeliveryStatus;
+use App\Enums\SmsCreditReason;
 use App\Exceptions\NotEnoughSmsCredits;
 use App\Jobs\DeliverBroadcastSms;
 use App\Models\Broadcast;
@@ -13,13 +14,15 @@ use App\Models\Business;
 use Illuminate\Bus\Batch;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\DB;
+use Throwable;
 
 /**
  * Sends a scheduled broadcast. Only one run can claim it. The audience is read now, so a customer
  * who opted out after it was scheduled is left out; each person's text is rendered and frozen with
  * its segment count. A business pays the exact total from its SMS credits up front, or the
  * broadcast fails with nobody texted. Without an approved sender ID the business's texts go out as
- * StalloHub and start with the business name. One rate-limited job then sends each text.
+ * StalloHub and start with the business name. One rate-limited job then sends each text; if they
+ * cannot be queued, the broadcast fails and the credits go back.
  */
 final readonly class StartBroadcast
 {
@@ -30,6 +33,7 @@ final readonly class StartBroadcast
         private RenderBroadcastMessage $render,
         private CountSmsSegments $countSegments,
         private SpendSmsCredits $spendCredits,
+        private AddSmsCredits $addCredits,
         private FinishBroadcast $finish,
     ) {
         //
@@ -37,13 +41,53 @@ final readonly class StartBroadcast
 
     public function handle(Broadcast $broadcast): void
     {
+        try {
+            $started = DB::transaction(fn (): bool => $this->claimAndCharge($broadcast));
+        } catch (NotEnoughSmsCredits) {
+            Broadcast::query()->whereKey($broadcast->id)->where('status', BroadcastStatus::Scheduled)->update([
+                'status' => BroadcastStatus::Failed,
+                'failure_reason' => Broadcast::INSUFFICIENT_CREDITS,
+                'finished_at' => now(),
+            ]);
+
+            return;
+        }
+
+        if (! $started) {
+            return;
+        }
+
+        $broadcast->refresh();
+
+        if ($broadcast->recipients_count === 0) {
+            $this->finish->handle($broadcast);
+
+            return;
+        }
+
+        try {
+            $this->dispatchTexts($broadcast);
+        } catch (Throwable $exception) {
+            report($exception);
+            $this->failUnqueued($broadcast);
+        }
+    }
+
+    /**
+     * Claims the broadcast, freezes its recipients and charges for them in one transaction, so an
+     * error anywhere leaves it scheduled to start again. False when another run claimed it.
+     *
+     * @throws NotEnoughSmsCredits
+     */
+    private function claimAndCharge(Broadcast $broadcast): bool
+    {
         $claimed = Broadcast::query()
             ->whereKey($broadcast->id)
             ->where('status', BroadcastStatus::Scheduled)
             ->update(['status' => BroadcastStatus::Sending, 'started_at' => now()]);
 
         if ($claimed === 0) {
-            return;
+            return false;
         }
 
         $broadcast->refresh();
@@ -53,38 +97,25 @@ final readonly class StartBroadcast
         $rows = $this->rows($broadcast, $business, $senderId);
         $credits = array_sum(array_column($rows, 'segments'));
 
-        try {
-            DB::transaction(function () use ($broadcast, $business, $senderId, $rows, $credits): void {
-                if ($business instanceof Business && $credits > 0) {
-                    $this->spendCredits->handle($business, $credits, $broadcast->id);
-                }
-
-                foreach ($rows as $row) {
-                    $broadcast->recipients()->create($row);
-                }
-
-                $broadcast->update([
-                    'sender_id' => $senderId,
-                    'recipients_count' => count($rows),
-                    'credits_charged' => $business instanceof Business ? $credits : 0,
-                ]);
-            });
-        } catch (NotEnoughSmsCredits) {
-            $broadcast->update([
-                'status' => BroadcastStatus::Failed,
-                'failure_reason' => Broadcast::INSUFFICIENT_CREDITS,
-                'finished_at' => now(),
-            ]);
-
-            return;
+        if ($business instanceof Business && $credits > 0) {
+            $this->spendCredits->handle($business, $credits, $broadcast->id);
         }
 
-        if ($rows === []) {
-            $this->finish->handle($broadcast);
-
-            return;
+        foreach ($rows as $row) {
+            $broadcast->recipients()->create($row);
         }
 
+        $broadcast->update([
+            'sender_id' => $senderId,
+            'recipients_count' => count($rows),
+            'credits_charged' => $business instanceof Business ? $credits : 0,
+        ]);
+
+        return true;
+    }
+
+    private function dispatchTexts(Broadcast $broadcast): void
+    {
         $broadcastId = $broadcast->id;
 
         Bus::batch($broadcast->recipients()->pluck('id')->map(fn (string $id): DeliverBroadcastSms => new DeliverBroadcastSms($id))->all())
@@ -98,6 +129,32 @@ final readonly class StartBroadcast
                 }
             })
             ->dispatch();
+    }
+
+    /**
+     * The texts could not be queued, so nobody will be texted: stop the broadcast and give the
+     * business its credits back.
+     */
+    private function failUnqueued(Broadcast $broadcast): void
+    {
+        DB::transaction(function () use ($broadcast): void {
+            $broadcast->recipients()->where('status', DeliveryStatus::Pending)->update([
+                'status' => DeliveryStatus::Failed,
+                'error' => 'Could not be queued for sending.',
+            ]);
+
+            $broadcast->update([
+                'status' => BroadcastStatus::Failed,
+                'failure_reason' => Broadcast::QUEUE_FAILED,
+                'finished_at' => now(),
+            ]);
+
+            $business = $broadcast->business;
+
+            if ($business instanceof Business && $broadcast->credits_charged > 0) {
+                $this->addCredits->handle($business, $broadcast->credits_charged, SmsCreditReason::BroadcastRefund, details: ['broadcast_id' => $broadcast->id]);
+            }
+        });
     }
 
     /**

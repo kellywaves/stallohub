@@ -170,3 +170,10 @@ test('the admin queue lists pending applications first', function (): void {
             ->where('applications.data.0.sender_id', 'Waiting')
             ->where('applications.data.0.business', 'Kofi Kicks'));
 });
+
+test('the database refuses a second approved sender id with the same name, ignoring case', function (): void {
+    senderIdApplication(Business::factory()->create(), 'KofiKicks', SenderIdStatus::Approved);
+
+    expect(fn () => senderIdApplication($this->business, 'kofikicks', SenderIdStatus::Approved))
+        ->toThrow(Illuminate\Database\UniqueConstraintViolationException::class);
+});

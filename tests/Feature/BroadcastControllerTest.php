@@ -103,6 +103,14 @@ test('broadcast input is validated', function (array $overrides, string $field, 
     'the businesses audience' => [['audience' => ['type' => 'businesses']], 'audience.type', 'The selected audience.type is invalid.'],
 ]);
 
+test('a message that would pass 480 characters once filled in is refused', function (): void {
+    broadcastCredits($this->business, 100);
+
+    $this->actingAs($this->owner)
+        ->post(route('broadcasts.store'), broadcastPayload(['body' => str_repeat('a', 460).' {name}']))
+        ->assertSessionHasErrors(['body' => 'With your shop name and long names filled in, this could reach 498 characters. Keep it to 480.']);
+});
+
 test('the estimate returns recipients, segments and credits', function (): void {
     $this->actingAs($this->owner)
         ->postJson(route('broadcasts.estimate'), ['body' => 'Sale today', 'audience' => ['type' => 'customers']])

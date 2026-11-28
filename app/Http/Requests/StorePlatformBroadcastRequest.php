@@ -12,6 +12,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
 /**
  * StalloHub's broadcast to businesses; free, so there is no credit check.
@@ -49,6 +50,20 @@ final class StorePlatformBroadcastRequest extends FormRequest
     public function messages(): array
     {
         return $this->broadcastMessages();
+    }
+
+    /**
+     * @return array<int, callable(Validator): void>
+     */
+    public function after(): array
+    {
+        return [
+            function (Validator $validator): void {
+                if ($validator->errors()->isEmpty()) {
+                    $this->validateFilledLength($validator, null);
+                }
+            },
+        ];
     }
 
     /**

@@ -153,3 +153,33 @@ test('a platform broadcast texts businesses and costs no credits', function (): 
 
     Http::assertSent(fn (Request $request): bool => $request['sender'] === 'StalloHub' && $request['message'] === 'Fees change next month');
 });
+
+test('a text keeps waiting through rate limits for half a day instead of running out of tries', function (): void {
+    $job = new App\Jobs\DeliverBroadcastSms('any-recipient');
+
+    expect($job->retryUntil()->greaterThanOrEqualTo(now()->addHours(12)))->toBeTrue()
+        ->and($job->tries ?? null)->toBeNull();
+});
+
+test('a broadcast that throws before charging goes back to scheduled so it can start again', function (): void {
+    Http::fake();
+    giveCredits($this->business, 10);
+    $broadcast = Broadcast::factory()->for($this->business)->create(['audience' => []]);
+
+    expect(fn () => app(StartBroadcast::class)->handle($broadcast))->toThrow(ErrorException::class);
+
+    expect($broadcast->refresh()->status)->toBe(BroadcastStatus::Scheduled)
+        ->and($this->business->refresh()->sms_credits)->toBe(10);
+});
+
+test('a broadcast whose texts cannot be queued fails and gives the credits back', function (): void {
+    giveCredits($this->business, 10);
+    $broadcast = customerBroadcast($this->business);
+    Illuminate\Support\Facades\Bus::shouldReceive('batch')->andThrow(new RuntimeException('Queue is down'));
+
+    app(StartBroadcast::class)->handle($broadcast);
+
+    expect($broadcast->refresh()->status)->toBe(BroadcastStatus::Failed)
+        ->and($broadcast->failure_reason)->toBe(Broadcast::QUEUE_FAILED)
+        ->and($this->business->refresh()->sms_credits)->toBe(10);
+});

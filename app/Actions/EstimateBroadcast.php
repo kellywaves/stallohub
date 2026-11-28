@@ -35,9 +35,7 @@ final readonly class EstimateBroadcast
      */
     public function handle(string $body, array $audience, ?Business $business): array
     {
-        $prefix = $business instanceof Business && $business->approvedSenderId() === null ? "{$business->name}: " : '';
-        $values = $business instanceof Business ? ['business_name' => $business->name] + self::LONG_VALUES : self::LONG_VALUES;
-        $message = mb_substr($prefix.$this->render->handle($body, $values), 0, StartBroadcast::MAX_LENGTH);
+        $message = mb_substr($this->longestMessage($body, $business), 0, StartBroadcast::MAX_LENGTH);
 
         $recipients = $this->audience->count($audience, $business);
         $segments = mb_trim($body) === '' ? 0 : $this->countSegments->handle($message);
@@ -47,5 +45,17 @@ final readonly class EstimateBroadcast
             'segments_per_message' => $segments,
             'credits' => $recipients * $segments,
         ];
+    }
+
+    /**
+     * The text as a recipient with long names would get it, including the business-name prefix
+     * a business without its own sender ID gets.
+     */
+    public function longestMessage(string $body, ?Business $business): string
+    {
+        $prefix = $business instanceof Business && $business->approvedSenderId() === null ? "{$business->name}: " : '';
+        $values = $business instanceof Business ? ['business_name' => $business->name] + self::LONG_VALUES : self::LONG_VALUES;
+
+        return $prefix.$this->render->handle($body, $values);
     }
 }
