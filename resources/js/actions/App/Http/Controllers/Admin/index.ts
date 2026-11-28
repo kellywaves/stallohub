@@ -19,6 +19,7 @@ import BusinessApprovalController from './BusinessApprovalController'
 import BusinessChangeRequestController from './BusinessChangeRequestController'
 import BusinessRejectionController from './BusinessRejectionController'
 import SubscriptionPaymentController from './SubscriptionPaymentController'
+import SmsCreditTopUpController from './SmsCreditTopUpController'
 
 const Admin = {
     BusinessOnboardingController: Object.assign(BusinessOnboardingController, BusinessOnboardingController),
@@ -42,6 +43,7 @@ const Admin = {
     BusinessChangeRequestController: Object.assign(BusinessChangeRequestController, BusinessChangeRequestController),
     BusinessRejectionController: Object.assign(BusinessRejectionController, BusinessRejectionController),
     SubscriptionPaymentController: Object.assign(SubscriptionPaymentController, SubscriptionPaymentController),
+    SmsCreditTopUpController: Object.assign(SmsCreditTopUpController, SmsCreditTopUpController),
 }
 
 export default Admin

@@ -54,6 +54,7 @@ use Spatie\Sluggable\SlugOptions;
  * @property string|null $review_note
  * @property CarbonImmutable|null $subscription_paid_until The monthly fee is due again on this date; null until the store first goes live.
  * @property CarbonImmutable|null $last_status_reminded_at
+ * @property int $sms_credits Prepaid SMS credits; only AddSmsCredits and SpendSmsCredits change it.
  * @property-read User|null $creator
  * @property-read User|null $reviewer
  * @property CarbonImmutable|null $created_at
@@ -235,6 +236,14 @@ final class Business extends Model implements HasMedia
     }
 
     /**
+     * @return HasMany<SmsCreditTransaction, $this>
+     */
+    public function smsCreditTransactions(): HasMany
+    {
+        return $this->hasMany(SmsCreditTransaction::class);
+    }
+
+    /**
      * The last day the store stays live without paying its overdue fee.
      */
     public function subscriptionGraceEndsOn(): ?CarbonImmutable
@@ -407,6 +416,7 @@ final class Business extends Model implements HasMedia
             'submitted_at' => 'datetime',
             'reviewed_at' => 'datetime',
             'subscription_paid_until' => 'date',
+            'sms_credits' => 'integer',
             'last_status_reminded_at' => 'immutable_datetime',
         ];
     }

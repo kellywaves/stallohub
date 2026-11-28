@@ -15,6 +15,7 @@ use App\Http\Requests\OnboardBusinessRequest;
 use App\Http\Requests\UpdateBusinessRequest;
 use App\Models\Business;
 use App\Models\Role;
+use App\Models\SmsCreditTransaction;
 use App\Models\SubscriptionPayment;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -220,6 +221,22 @@ final class BusinessOnboardingController extends Controller
                         'note' => $payment->note,
                         'paid_on' => $payment->paid_on->toDateString(),
                         'recorder' => $payment->recorder?->name,
+                    ]),
+            ],
+            'smsCredits' => [
+                'balance' => $business->sms_credits,
+                'credit_price' => (string) config('services.sms.credit_price'),
+                'transactions' => $business->smsCreditTransactions()->with('creator:id,name')->latest()->limit(12)->get()
+                    ->map(fn (SmsCreditTransaction $transaction): array => [
+                        'id' => $transaction->id,
+                        'credits' => $transaction->credits,
+                        'balance_after' => $transaction->balance_after,
+                        'reason' => $transaction->reason->label(),
+                        'amount_paid' => $transaction->amount_paid,
+                        'reference' => $transaction->reference,
+                        'note' => $transaction->note,
+                        'created_at' => $transaction->created_at?->toIso8601String(),
+                        'creator' => $transaction->creator?->name,
                     ]),
             ],
             'invitations' => $business->invitations->map(fn ($invitation): array => [

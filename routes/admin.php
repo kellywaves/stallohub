@@ -26,6 +26,7 @@ use App\Http\Controllers\Admin\PaymentEventController;
 use App\Http\Controllers\Admin\PaymentRefundController as AdminPaymentRefundController;
 use App\Http\Controllers\Admin\PayoutRequestController as AdminPayoutRequestController;
 use App\Http\Controllers\Admin\ResendBusinessInvitationController;
+use App\Http\Controllers\Admin\SmsCreditTopUpController;
 use App\Http\Controllers\Admin\SubscriptionPaymentController;
 use App\Http\Controllers\Admin\SubscriptionPaymentIndexController;
 use App\Http\Controllers\RoleController;
@@ -81,6 +82,8 @@ Route::middleware(['auth', 'phone.verified'])->group(function (): void {
             ->name('businesses.rejection.store');
         Route::post('businesses/{business}/subscription-payments', [SubscriptionPaymentController::class, 'store'])
             ->name('businesses.subscription-payments.store');
+        Route::post('businesses/{business}/sms-credits', [SmsCreditTopUpController::class, 'store'])
+            ->name('businesses.sms-credits.store');
     });
 });
 
