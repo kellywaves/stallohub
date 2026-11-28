@@ -29,6 +29,15 @@ test('sms is posted to arkesel with the sender id and international number', fun
         && $request['message'] === 'Hello');
 });
 
+test('a sender id overrides the default sender', function (): void {
+    config(['services.arkesel.key' => 'test-key', 'services.arkesel.sender_id' => 'StalloHub']);
+    Http::fake(['sms.arkesel.com/*' => Http::response(['status' => 'success'])]);
+
+    app(SendSms::class)->handle('+233241111111', 'Hi', 'KOFIKICKS');
+
+    Http::assertSent(fn (Request $request): bool => $request['sender'] === 'KOFIKICKS');
+});
+
 test('a failed arkesel response throws', function (): void {
     config(['services.arkesel.key' => 'test-key']);
     Http::fake(['sms.arkesel.com/*' => Http::response(['status' => 'error', 'message' => 'Insufficient balance'])]);
