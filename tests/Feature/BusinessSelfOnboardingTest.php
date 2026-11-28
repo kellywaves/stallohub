@@ -294,3 +294,13 @@ test('a super admin can never start a business application, whatever calls it', 
 
     expect(Business::query()->count())->toBe(0);
 });
+
+test('the application saves a local business phone in international format', function (): void {
+    $this->actingAs($this->merchant)->post(route('onboarding.start'), ['name' => 'Ama Styles', 'type' => 'fashion']);
+
+    $this->actingAs($this->merchant)
+        ->put(route('onboarding.details.update'), applicationDetails(['phone' => '0534597140']))
+        ->assertSessionHasNoErrors();
+
+    expect(Business::query()->sole()->phone)->toBe('+233534597140');
+});

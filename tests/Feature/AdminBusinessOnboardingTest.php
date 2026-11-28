@@ -325,3 +325,11 @@ test('the invitation email escapes the business name', function (): void {
         ->not->toContain('<script>alert(1)</script>')
         ->toContain(route('invitations.show', 'plain-token'));
 });
+
+test('onboarding saves a local business phone in international format', function (): void {
+    $this->actingAs(superAdmin())
+        ->post(route('admin.businesses.store'), onboardingPayload(['phone' => '053-459-7140']))
+        ->assertSessionHasNoErrors();
+
+    expect(Business::query()->sole()->phone)->toBe('+233534597140');
+});

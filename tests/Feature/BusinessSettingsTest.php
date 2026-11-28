@@ -152,3 +152,11 @@ test('super-admins edit any business from the admin area, members cannot', funct
 
     expect($this->business->refresh()->name)->toBe('Kofi Threads & Co');
 });
+
+test('a local business phone is saved in international format', function (): void {
+    $this->actingAs($this->owner)
+        ->put(route('business.update'), businessDetailsPayload(['phone' => '053 459 7140']))
+        ->assertSessionHasNoErrors();
+
+    expect($this->business->refresh()->phone)->toBe('+233534597140');
+});
