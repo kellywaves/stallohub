@@ -4,6 +4,7 @@ import PaymentController from './PaymentController'
 import SubscriptionPaymentIndexController from './SubscriptionPaymentIndexController'
 import SenderIdApplicationController from './SenderIdApplicationController'
 import BroadcastController from './BroadcastController'
+import BroadcastCancellationController from './BroadcastCancellationController'
 import PaymentRefundController from './PaymentRefundController'
 import PaymentEventController from './PaymentEventController'
 import PayoutRequestController from './PayoutRequestController'
@@ -30,6 +31,7 @@ const Admin = {
     SubscriptionPaymentIndexController: Object.assign(SubscriptionPaymentIndexController, SubscriptionPaymentIndexController),
     SenderIdApplicationController: Object.assign(SenderIdApplicationController, SenderIdApplicationController),
     BroadcastController: Object.assign(BroadcastController, BroadcastController),
+    BroadcastCancellationController: Object.assign(BroadcastCancellationController, BroadcastCancellationController),
     PaymentRefundController: Object.assign(PaymentRefundController, PaymentRefundController),
     PaymentEventController: Object.assign(PaymentEventController, PaymentEventController),
     PayoutRequestController: Object.assign(PayoutRequestController, PayoutRequestController),

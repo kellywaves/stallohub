@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Admin;
 
-use App\Actions\CancelBroadcast;
 use App\Actions\CreateBroadcast;
 use App\Actions\RenderBroadcastMessage;
 use App\Enums\BusinessStatus;
@@ -15,7 +14,6 @@ use App\Models\Broadcast;
 use App\Models\Business;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -74,20 +72,5 @@ final class BroadcastController extends Controller
         abort_unless($broadcast->isPlatform(), 404);
 
         return Inertia::render('admin/broadcasts/show', $this->broadcastPage($request, $broadcast));
-    }
-
-    public function cancel(Broadcast $broadcast, CancelBroadcast $cancel): RedirectResponse
-    {
-        $this->authorize('viewPlatform', Broadcast::class);
-
-        abort_unless($broadcast->isPlatform(), 404);
-
-        if (! $cancel->handle($broadcast)) {
-            throw ValidationException::withMessages(['broadcast' => __('This broadcast already started, so it can no longer be cancelled.')]);
-        }
-
-        Inertia::flash('toast', ['type' => 'success', 'message' => __('Broadcast cancelled.')]);
-
-        return back();
     }
 }
