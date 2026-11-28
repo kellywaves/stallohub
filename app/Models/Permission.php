@@ -71,6 +71,7 @@ final class Permission extends SpatiePermission
             'orders' => self::crud('orders'),
             'coupons' => self::crud('coupons'),
             'payments' => ['payments:view'],
+            'broadcasts' => ['broadcasts:view', 'broadcasts:send'],
         ];
     }
 
