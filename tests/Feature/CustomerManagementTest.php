@@ -138,3 +138,33 @@ test('deleting a customer keeps their orders', function (): void {
 
     expect($order->refresh()->customer->name)->toBe($customer->name);
 });
+
+test('a customer can be opted out of promotional texts and back in', function (): void {
+    $customer = Customer::factory()->for($this->business)->create(['name' => 'Ama', 'phone' => '+233241111111']);
+
+    $this->actingAs($this->owner)
+        ->put(route('customers.update', $customer), ['name' => 'Ama', 'phone' => '0241111111', 'receives_promotions' => '0'])
+        ->assertSessionHasNoErrors();
+
+    expect($customer->refresh()->sms_opted_out_at)->not->toBeNull()
+        ->and(Customer::query()->receivesPromotions()->exists())->toBeFalse();
+
+    $this->actingAs($this->owner)->get(route('customers.show', $customer))
+        ->assertInertia(fn (Assert $page): Assert => $page->where('customer.receives_promotions', false));
+
+    $this->actingAs($this->owner)
+        ->put(route('customers.update', $customer), ['name' => 'Ama', 'phone' => '0241111111', 'receives_promotions' => '1'])
+        ->assertSessionHasNoErrors();
+
+    expect($customer->refresh()->sms_opted_out_at)->toBeNull();
+});
+
+test('saving a customer without the promotions switch keeps their choice', function (): void {
+    $customer = Customer::factory()->for($this->business)->create(['phone' => '+233241111111', 'sms_opted_out_at' => now()]);
+
+    $this->actingAs($this->owner)
+        ->put(route('customers.update', $customer), ['name' => 'Ama', 'phone' => '0241111111'])
+        ->assertSessionHasNoErrors();
+
+    expect($customer->refresh()->sms_opted_out_at)->not->toBeNull();
+});

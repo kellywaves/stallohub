@@ -116,6 +116,14 @@ export default function ShowCustomer({ customer, orders, stats }: Props) {
                                 value={customer.landmark}
                             />
                             <Detail label="Notes" value={customer.notes} />
+                            <Detail
+                                label="Promotional texts"
+                                value={
+                                    customer.receives_promotions === false
+                                        ? 'Opted out'
+                                        : 'Yes'
+                                }
+                            />
                         </CardContent>
                     </Card>
 

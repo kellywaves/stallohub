@@ -7,6 +7,7 @@ namespace App\Models;
 use Carbon\CarbonImmutable;
 use Database\Factories\CustomerFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -32,6 +33,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property string|null $mapbox_id
  * @property string|null $landmark
  * @property string|null $notes
+ * @property CarbonImmutable|null $sms_opted_out_at Set when the customer asked not to get promotional texts; order texts still go out.
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  * @property CarbonImmutable|null $deleted_at
@@ -40,7 +42,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  *
  * @method static CustomerFactory factory($count = null, $state = [])
  */
-#[Fillable(['business_id', 'name', 'phone', 'email', 'address', 'city', 'region', 'country', 'latitude', 'longitude', 'mapbox_id', 'landmark', 'notes'])]
+#[Fillable(['business_id', 'name', 'phone', 'email', 'address', 'city', 'region', 'country', 'latitude', 'longitude', 'mapbox_id', 'landmark', 'notes', 'sms_opted_out_at'])]
 final class Customer extends Model
 {
     /** @use HasFactory<CustomerFactory> */
@@ -68,11 +70,22 @@ final class Customer extends Model
     /**
      * @return array<string, string>
      */
+    /**
+     * Customers who may get promotional texts (broadcasts).
+     *
+     * @param  Builder<self>  $query
+     */
+    protected function scopeReceivesPromotions(Builder $query): void
+    {
+        $query->whereNull('sms_opted_out_at');
+    }
+
     protected function casts(): array
     {
         return [
             'latitude' => 'float',
             'longitude' => 'float',
+            'sms_opted_out_at' => 'datetime',
         ];
     }
 }

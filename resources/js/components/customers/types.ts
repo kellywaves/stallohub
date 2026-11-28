@@ -14,4 +14,5 @@ export interface Customer {
     notes: string | null;
     created_at: string;
     orders_count?: number;
+    receives_promotions?: boolean;
 }

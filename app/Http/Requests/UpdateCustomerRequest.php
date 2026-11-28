@@ -28,7 +28,29 @@ final class UpdateCustomerRequest extends FormRequest
      */
     public function rules(): array
     {
-        return $this->customerRules($this->uniquePhoneInCurrentBusiness()->ignore($this->customer()));
+        return [
+            ...$this->customerRules($this->uniquePhoneInCurrentBusiness()->ignore($this->customer())),
+            'receives_promotions' => ['sometimes', 'boolean'],
+        ];
+    }
+
+    /**
+     * The customer's details to save. The promotions switch, when sent, becomes the opt-out time,
+     * keeping the original time when nothing changed.
+     *
+     * @return array<string, mixed>
+     */
+    public function customerAttributes(): array
+    {
+        $attributes = collect($this->validated())->except('receives_promotions')->all();
+
+        if ($this->has('receives_promotions')) {
+            $attributes['sms_opted_out_at'] = $this->boolean('receives_promotions')
+                ? null
+                : ($this->customer()->sms_opted_out_at ?? now());
+        }
+
+        return $attributes;
     }
 
     private function customer(): Customer
