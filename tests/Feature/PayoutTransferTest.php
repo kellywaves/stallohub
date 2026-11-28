@@ -76,6 +76,18 @@ test('moolre sends the net to the business mobile money number with the private 
         && $request['accountnumber'] === '1000000000001');
 });
 
+test('a moolre transfer sends only the private key, as moolre rejects transfers that also carry the public key', function (): void {
+    Http::fake(['api.moolre.com/open/transact/transfer' => Http::response([
+        'status' => '1', 'code' => 'OBGH01', 'message' => ['Pay out Successful'],
+        'data' => ['txstatus' => 1, 'transactionid' => '32759150'],
+    ])]);
+
+    PaymentProvider::Moolre->gateway()->sendTransfer(heldPayout($this->business, PaymentProvider::Moolre));
+
+    Http::assertSent(fn (Request $request): bool => $request->url() === 'https://api.moolre.com/open/transact/transfer'
+        && ! $request->hasHeader('X-API-PUBKEY'));
+});
+
 test('a moolre transfer that is pending or unreachable is pending, not failed', function (string $answer): void {
     $answer === 'unreachable'
         ? Http::fake(fn () => throw new ConnectionException('timed out'))
