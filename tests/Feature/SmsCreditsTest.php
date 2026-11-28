@@ -97,6 +97,7 @@ test('a top-up needs a whole number of credits', function (): void {
 });
 
 test('the admin business page shows the sms credit balance and recent changes', function (): void {
+    config(['services.sms.credit_price' => '0.05']);
     app(App\Actions\AddSmsCredits::class)->handle($this->business, 200, SmsCreditReason::TopUp, $this->admin, ['amount_paid' => '10.00', 'reference' => 'MM9']);
 
     $this->actingAs($this->admin)->get(route('admin.businesses.show', $this->business))

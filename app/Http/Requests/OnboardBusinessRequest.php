@@ -60,7 +60,7 @@ final class OnboardBusinessRequest extends FormRequest
             'type' => ['required', Rule::enum(BusinessType::class)],
             'description' => ['nullable', 'string', 'max:1000'],
             'email' => ['required', 'string', 'email', 'max:255', Rule::unique('businesses', 'email')],
-            'phone' => ['nullable', 'string', 'max:20', Rule::unique('businesses', 'phone')],
+            'phone' => ['nullable', 'string', 'regex:'.self::PHONE_PATTERN, Rule::unique('businesses', 'phone')],
             ...self::locationRules(required: true),
             'city' => ['required', 'string', 'max:255'],
             'country' => ['required', 'string', 'size:2'],
@@ -101,6 +101,6 @@ final class OnboardBusinessRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        $this->normalizePhoneInput('owner_phone');
+        $this->normalizePhoneInput('owner_phone', 'phone');
     }
 }

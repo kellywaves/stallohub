@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Requests;
 
 use App\Concerns\LocationValidationRules;
+use App\Concerns\NormalizesPhoneInput;
 use App\Enums\BusinessType;
 use App\Models\Business;
 use Illuminate\Contracts\Validation\ValidationRule;
@@ -18,6 +19,7 @@ use Illuminate\Validation\Rules\File;
 final class UpdateBusinessRequest extends FormRequest
 {
     use LocationValidationRules;
+    use NormalizesPhoneInput;
 
     /**
      * Determine if the user is authorized to make this request.
@@ -41,7 +43,7 @@ final class UpdateBusinessRequest extends FormRequest
             'type' => ['required', Rule::enum(BusinessType::class)],
             'description' => ['nullable', 'string', 'max:1000'],
             'email' => ['required', 'string', 'email', 'max:255', Rule::unique('businesses', 'email')->ignore($business)],
-            'phone' => ['nullable', 'string', 'max:20', Rule::unique('businesses', 'phone')->ignore($business)],
+            'phone' => ['nullable', 'string', 'regex:'.self::PHONE_PATTERN, Rule::unique('businesses', 'phone')->ignore($business)],
             ...self::locationRules(required: true),
             'city' => ['required', 'string', 'max:255'],
             'country' => ['required', 'string', 'size:2'],
@@ -68,5 +70,13 @@ final class UpdateBusinessRequest extends FormRequest
         return $business instanceof Business
             ? $business
             : Business::query()->findOrFail(getPermissionsTeamId());
+    }
+
+    /**
+     * Stores the shop's phone as +233…, which WhatsApp and SMS links need.
+     */
+    protected function prepareForValidation(): void
+    {
+        $this->normalizePhoneInput('phone');
     }
 }
