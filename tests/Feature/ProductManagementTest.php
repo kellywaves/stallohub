@@ -102,6 +102,21 @@ test('a product with options creates one variation per option', function (): voi
         ->and($variations[1]->effectivePrice())->toBe('170.00');
 });
 
+test('options saved without a sku get one generated, and a typed sku is kept', function (): void {
+    $this->actingAs($this->owner)->post(route('products.store'), productPayload($this->category, [
+        'has_variations' => '1',
+        'variations' => [
+            ['name' => 'Small', 'sku' => ''],
+            ['name' => 'Large', 'sku' => 'MY-OWN'],
+        ],
+    ]))->assertSessionHasNoErrors();
+
+    $variations = Product::query()->sole()->variations;
+
+    expect($variations[0]->sku)->toMatch('/^KS-SMA-[A-Z0-9]{4}$/')
+        ->and($variations[1]->sku)->toBe('MY-OWN');
+});
+
 test('a product without options cannot carry several variations', function (): void {
     $this->actingAs($this->owner)->post(route('products.store'), productPayload($this->category, [
         'variations' => [['name' => 'A'], ['name' => 'B']],
