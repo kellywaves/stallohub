@@ -15,11 +15,6 @@ use Throwable;
 
 final readonly class SendSms
 {
-    public function __construct(private MessageRepository $caughtMessages)
-    {
-        //
-    }
-
     /**
      * Send a text message through the configured driver: Arkesel, or the log (and SMS catcher inbox).
      *
@@ -39,15 +34,19 @@ final readonly class SendSms
     }
 
     /**
-     * Write the message to the application log and the SMS catcher inbox (/sms-catcher).
+     * Write the message to the application log and, when the dev-only SMS catcher is installed, its inbox (/sms-catcher).
      */
     private function log(string $phone, string $message): void
     {
         Log::info("SMS to {$phone}: {$message}");
 
+        if (! class_exists(MessageRepository::class)) {
+            return;
+        }
+
         $recipient = (new AnonymousNotifiable)->route('sms', $phone);
 
-        $this->caughtMessages->storeFromEvent(
+        resolve(MessageRepository::class)->storeFromEvent(
             new NotificationSending($recipient, new LoggedSms($message), 'sms'),
         );
     }
