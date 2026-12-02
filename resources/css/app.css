@@ -206,8 +206,11 @@
     body {
         @apply bg-background text-foreground;
     }
-  html {
-    @apply font-sans;
+    html {
+        @apply font-sans;
+        /* Thin native scrollbar in the ScrollArea thumb colour, so page and panels match. */
+        scrollbar-width: thin;
+        scrollbar-color: var(--border) transparent;
     }
 }
 
