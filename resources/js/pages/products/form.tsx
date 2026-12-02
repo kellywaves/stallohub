@@ -220,6 +220,12 @@ export default function ProductFormPage({
     const submit = (event: FormEvent) => {
         event.preventDefault();
 
+        // The stock and delete dialogs portal their own <Form>s out of this form in the DOM, but React
+        // still bubbles their submit here; starting a visit then would cancel theirs.
+        if (event.target !== event.currentTarget) {
+            return;
+        }
+
         const url = isEditing
             ? productsUpdate.form(product.id).action
             : productsStore.url();
